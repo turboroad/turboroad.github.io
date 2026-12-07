@@ -1285,13 +1285,67 @@ function buildGas(G,civ,L0){const cx=(GAS.x0+GAS.x1)/2,cz=0;civ.push(gb(L0.x1-L0
  for(const [x,ry] of[[GAS.x1+1.15,Math.PI/2],[GAS.x0-1.15,-Math.PI/2]]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:st}));sg.position.set(x,6.6,0);sg.rotation.y=ry;G.add(sg)}
  civ.push(gb(.5,9,.5,L0.x1-2,4.66,L0.z0+2,'#8a9096'),gb(3,3,.3,L0.x1-2,9.5,L0.z0+2,'#d92b2b'));
  for(const z of[-4,4])civ.push(gb(GAS.x1-GAS.x0-4,.02,.15,cx,.23,z+2,'#ffd000'))}
-function buildHosp(G,civ,L0,styles,roofs){const cx=(L0.x0+L0.x1)/2,cz=(L0.z0+L0.z1)/2,w=L0.x1-L0.x0-4,d=L0.z1-L0.z0-8;
- civ.push(gb(w,18,d,cx,9.16,cz+3,'#f2f4f6'),gb(w+.6,.6,d+.6,cx,18.46,cz+3,'#c9cdd2'));CITY.lots.push({x0:cx-w/2,x1:cx+w/2,z0:cz+3-d/2,z1:cz+3+d/2});
- for(let y=3;y<17;y+=3.2)civ.push(gb(w+.1,1.4,d+.1,cx,y,cz+3,'#9fc4dc'));
- civ.push(gb(4,1,4,cx,18.9,cz+3,'#e8e8e8'),gb(10,4,4,cx,2.16,cz+3-d/2-1.6,'#f2f4f6'),gb(5,3,.2,cx,1.66,cz+3-d/2-3.6,'#9fd8ff'));
- for(const [x,z,ry] of[[cx,cz+3-d/2-.06,Math.PI]]){const t=canv(256,256,(c,W,H)=>{c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#e02424';c.fillRect(96,30,64,196);c.fillRect(30,96,196,64)}),m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,12,z);m.rotation.y=ry;G.add(m)}
- const st=canv(512,96,(x,W,H)=>{x.fillStyle='#e02424';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='800 56px Rubik,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction=LANG==='en'?'ltr':'rtl';x.fillText(CT('🏥 בית חולים','🏥 HOSPITAL'),W/2,H/2+3)});
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(10,1.9),new THREE.MeshBasicMaterial({map:st}));sg.position.set(cx,5,cz+3-d/2-3.75);sg.rotation.y=Math.PI;G.add(sg)}
+/* --- walk-in halls: floor, four walls with a door gap, a roof and ceiling lights. P maps room coords (lx across, lz inward from the door) to the world --- */
+function hall(G,civ,cx,fz,s,W,D,H,wc,fl,dw,rc){const P=(lx,lz)=>[cx+lx,fz-s*lz],wt=.4;
+ const lot=(xa,xb,za,zb)=>{const o={x0:Math.min(xa,xb),x1:Math.max(xa,xb),z0:Math.min(za,zb),z1:Math.max(za,zb)};CITY.lots.push(o);return o};
+ const box=(w,h,d,lx,y,lz,c)=>{const [x,z]=P(lx,lz);civ.push(gb(w,h,d,x,y,z,c))},solid=(lx0,lx1,lz0,lz1)=>{const a=P(lx0,lz0),b=P(lx1,lz1);return lot(a[0],b[0],a[1],b[1])};
+ const fw=(W-dw)/2;box(W,.06,D,0,.2,D/2,fl);box(W,H,wt,0,H/2+.16,D-wt/2,wc);solid(-W/2,W/2,D-wt,D);
+ for(const sx of[-1,1]){box(wt,H,D,sx*(W/2-wt/2),H/2+.16,D/2,wc);solid(sx*(W/2-wt),sx*W/2,0,D);box(fw,H,wt,sx*(dw/2+fw/2),H/2+.16,wt/2,wc);solid(sx*dw/2,sx*W/2,0,wt)}
+ box(dw,H-5.2,wt,0,5.36+(H-5.2)/2,wt/2,wc);
+ {const [x,z]=P(0,D/2),rf=new THREE.Mesh(new THREE.BoxGeometry(W+1,.5,D+1),new THREE.MeshLambertMaterial({color:rc||0x4a4f56}));rf.position.set(x,H+.4,z);rf.receiveShadow=true;G.add(rf)}
+ for(let lx=-W/2+4;lx<W/2-3;lx+=8)for(let lz=4;lz<D-2;lz+=7)box(3,.1,.6,lx,H-.05,lz,'#fffbe0');
+ const npc=(o,lx,lz,ry)=>{const h=mkHuman(Object.assign({fem:false,dress:false,pack:null},o));animHuman(h,0,.01,{});const [x,z]=P(lx,lz);h.g.position.set(x,.2,z);h.g.rotation.y=ry!=null?ry:(s<0?0:Math.PI);G.add(h.g);return h};
+ const sign=(txt,bg,fg,line,y)=>{const sg=new THREE.Mesh(new THREE.PlaneGeometry(12,1.6),new THREE.MeshBasicMaterial({map:signTex(txt,bg,fg,line)})),[x,z]=P(0,-.25);sg.position.set(x,y,z);sg.rotation.y=s<0?Math.PI:0;G.add(sg)};
+ const back=s<0?Math.PI:0,front=s<0?0:Math.PI;
+ return{P,box,solid,npc,sign,back,front}}
+/* --- the job center: walk in, talk to the clerk at the counter and pick a job --- */
+function buildJobC(G,civ,L0,styles,roofs){const cx=(L0.x0+L0.x1)/2,s=1,fz=L0.z1-1,W=30,D=18,H=7;
+ const {P,box,solid,npc,sign}=hall(G,civ,cx,fz,s,W,D,H,'#e9eef5','#d6dbe2',5,0x3a4f66);
+ const bd=L0.z1-L0.z0-D-4,bz=L0.z0+1+bd/2,bw=L0.x1-L0.x0-4,bh=rnd(26,34);styles[0].push(gbuild(bw,bh,bd,cx,bz));roofs.push(gb(bw+.4,.4,bd+.4,cx,bh+.36,bz,'#5b6066'));CITY.lots.push({x0:cx-bw/2,x1:cx+bw/2,z0:bz-bd/2,z1:bz+bd/2});
+ sign(CT('💼 מרכז תעסוקה','💼 JOB CENTER'),'#0d3b5c','#ffffff','#4fc3f7',6.15);
+ for(const sx of[-1,1])box(8,2.6,.1,sx*9.5,2.4,-.05,'#9fd8ff');
+ // the counter with two computers and the clerk behind it
+ box(3,.03,10,0,.24,5.5,'#1f6fa8');box(8,1.1,1.2,0,.71,12,'#2c4a7a');box(8.2,.08,1.4,0,1.3,12,'#d8d2c4');solid(-4.1,4.1,11.3,12.7);
+ for(const lx of[-2.2,2.2])box(.9,.6,.06,lx,1.7,12.25,'#14171c'),box(.8,.5,.02,lx,1.7,12.2,'#5ad1ff'),box(.1,.2,.1,lx,1.42,12.3,'#222');
+ npc({shirt:'#4fc3f7',pants:'#2b2b2b',fem:true,hair:HAIRC[2],skin:SKIN[1],shoe:'#1d1d1d'},0,13.5);
+ {const [x,z]=P(0,9.8);mkZone({k:'job',e:'💬',n:['דברו עם הפקידה','Talk to the clerk'],c:'#4fc3f7'},x,z)}
+ // job posters on the side walls
+ const JP=[['🚕 מונית','🚕 TAXI','#f1c40f'],['🍕 פיצה','🍕 PIZZA','#e67e22'],['🚒 כבאי','🚒 FIREFIGHTER','#d92b2b'],['🚑 אמבולנס','🚑 AMBULANCE','#2a8cff'],['🚌 אוטובוס','🚌 BUS','#2ecc71']];
+ JP.forEach((q,k)=>{const sx=k<3?-1:1,lz=k<3?3.5+k*4.5:5+(k-3)*5,m=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.9),new THREE.MeshBasicMaterial({map:signTex(CT(q[0],q[1]),'#ffffff','#14171c',q[2])})),[x,z]=P(sx*(W/2-.45),lz);m.position.set(x,3.2,z);m.rotation.y=-sx*Math.PI/2;G.add(m)});
+ // waiting benches, a second desk with a worker, plants and a water cooler
+ for(const sx of[-1,1]){box(4,.45,.9,sx*9.5,.5,5.5,'#4fc3f7');box(4,.8,.15,sx*9.5,.95,6,'#2c4a7a');solid(sx*7.5,sx*11.5,5,6.1)}
+ box(3,.8,1.4,9.5,.56,14.5,'#6b4a2b');box(3.1,.06,1.5,9.5,.99,14.5,'#8a6440');box(.9,.6,.06,9.5,1.4,14.3,'#14171c');box(.8,.5,.02,9.5,1.4,14.26,'#7bed9f');solid(8,11,13.8,15.2);
+ npc({shirt:'#f4f4f4',pants:'#2d3f8a',hair:HAIRC[0],skin:SKIN[3],shoe:'#1d1d1d',vest:'#2c4a7a'},9.5,15.8);
+ for(const [lx,lz] of[[-13.6,1.5],[13.6,1.5],[-13.6,16.4],[13.6,16.4]]){const [x,z]=P(lx,lz);civ.push(gp(new THREE.CylinderGeometry(.4,.32,.8,10),x,.6,z,'#8a6440'),gp(new THREE.IcosahedronGeometry(.75,0),x,1.5,z,'#3f8f3a'));solid(lx-.45,lx+.45,lz-.45,lz+.45)}
+ box(.5,1.1,.5,-13.6,.75,9,'#dfe4ea');box(.4,.55,.4,-13.6,1.6,9,'#9fd8ff');solid(-13.9,-13.3,8.7,9.3)}
+/* --- the hospital: a walk-in ward with beds, patients, doctors, a nurse on her rounds and machines, and the tall building behind --- */
+function buildHosp(G,civ,L0,styles,roofs){const cx=(L0.x0+L0.x1)/2,s=-1,fz=L0.z0+3,W=36,D=22,H=7;
+ const {P,box,solid,npc,sign,back,front}=hall(G,civ,cx,fz,s,W,D,H,'#f2f4f6','#e6eef2',5,0xc9cdd2);
+ const bd=L0.z1-1-(fz+D+2),bz=L0.z1-1-bd/2,bw=L0.x1-L0.x0-4;civ.push(gb(bw,20,bd,cx,10.16,bz,'#f2f4f6'),gb(bw+.6,.6,bd+.6,cx,20.46,bz,'#c9cdd2'),gb(4,1,4,cx,21,bz,'#e8e8e8'));CITY.lots.push({x0:cx-bw/2,x1:cx+bw/2,z0:bz-bd/2,z1:bz+bd/2});
+ for(let y=10;y<19;y+=3.2)civ.push(gb(bw+.1,1.4,bd+.1,cx,y,bz,'#9fc4dc'));
+ {const t=canv(256,256,(c,W2,H2)=>{c.fillStyle='#fff';c.fillRect(0,0,W2,H2);c.fillStyle='#e02424';c.fillRect(96,30,64,196);c.fillRect(30,96,196,64)}),m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({map:t}));m.position.set(cx,14.5,bz-bd/2-.06);m.rotation.y=Math.PI;G.add(m)}
+ sign(CT('🏥 בית חולים','🏥 HOSPITAL'),'#e02424','#ffffff','#ffffff',6.15);
+ for(const sx of[-1,1])box(10,2.6,.1,sx*11.5,2.4,-.05,'#9fd8ff');
+ box(2.2,.03,D-2,0,.24,D/2,'#bfe6ea');
+ // reception with a nurse, and chairs for people waiting
+ box(6,1.1,1.2,-12,.71,5,'#ffffff');box(6.2,.08,1.4,-12,1.3,5,'#4fb3bf');solid(-15.1,-8.9,4.3,5.7);box(.9,.6,.06,-12,1.7,5.2,'#14171c');box(.8,.5,.02,-12,1.7,5.15,'#5ad1ff');
+ npc({shirt:'#4fb3bf',pants:'#4fb3bf',fem:true,hair:HAIRC[0],skin:SKIN[2],shoe:'#f2f2f2'},-12,6.5);
+ for(let k=0;k<5;k++){const lx=9.6+k*1.3;box(1,.45,.9,lx,.5,3.2,'#2a8cff');box(1,.8,.15,lx,.95,2.8,'#1f6fa8')}solid(8.9,16.2,2.6,3.7);
+ // beds: a frame, a mattress, a pillow, a blanket, a drip stand and a heart monitor
+ const bed=(lx,lz,pat)=>{box(1.7,.12,3.2,lx,.75,lz,'#aeb7c0');for(const a2 of[-.7,.7])for(const b2 of[-1.4,1.4])box(.08,.6,.08,lx+a2,.45,lz+b2,'#8a939d');
+  box(1.55,.25,3,lx,.93,lz,'#ffffff');box(1.1,.18,.55,lx,1.12,lz+1.15,'#e8f1ff');box(1.75,1.3,.12,lx,1.2,lz+1.62,'#4fb3bf');box(1.75,.8,.1,lx,.85,lz-1.62,'#4fb3bf');box(1.62,.14,1.7,lx,1.1,lz-.6,pick(['#4fb3bf','#7fa8d8','#a3d9a5']));solid(lx-.9,lx+.9,lz-1.7,lz+1.7);
+  box(.06,2.1,.06,lx+1.15,1.2,lz+1.1,'#c9cdd2');box(.3,.4,.12,lx+1.15,2.1,lz+1.1,'#d6f0ff');box(.1,1.3,.1,lx-1.3,.8,lz+1.2,'#8a939d');box(.7,.5,.4,lx-1.3,1.7,lz+1.2,'#2b2f35');box(.6,.36,.02,lx-1.3,1.7,lz+.99,'#0d1f14');box(.5,.04,.03,lx-1.3,1.72,lz+.97,'#2ecc71');
+  if(pat){const h=mkHuman({fem:Math.random()<.5,dress:false,pack:null,shirt:'#cfe3f0',pants:'#cfe3f0',shoe:SKIN[1]});animHuman(h,0,.01,{});const [x,z]=P(lx,lz-.8);h.g.position.set(x,1.32,z);h.g.rotation.set(-s*Math.PI/2,0,0);G.add(h.g)}};
+ [-4,1,6,11,16].forEach((lx,k)=>{bed(lx,19.8,k!==2);if(k<4)box(.06,2.2,3,lx+2.5,1.4,19.8,'#9fd6dc')});[6,11,16].forEach((lx,k)=>bed(lx,11.6,k!==1));
+ // a scanner with a sliding bed, an x-ray screen and a medicine cabinet
+ {const [x,z]=P(-13,19.6);civ.push(gp(new THREE.TorusGeometry(1.5,.55,10,28),x,1.9,z,'#f4f6f8'),gp(new THREE.CylinderGeometry(1,1,1.2,20).rotateX(Math.PI/2),x,1.9,z,'#2b2f35'));box(3.6,.8,1.2,-13,.56,19.6,'#e8edf2');box(.9,.15,4.2,-13,1.25,16.6,'#cfd6dd');box(.7,1,3,-13,.66,16.4,'#aeb7c0');box(.3,.04,.04,-13,2.6,19,'#2ecc71');solid(-15.2,-10.8,14.6,20.6)}
+ box(.06,1.6,2.4,-W/2+.45,3,11.5,'#dff3ff');box(.04,1.1,.18,-W/2+.48,3,11.5,'#7a8691');box(.04,.18,1.2,-W/2+.48,3.3,11.5,'#7a8691');
+ box(.6,2.4,3,-W/2+.75,1.36,7.5,'#ffffff');box(.05,.5,.16,-W/2+1.08,2.1,7.5,'#e02424');box(.05,.16,.5,-W/2+1.08,2.1,7.5,'#e02424');solid(-W/2+.4,-W/2+1.1,6,9);
+ // the staff: two doctors at the beds and a surgeon by the scanner
+ npc({shirt:'#f4f4f4',pants:'#4a6680',hair:HAIRC[3],skin:SKIN[0],shoe:'#1d1d1d'},3.5,17.4,back);
+ npc({shirt:'#f4f4f4',pants:'#2b2b2b',fem:true,hair:HAIRC[4],skin:SKIN[3],shoe:'#1d1d1d'},8.5,9.2,back);
+ npc({shirt:'#2e8b57',pants:'#2e8b57',hat:'cap',hatC:'#2e8b57',fem:true,skin:SKIN[1],shoe:'#f2f2f2',gloves:'#7bc8f6'},-10.4,16.2,-Math.PI/2);
+ const nh=npc({shirt:'#4fb3bf',pants:'#4fb3bf',fem:true,hair:HAIRC[5],skin:SKIN[2],shoe:'#f2f2f2'},-6,7.2);CITY.nurse={h:nh,a:P(-6,7.2),b:P(14,7.2),dir:1,w:0}}
 function gasUp(){const C=CITY,cost=Math.ceil((100-C.fuel)*.5)+dmg*60;if(cost<1)return toast(CT('המיכל מלא והרכב שלם','The tank is full and the car is fine'));
  if(S.coins<cost)return toast(L('חסרים ')+Math.ceil(cost-S.coins)+L(' מטבעות'));S.coins-=cost;runCoins-=cost;C.fuel=100;if(!C.cur)S.fuel=100;dmg=0;C.bul=0;dmgUI();ding(880);setTimeout(()=>ding(1320),120);
  toast(CT('⛽ תדלקתם ותיקנתם את הרכב — '+cost+' מטבעות','⛽ Tank filled and car repaired: '+cost+' coins'),1);persist()}
@@ -1370,10 +1424,9 @@ function buildCity(){const G=new THREE.Group();CITY.g=G;scene.add(G);const E=CED
  const tree=(x,z,s)=>{nat.push(gp(new THREE.CylinderGeometry(.18*s,.26*s,2.2*s,6),x,1.1*s+.16,z,'#6b4a2b'));nat.push(gp(new THREE.IcosahedronGeometry(1.5*s,0),x,3.1*s+.16,z,pick(['#3f8f3a','#4fa443','#367a33','#5bb04c'])))};
  const parks=[[1,5],[5,1],[6,4]],mafiaB=[[6,6],[0,6]];
  for(let i=0;i<CN;i++)for(let j=0;j<CN;j++){const r=blockRect(i,j),cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,lot={x0:r.x0+SW,x1:r.x1-SW,z0:r.z0+SW,z1:r.z1-SW},lw=lot.x1-lot.x0,ld=lot.z1-lot.z0;
-  const zd=ZDEF.find(q=>q.b[0]===i&&q.b[1]===j),type=i===TWB[0]&&j===TWB[1]?'tower':i===3&&j===3?'bank':(i===2&&j===4)||(i===4&&j===2)?'parking':i===1&&j===3?'gas':i===HOSP.b[0]&&j===HOSP.b[1]?'hosp':parks.some(p=>p[0]===i&&p[1]===j)?'park':zd?'shop':mafiaB.some(p=>p[0]===i&&p[1]===j)?'mafia':'city';
+  const zd=ZDEF.find(q=>q.b[0]===i&&q.b[1]===j),type=i===TWB[0]&&j===TWB[1]?'tower':i===3&&j===3?'bank':(i===2&&j===4)||(i===4&&j===2)?'parking':i===1&&j===3?'gas':i===3&&j===2?'jobc':i===HOSP.b[0]&&j===HOSP.b[1]?'hosp':parks.some(p=>p[0]===i&&p[1]===j)?'park':zd?'shop':mafiaB.some(p=>p[0]===i&&p[1]===j)?'mafia':'city';
   slab.push(gb(r.x1-r.x0,.12,r.z1-r.z0,cx,.06,cz,'#b4b8bd'));slab.push(gb(lw,.16,ld,cx,.08,cz,type==='park'?'#58a646':type==='bank'?'#d8cfb8':type==='mafia'?'#5d5852':'#8e9399'));
-  if(type==='mafia'||type==='hosp')CITY.lots.push(lot);
-  CITY.blocks.push({i,j,type,zd,...r,lot});if(type==='gas'){buildGas(G,civ,lot);continue}if(type==='tower'){buildTower(G,civ,lot,styles,roofs);continue}if(type==='parking'){buildParking(G,civ,nat,lot);continue}if(type==='hosp'){buildHosp(G,civ,lot,styles,roofs);continue}
+   CITY.blocks.push({i,j,type,zd,...r,lot});if(type==='gas'){buildGas(G,civ,lot);continue}if(type==='tower'){buildTower(G,civ,lot,styles,roofs);continue}if(type==='parking'){buildParking(G,civ,nat,lot);continue}if(type==='hosp'){buildHosp(G,civ,lot,styles,roofs);continue}if(type==='jobc'){buildJobC(G,civ,lot,styles,roofs);continue}
   if(type==='park'){for(const s of[-1,1])for(const h of[-1,1]){const L2=lw/2-3,M2=ld/2-3;slab.push(gb(L2,.9,.5,cx+h*(3+L2/2),.6,cz+s*(ld/2-.25),'#3f8a3a'));slab.push(gb(.5,.9,M2,cx+s*(lw/2-.25),.6,cz+h*(3+M2/2),'#3f8a3a'));
     CITY.lots.push({x0:Math.min(cx+h*3,cx+h*(lw/2)),x1:Math.max(cx+h*3,cx+h*(lw/2)),z0:cz+s*(ld/2-.25)-.25,z1:cz+s*(ld/2-.25)+.25},{x0:cx+s*(lw/2-.25)-.25,x1:cx+s*(lw/2-.25)+.25,z0:Math.min(cz+h*3,cz+h*(ld/2)),z1:Math.max(cz+h*3,cz+h*(ld/2))})}
    CITY.lots.push({x0:cx-4.2,x1:cx+4.2,z0:cz-4.2,z1:cz+4.2});for(const sx of[-1,1])for(const sz of[-1,1])civ.push(gb(3,.45,.8,cx+sx*9,.5,cz+sz*7,'#8a6440'),gb(3,.6,.1,cx+sx*9,.9,cz+sz*7+sz*.4,'#8a6440'));
@@ -1454,19 +1507,35 @@ function buildCity(){const G=new THREE.Group();CITY.g=G;scene.add(G);const E=CED
   buildShop(zd,L0,cx,s,fz,G,civ);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(13,2),new THREE.MeshBasicMaterial({map:signTex(zd.e+' '+CT(zd.n[0],zd.n[1]),'#14171c','#ffffff',zd.c)}));sg.position.set(cx,9.4,fz+s*.25);sg.rotation.y=s<0?Math.PI:0;G.add(sg);
   const bh=rnd(14,22),bk=s<0?L0.z1-9:L0.z0+9,bw=L0.x1-L0.x0-4;styles[1].push(gbuild(bw,bh,16,cx,bk));roofs.push(gb(bw+.4,.4,16.4,cx,bh+.36,bk,'#5b6066'));CITY.lots.push({x0:cx-bw/2,x1:cx+bw/2,z0:bk-8,z1:bk+8})}
- // mafia hideouts: a dark warehouse and four guards on the corner
+ // mafia hideouts: a warehouse you can walk into. Four guards on the corner, the boss inside and a table with a pile of money
  CITY.hideouts=[];
- for(const mb of CITY.blocks.filter(q=>q.type==='mafia')){const L0=mb.lot,cx=(L0.x0+L0.x1)/2,cz=(L0.z0+L0.z1)/2,w=L0.x1-L0.x0-3,d=L0.z1-L0.z0-3;
-  civ.push(gb(w,9,d,cx,4.66,cz,'#4a3e38'),gb(w+.6,.6,d+.6,cx,9.46,cz,'#2a2522'));
-  // the door opens when all the guards are down; behind it a dark room with the mafia's money
-  const door=new THREE.Mesh(new THREE.BoxGeometry(10,6,.2),new THREE.MeshLambertMaterial({color:0x3a3f46}));door.position.set(cx,3.16,L0.z0+1.4);G.add(door);
-  const hole=new THREE.Mesh(new THREE.BoxGeometry(9.6,5.8,.1),new THREE.MeshBasicMaterial({color:0x0b0908}));hole.position.set(cx,3.06,L0.z0+1.47);G.add(hole);
-  const cash=new THREE.Group();for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.5,.7),new THREE.MeshStandardMaterial({color:0x2f9e44,emissive:0x0f3d18}));b.position.set(-1.2+(k%3)*1.2,.25+Math.floor(k/3)*.5,0);cash.add(b)}
-  const bag=new THREE.Mesh(new THREE.SphereGeometry(.6,10,8),new THREE.MeshStandardMaterial({color:0xd9a520,emissive:0x5a4000}));bag.position.set(1.6,.6,0);cash.add(bag);
-  cash.position.set(cx,.1,L0.z0+.6);cash.visible=false;G.add(cash);
-  const HO={x:cx,z:L0.z0-.6,door,cash,dy:3.16,guards:[],looted:false};CITY.hideouts.push(HO);
-  for(let k=0;k<3;k++)civ.push(gb(1.4,1.4,1.4,cx-14+k*1.6,.86,L0.z0+.9,'#6b4a2b'));
-  const sg=new THREE.Mesh(new THREE.PlaneGeometry(10,2.2),new THREE.MeshBasicMaterial({map:signTex(CT('☠ מאפיה ☠','☠ MAFIA ☠'),'#120c0c','#ff3b3b','#8e1b1b')}));sg.position.set(cx,7.4,L0.z0+1.2);sg.rotation.y=Math.PI;G.add(sg);
+ for(const mb of CITY.blocks.filter(q=>q.type==='mafia')){const L0=mb.lot,cx=(L0.x0+L0.x1)/2,s=-1,fz=L0.z0+1.5,W=34,D=24,H=8;
+  const {P,box,solid}=hall(G,civ,cx,fz,s,W,D,H,'#4a3e38','#2b2523',5.2,0x2a2522);
+  const bd=L0.z1-1.5-(fz+D+.5),bz=L0.z1-1.5-bd/2,bw=L0.x1-L0.x0-3;civ.push(gb(bw,9,bd,cx,4.66,bz,'#4a3e38'),gb(bw+.6,.6,bd+.6,cx,9.46,bz,'#2a2522'));CITY.lots.push({x0:cx-bw/2,x1:cx+bw/2,z0:bz-bd/2,z1:bz+bd/2});
+  // a steel door that slides aside when all the guards are down
+  const door=new THREE.Mesh(new THREE.BoxGeometry(5.4,5.3,.25),new THREE.MeshLambertMaterial({color:0x3a3f46})),[dx,dz]=P(0,-.2);door.position.set(dx,2.81,dz);G.add(door);
+  const dl={x0:dx-2.6,x1:dx+2.6,z0:Math.min(fz-.35,fz+.4),z1:Math.max(fz-.35,fz+.4)};CITY.lots.push(dl);
+  // inside: a red carpet, the boss's desk and big red chair, a pool table, a sofa, crates, a safe and hanging lamps
+  box(3,.03,D-3,0,.25,D/2,'#7a1420');
+  box(6,1,1.6,0,.66,19.6,'#3b2414');box(6.2,.08,1.8,0,1.2,19.6,'#5a3a1e');solid(-3.1,3.1,18.7,20.5);box(1.6,.6,1.4,0,.5,21.7,'#8e1b1b');box(1.6,2.4,.3,0,1.6,22.6,'#8e1b1b');
+  box(4.4,.9,2.4,10,.6,9,'#3b2414');box(4,.06,2,10,1.07,9,'#1e7a3a');solid(7.8,12.2,7.8,10.2);
+  box(5,.6,1.4,-10,.5,8,'#5a1414');box(5,1,.3,-10,1.1,8.7,'#5a1414');solid(-12.5,-7.5,7.3,8.9);
+  for(const [a2,b2,n] of[[-15,4,3],[-15,9,2],[15,5,3],[15,16,2],[-15,20,3]]){for(let k=0;k<n;k++)box(1.6,1.5,1.6,a2,.91+k*1.5,b2,k%2?'#5a3e24':'#6b4a2b');solid(a2-.8,a2+.8,b2-.8,b2+.8)}
+  box(1.6,2,1.4,12,1.16,22,'#3a414b');box(.4,.4,.05,12,1.5,21.27,'#d9a521');solid(11.2,12.8,21.3,22.7);
+  for(const lz of[6,13,19.6])box(.05,1.9,.05,0,H-1,lz,'#222'),box(1,.3,1,0,H-2.1,lz,'#ffd27a');
+  // the money table in the middle of the room
+  const [tx,tz]=P(0,13);civ.push(gp(new THREE.CylinderGeometry(2,2,.12,20),tx,1.1,tz,'#3b2414'),gp(new THREE.CylinderGeometry(.25,.4,.95,10),tx,.6,tz,'#2a1a10'));solid(-2,2,11,15);
+  for(const [a2,b2] of[[-2.8,0],[2.8,0],[0,2.8]])box(.8,.9,.8,a2,.6,13+b2,'#5a1414');
+  const cash=new THREE.Group(),bill=new THREE.MeshStandardMaterial({color:0x2f9e44,emissive:0x0f3d18}),gold=new THREE.MeshStandardMaterial({color:0xffc61a,emissive:0x6a4c00,metalness:.6,roughness:.3});
+  for(let k=0;k<12;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.7,.22,.4),bill);m.position.set(-.8+(k%3)*.8,.11+Math.floor(k/3)*.22,(k%2)*.12-.1);m.rotation.y=rnd(-.25,.25);cash.add(m)}
+  for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.25),gold);m.position.set(-.6+k*.6,.09,.8);cash.add(m)}
+  const bag=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),new THREE.MeshStandardMaterial({color:0xd9a520,emissive:0x5a4000}));bag.position.set(1.35,.4,-.6);cash.add(bag);cash.position.set(tx,1.16,tz);G.add(cash);
+  const HO={x:tx,z:tz,door,dl,dx0:dx,cash,bag,guards:[],looted:false,boss:null,rx0:cx-W/2,rx1:cx+W/2,rz0:fz,rz1:fz+D};CITY.hideouts.push(HO);
+  for(let k=0;k<3;k++)civ.push(gb(1.4,1.4,1.4,cx-14+k*1.6,.86,L0.z0+.7,'#6b4a2b'));
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(10,2.2),new THREE.MeshBasicMaterial({map:signTex(CT('☠ מאפיה ☠','☠ MAFIA ☠'),'#120c0c','#ff3b3b','#8e1b1b')}));sg.position.set(cx,6.9,fz-.3);sg.rotation.y=Math.PI;G.add(sg);
+  // the boss: white suit, red vest, a machine gun and six times the health of a guard
+  {const [bx,bz2]=P(0,17.6),h=pedObj(mkHuman({shirt:'#f2f2f2',pants:'#f2f2f2',shoe:'#111111',skin:pick(SKIN),fem:false,dress:false,pack:null,hat:'fedora',hatC:'#f2f2f2',shades:true,vest:'#8e1b1b',gloves:'#111111',sleeve:true}),'mafia');
+   setGun(h,2);h.g.scale.setScalar(1.18);Object.assign(h,{boss:true,H:HO,maxHp:600,hp:600,hx:bx,hz:bz2,gh:0,x:bx,z:bz2,m:'guard'});G.add(h.g);CITY.peds.push(h);CITY.mafia.push(h);HO.boss=h}
   const r=pedRect(mb),ccx=Math.abs(r.x0)<Math.abs(r.x1)?r.x0:r.x1,ccz=Math.abs(r.z0)<Math.abs(r.z1)?r.z0:r.z1,sx=ccx===r.x0?1:-1,sz=ccz===r.z0?1:-1;
   for(const [x,z] of[[ccx+sx*5,ccz],[ccx+sx*16,ccz],[ccx,ccz+sz*5],[ccx,ccz+sz*16]]){const h=pedObj(mkHuman({shirt:'#1c1c1f',pants:'#1c1c1f',shoe:'#0d0d0d',skin:pick(SKIN),fem:false,dress:false,pack:null,hat:'fedora',hatC:'#26262b',shades:true}),'mafia');
    setGun(h,1);h.hx=x;h.hz=z;h.gh=Math.atan2(x,z);G.add(h.g);CITY.peds.push(h);CITY.mafia.push(h);HO.guards.push(h)}}
@@ -1589,10 +1658,10 @@ function stepFree(p,dt){const C=CITY,alive=state==='city',dx=C.x-p.x,dz=C.z-p.z,
   if(p.kind==='civ'){if(!alive||d>(C.foot?40:22)){pedReturnTarget(p);return[0,0,0]}
    if(d>1.25)return freeMove(p,C.x,C.z,4.3,dt);face();p.cd-=dt;if(p.cd<=0){p.cd=.9;p.pt=.25;if(C.foot)damagePlayer(8);pop()}return[0,0,0]}
   const hd=Math.hypot(C.x-p.hx,C.z-p.hz);if(!alive||hd>70){p.m='home';return[0,0,0]}
-  p.cd-=dt;if(d<26){face();if(p.cd<=0){p.cd=rnd(.9,1.5);enemyShoot(p,d)}}
-  return d>12?freeMove(p,C.x,C.z,3.8,dt):[0,0,0]}
+  p.cd-=dt;if(d<26){face();if(p.cd<=0){p.cd=p.boss?rnd(.4,.7):rnd(.9,1.5);enemyShoot(p,d)}}
+  return d>12&&!p.boss?freeMove(p,C.x,C.z,3.8,dt):[0,0,0]}
  if(p.m==='home'){if(Math.hypot(p.hx-p.x,p.hz-p.z)<.5){p.m='guard';p.g.rotation.y=p.gh;return[0,0,0]}return freeMove(p,p.hx,p.hz,3,dt)}
- if(p.m==='guard'){if(alive&&(p.kind==='mafia'?d<24:C.alarm>0&&(!p.prison||C.alarm<53)&&d<40)){p.m='attack';p.cd=rnd(.4,1)}return[0,0,0]}
+ if(p.m==='guard'){if(alive&&(p.kind==='mafia'?(!p.boss||p.H.open)&&d<24:C.alarm>0&&(!p.prison||C.alarm<53)&&d<40)){p.m='attack';p.cd=rnd(.4,1)}return[0,0,0]}
  if(p.m==='run'){p.cd-=dt;if(alive&&d<14){face();if(p.cd<=0){p.cd=rnd(1,1.6);enemyShoot(p,d)}}
   const w=p.wp[0];if(Math.hypot(w[0]-p.x,w[1]-p.z)<1.2){p.wp.shift();if(!p.wp.length){p.m='gone';p.g.visible=false;p.vis=false;if(!C.robEsc){C.robEsc=true;toast(CT('השודדים ברחו עם הכסף!','The robbers got away with the money!'))}return[0,0,0]}}
   return freeMove(p,w[0],w[1],5.2,dt)}
@@ -1627,23 +1696,29 @@ function stepPeds(dt){const C=CITY,ct=C.t%24,veh=[];
   if(p.pt>0)p.pt-=dt;
   animHuman(p,mv,dt,{aim:p.aim>0&&p.kind!=='civ',punch:p.pt>0?Math.sin(Math.max(0,p.pt)/.25*Math.PI):0,up:p.m==='flee'})}}
 // a mafia hideout opens when all four guards are down; you walk in and take their money. When the guards come back the door closes.
-function mafiaDoors(dt){for(const H of CITY.hideouts||[]){const down=H.guards.every(g=>g.m==='dead'||g.m==='down'||g.hp<=0);
- if(down&&!H.open){H.open=true;if(!H.looted)toast(CT('☠ כל המאפיונרים הופלו! הדלת נפתחה — היכנסו וקחו את הכסף 💰','☠ All the mobsters are down! The door is open: go in and take the money 💰'),1)}
- if(!down&&H.open&&H.guards.every(g=>g.m==='guard'||g.m==='attack')){H.open=false;H.looted=false}
- const ty=H.open?H.dy+6.2:H.dy;H.door.position.y+=(ty-H.door.position.y)*Math.min(1,dt*3);H.cash.visible=H.open&&!H.looted;if(H.cash.visible)H.cash.children[5].rotation.y+=dt*2}}
-function lootMafia(H){if(H.looted||!H.open)return;H.looted=true;H.cash.visible=false;const n=Math.round(rnd(450,900)/10)*10;reward(n,CT('💰 לקחתם את הכסף של המאפיה! +','💰 You took the mafia\'s money! +')+n);chord()}
-function mafiaHome(p){Object.assign(p,{x:p.hx,z:p.hz,y:0,vy:0,hp:100,m:'guard',fall:0,aim:0,pt:0,cd:0});p.g.rotation.set(0,p.gh,0);p.g.visible=false;p.vis=false}
+function bossDown(H){const b=H.boss;return!b||b.m==='dead'||b.m==='down'||b.m==='gone'||b.hp<=0}
+function mafiaDoors(dt){const C=CITY;for(const H of C.hideouts||[]){const down=H.guards.every(g=>g.m==='dead'||g.m==='down'||g.hp<=0),inside=C.x>H.rx0&&C.x<H.rx1&&C.z>H.rz0-.6&&C.z<H.rz1;
+ if(down&&!H.open){H.open=true;H.bossMsg=false;if(!H.looted)toast(CT('☠ השומרים הופלו! הדלת נפתחה — הבוס מחכה בפנים 😈','☠ The guards are down! The door is open: the boss is waiting inside 😈'),1)}
+ if(H.open&&!H.looted&&!H.bossMsg&&bossDown(H)){H.bossMsg=true;toast(CT('👑 הבוס של המאפיה הופל! קחו את הכסף מהשולחן 💰','👑 The mafia boss is down! Take the money from the table 💰'),1)}
+ if(!down&&H.open&&!inside&&H.guards.every(g=>g.m==='guard'||g.m==='attack')){H.open=false;H.looted=false;H.cash.visible=true;if(!bossDown(H))mafiaHome(H.boss)}
+ H.door.position.x+=((H.open?H.dx0+5.6:H.dx0)-H.door.position.x)*Math.min(1,dt*3);if(H.open){H.dl.x0=H.dl.x1=-1e6}else{H.dl.x0=H.dx0-2.6;H.dl.x1=H.dx0+2.6}
+ if(H.cash.visible)H.bag.rotation.y+=dt*2}
+ // the nurse walks her rounds in the hospital
+ const N=C.nurse;if(N&&Math.hypot(N.h.g.position.x-C.x,N.h.g.position.z-C.z)<70){const g=N.h.g,t=N.dir>0?N.b:N.a,dx=t[0]-g.position.x,dz=t[1]-g.position.z,d=Math.hypot(dx,dz);
+  if(d<.2){N.w+=dt;if(N.w>2.5){N.w=0;N.dir*=-1}animHuman(N.h,0,dt,{})}else{const v=Math.min(d,1.3*dt);g.position.x+=dx/d*v;g.position.z+=dz/d*v;g.rotation.y=Math.atan2(-dx,-dz);animHuman(N.h,1.3,dt,{})}}}
+function lootMafia(H){if(H.looted||!H.open||!bossDown(H))return;H.looted=true;H.cash.visible=false;const n=Math.round(rnd(900,1800)/10)*10;reward(n,CT('💰 לקחתם את הכסף של המאפיה! +','💰 You took the mafia\'s money! +')+n);chord()}
+function mafiaHome(p){Object.assign(p,{x:p.hx,z:p.hz,y:0,vy:0,hp:p.maxHp||100,m:'guard',fall:0,aim:0,pt:0,cd:0});p.g.rotation.set(0,p.gh,0);p.g.visible=false;p.vis=false}
 
 /* --- fights: cartoon style, people fall over, lie down for a few seconds and are gone --- */
 function reward(n,msg){S.coins+=n;runCoins+=n;popup(msg,1);ding(1180);persist()}
 function setFlee(p,x,z){if(p.kind!=='civ'||p.m==='down'||p.m==='attack')return;p.m='flee';p.ft=rnd(5,8);p.thx=x;p.thz=z}
-function setAttack(p){if(p.m==='down'||p.m==='gone'||p.m==='dead'||p.kind==='robber')return;if(p.m!=='attack'){p.m='attack';p.cd=rnd(.3,.8)}}
+function setAttack(p){if(p.m==='down'||p.m==='gone'||p.m==='dead'||p.kind==='robber'||(p.boss&&!p.H.open))return;if(p.m!=='attack'){p.m='attack';p.cd=rnd(.3,.8)}}
 function alertShot(x,z){for(const p of CITY.peds){if(!p.vis||p.m==='down'||p.m==='gone'||p.m==='dead')continue;const d=Math.hypot(p.x-x,p.z-z);
  if((p.kind==='mafia'||p.kind==='guard')&&d<45)setAttack(p);else if(p.kind==='civ'&&d<30){if(p.brave&&d<16)setAttack(p);else setFlee(p,x,z)}}}
 function pedKnock(p,vx,vz,vy,by){const C=CITY;if(p.m==='down'||p.m==='gone'||p.m==='dead')return;Object.assign(p,{m:'down',dt:0,fall:0,kvx:vx,kvz:vz,vy,hp:0,aim:0,pt:0});
  for(let i=0;i<10;i++)emit(p.x,1.2+p.y,p.z,{l:rnd(.4,.8),vx:rnd(-3,3),vy:rnd(2,5),vz:rnd(-3,3),s0:.25,s1:.05,c:pick(['#ffd84a','#ffffff','#ffe9a0'])});pop();
  if(by==='cop'&&p.kind==='robber'){popup(CT('המשטרה עצרה שודד','The police stopped a robber'));return}
- if(by!=='cop'){if(p.kind==='mafia')reward(40,CT('מאפיונר הופל! +40','Mobster down! +40'));if(p.kind==='robber')reward(150,CT('עצרתם שודד! +150','Robber stopped! +150'))}
+ if(by!=='cop'){if(p.boss)reward(300,CT('👑 הבוס של המאפיה הופל! +300','👑 Mafia boss down! +300'));else if(p.kind==='mafia')reward(40,CT('מאפיונר הופל! +40','Mobster down! +40'));if(p.kind==='robber')reward(150,CT('עצרתם שודד! +150','Robber stopped! +150'))}
  for(const q of C.peds)if(q!==p&&q.kind==='civ'&&q.vis&&(q.m==='walk'||q.m==='wait'||q.m==='cross')&&Math.hypot(q.x-p.x,q.z-p.z)<14)setFlee(q,p.x,p.z)}
 function pedHurt(p,n,sx,sz){if(p.m==='down'||p.m==='gone'||p.m==='dead')return;p.hp-=n;
  for(let i=0;i<5;i++)emit(p.x,1.3,p.z,{l:.3,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.16,s1:.04,c:pick(['#ffffff','#ffd84a'])});
@@ -1662,7 +1737,7 @@ function shotFx(x1,y1,z1,x2,y2,z2,col){const C=CITY;let t=C.tr.find(q=>q.l<=0);
 function enemyShoot(p,d){const C=CITY,fx=-Math.sin(p.ay),fz=-Math.cos(p.ay);
  let ch=.62-d*.012;if(!C.foot)ch-=.15;else if(Math.abs(C.wv)>5)ch-=.2;const hit=Math.random()<ch;
  p.kick=1;shotFx(p.x+fx*.7,1.48+p.y,p.z+fz*.7,C.x+(hit?0:rnd(-2,2)),C.foot?1.3:1,C.z+(hit?0:rnd(-2,2)),'#ffb347');sndShot(clamp(1-d/60,.1,.6),1);
- if(hit)damagePlayer(p.prison?5:9)}
+ if(hit)damagePlayer(p.prison?5:p.boss?12:9)}
 const RC=new THREE.Raycaster(),NDC=new THREE.Vector2();
 function showAim(sx,sy,hit){const d=$('aimDot');d.style.left=sx+'px';d.style.top=sy+'px';d.classList.toggle('hit',!!hit);d.classList.remove('go');void d.offsetWidth;d.classList.add('go')}
 // a shot goes where you clicked or tapped; anybody close to that line gets hit
@@ -1704,7 +1779,7 @@ function damagePlayer(n){const C=CITY;if(state!=='city'||C.ui)return;C.regT=0;
 const HOSP={b:[4,4]};
 function hospital(){const C=CITY,b=CITY.blocks.find(q=>q.i===HOSP.b[0]&&q.j===HOSP.b[1]),fee=Math.min(Math.floor(S.coins),150),car=!C.foot;S.coins-=fee;runCoins-=fee;
  if(car){C.park=null;C.cur=null;buildPlayer();dmg=0;dmgUI();C.fuel=100}pc.rotation.set(0,0,0);pcV={y:0,vy:0,rx:0,rz:0};
- Object.assign(C,{x:(b.x0+b.x1)/2,z:b.z0+2.2,h:0,cy:0,cp:.15,foot:true,boat:null,hp:100,mfall:0,deadT:0,vx:0,vz:0,wv:0,v:0,ui:null,inJail:false,fire:false,alarm:0,roof:null,para:null,carry:0});copsOff();if(C.mis)misFail(CT('נפצעתם','You got hurt'));
+ Object.assign(C,{x:(b.x0+b.x1)/2,z:b.lot.z0+5.5,h:0,cy:0,cp:.15,foot:true,boat:null,hp:100,mfall:0,deadT:0,vx:0,vz:0,wv:0,v:0,ui:null,inJail:false,fire:false,alarm:0,roof:null,para:null,carry:0});copsOff();if(C.mis)misFail(CT('נפצעתם','You got hurt'));
  state='city';ENGQ=true;setFootUI();ui();toast(CT('🏥 התעוררתם בבית החולים. הטיפול עלה '+fee+' מטבעות'+(car?' — הרכב חזר למוסך':''),'🏥 You woke up in hospital. It cost '+fee+' coins'+(car?'. Your car went back to the garage':'')));persist()}
 function footDie(){const C=CITY;state='cityover';C.deadT=0;C.mfall=0;overShown=false;P.boost=false;C.fire=false;copsOff();$('robB').hidden=true;$('carB').hidden=true;$('runB').hidden=true;$('rlB').hidden=true;$('fuelH').hidden=true;CITY.run=false;
  ding(330);setTimeout(()=>ding(220),180);$('overT').textContent=CT('נפלתם!','Knocked out!');persist();ui()}
@@ -1996,7 +2071,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
  for(const a of C.atms){if(!a.ready){a.cd-=dt;if(a.cd<=0){a.ready=true;a.scr.color.setHex(0x3fa9ff)}continue}const d=Math.hypot(a.x-C.x,a.z-C.z);if(C.foot){if(d<2.8)act={t:'atm',a}}else if(d<8.5&&Math.abs(C.v)<3)atmNear=a}
  if(C.jail&&C.jail.cd>0)C.jail.cd-=dt;if(C.jail){const J=C.jail;J.door.rotation.y+=((J.open?-1.7:0)-J.door.rotation.y)*Math.min(1,dt*2)}
  if(!act&&C.foot&&C.jail&&!C.jail.open&&Math.hypot(JAIL.x-C.x,JAIL.dz-C.z)<2.6)act={t:'jail'};
- if(!act&&C.foot)for(const H of C.hideouts||[]){if(H.open&&!H.looted&&Math.hypot(H.x-C.x,H.z-C.z)<3.2){act={t:'mloot',H,lab:CT('💰 קחו את הכסף של המאפיה','💰 Take the mafia\'s money')};break}}
+ if(!act&&C.foot)for(const H of C.hideouts||[]){if(H.open&&!H.looted&&bossDown(H)&&Math.hypot(H.x-C.x,H.z-C.z)<3.4){act={t:'mloot',H,lab:CT('💰 קחו את הכסף של המאפיה','💰 Take the mafia\'s money')};break}}
  if(!act&&!C.foot&&Math.abs(C.v)<3&&C.x>GAS.x0&&C.x<GAS.x1&&C.z>GAS.z0&&C.z<GAS.z1)act={t:'gas',lab:CT('⛽ תדלוק ותיקון','⛽ Fuel & repair')};
  for(const p of C.pcars)if(p.cd>0)p.cd-=dt;
  if(!act&&C.foot&&!C.inJail&&!C.roof){let bd=1e9;
@@ -2127,8 +2202,6 @@ function buildExtras(G,civ,nat,slab,mark){const C=CITY;
  for(let k=0;k<6;k++){const a=k*1.05;civ.push(gp(new THREE.CylinderGeometry(.25,.25,.3,10).rotateX(Math.PI/2),STRIPX+Math.cos(a)*1.1,8+Math.sin(a)*1.1,VZ+21.9,'#c0392b'))}
  civ.push(gb(.3,3,.3,STRIPX,6.4,VZ+22,'#555'));
  buildBeach(G,civ,nat);
- // jobs board next to the missions board
- mkZone({k:'job',e:'💼',n:['עבודות','Jobs'],c:'#4fc3f7'},-84,LINE(3)+9.8);civ.push(gb(2.4,1.6,.15,-84,2.2,LINE(3)+11.6,'#0d3b5c'),gb(.15,2.6,.15,-85.1,1.3,LINE(3)+11.6,'#555'),gb(.15,2.6,.15,-82.9,1.3,LINE(3)+11.6,'#555'));
  // a taxi passenger, the police helicopter and the car's headlights at night
  C.pax=mkHuman({});C.pax.g.visible=false;G.add(C.pax.g);
  const H=mkHeli();H.cone=new THREE.Mesh(new THREE.CylinderGeometry(.5,6.5,1,20,1,true),new THREE.MeshBasicMaterial({color:0xfff4c0,transparent:true,opacity:.15,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
@@ -2385,7 +2458,7 @@ const TUT={taxi:[['🚕 איך עובדים במונית','🚕 How the taxi job
 function help(t,force){S.tut=S.tut||{};if(!force&&(S.tut[t]||0)>=2)return;S.tut[t]=(S.tut[t]||0)+1;const T0=TUT[t];
  openMenu(CT(T0[0][0],T0[0][1]),[{n:'<ol style="margin:0;padding-inline-start:20px;line-height:1.55;font-weight:600">'+T0[1].map(s=>'<li>'+CT(s[0],s[1])+'</li>').join('')+'</ol>',d:'',b:CT('👍 הבנתי!','👍 Got it!'),f:()=>{}}])}
 function openJobs(){const it=(t,n,d,b)=>({n,d,b,f:()=>confirmSwap(()=>startJob(t))});
- openMenu(CT('💼 עבודות חוקיות','💼 Legal jobs'),[
+ openMenu(CT('💬 "איזו עבודה בא לך?"','💬 "Which job do you want?"'),[
   it('taxi',CT('🚕 נהג מונית','🚕 Taxi driver'),CT('אספו נוסע שמנופף ⭐ — הוא נכנס לרכב, ובמפה מופיע היעד שלו. ברכב שלכם','Pick up a waving passenger ⭐: they get in and their destination appears on the map. Use your own car'),'💰 ~150×3'),
   it('pizza',CT('🍕 שליח פיצה','🍕 Pizza delivery'),CT('לכו לפיצרייה 🍕 (ליד שכונת הווילות), דברו עם מוטי, קחו פיצות מהדוכן וצאו עם קטנוע הפיצה','Go to the pizzeria 🍕 (by the villas), talk to Moti, take pizzas from the stand and ride the pizza scooter'),'💰 ~130×3'),
   it('fire',CT('🚒 כבאי','🚒 Firefighter'),CT('קחו את הכבאית ⭐ וכבו 3 שריפות עם תותח המים','Take the fire truck ⭐ and put out 3 fires with the water cannon'),'💰 ~160×3'),
