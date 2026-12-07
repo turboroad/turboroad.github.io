@@ -1,5 +1,5 @@
 // Turbo Road service worker: makes the game installable and playable offline.
-const CACHE = 'turbo-road-v29';
+const CACHE = 'turbo-road-v30';
 const CORE = [
   './',
   './index.html',
@@ -24,6 +24,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // The visit counter must always reach the network, never a saved copy.
+  if (/goatcounter\.com|gc\.zgo\.at/.test(e.request.url)) return;
   // The page itself: try the network first so updates arrive, fall back to the saved copy offline.
   if (e.request.mode === 'navigate') {
     e.respondWith(
