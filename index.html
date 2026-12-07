@@ -1078,6 +1078,10 @@ function mkHuman(o){o=o||{};const g=new THREE.Group();g.rotation.order='YXZ';
  if(o.hat==='chef')H.push(C3(.15,.14,.24,0,.4,0,hc,1,12),SPH(.18,0,.54,0,hc,1,.7,1));
  if(o.hat==='band')H.push(C3(.142,.142,.045,0,.23,0,hc,1,12),gb(.04,.16,.025,.035,.15,.15,hc));
  if(o.hat==='helmet')H.push(SPH(.22,0,.16,0,hc),gb(.27,.16,.05,0,.16,-.2,'#1d3c5a'),gb(.2,.05,.06,0,.06,-.18,shade(hc,.85)));
+ if(o.hat==='crown'){H.push(C3(.145,.15,.11,0,.31,0,hc,1,12),C3(.15,.15,.025,0,.26,0,shade(hc,.8),1,12));for(let i=0;i<6;i++){const a=i/6*Math.PI*2;H.push(gb(.045,.08,.03,Math.sin(a)*.13,.4,Math.cos(a)*.13,hc))}H.push(gb(.04,.04,.02,0,.31,-.15,'#e0245e'),gb(.03,.03,.02,-.07,.31,-.135,'#2a8cff'),gb(.03,.03,.02,.07,.31,-.135,'#2ecc71'))}
+ if(o.hat==='top')H.push(C3(.23,.23,.025,0,.28,0,hc,1,16),C3(.13,.13,.32,0,.44,0,hc,1,14),C3(.133,.133,.045,0,.32,0,'#8e1b1b',1,14));
+ if(o.hat==='pirate')H.push(gb(.42,.07,.2,0,.3,0,hc),C3(.13,.15,.14,0,.37,0,hc,1,12),gb(.06,.06,.02,0,.37,-.152,'#f2f2f2'),gb(.08,.015,.02,0,.33,-.152,'#f2f2f2'));
+ if(o.hat==='beanie')H.push(SPH(.148,0,.19,.01,hc,1,.9,1.06),C3(.15,.152,.06,0,.17,.01,shade(hc,.78),1,14),SPH(.045,0,.33,.01,'#f2f2f2'));
  mesh(H,hd);
  // legs: hip and knee joints
  const leg=sx=>{const hip=new THREE.Group();hip.position.set(sx*.1,.95,0);g.add(hip);const lc=dress?sk:pa;
@@ -1133,14 +1137,24 @@ const CHARS=[
  {n:['קאובוי','Cowboy'],d:['כובע רחב ומגפיים','Wide hat and boots'],p:1200,o:{shirt:'#b03a2e',pants:'#3b5b8c',skin:SKIN[3],hair:HAIRC[2],shoe:'#6b4226',hat:'cowboy',hatC:'#8a5a2b'}},
  {n:['אסטרונאוט','Astronaut'],d:['חליפת חלל וקסדה','Space suit and helmet'],p:1800,o:{shirt:'#eef1f4',pants:'#eef1f4',skin:SKIN[0],hair:HAIRC[4],shoe:'#9aa3ad',hat:'helmet',hatC:'#ffffff',pack:'#dfe4ea'}},
  {n:['גיבור-על','Superhero'],d:['גלימה ומסכה','Cape and mask'],p:2500,o:{shirt:'#2a5bd7',pants:'#d92b2b',skin:SKIN[2],hair:HAIRC[0],shoe:'#d92b2b',cape:'#d92b2b',mask:'hero',maskC:'#d92b2b',emblem:'#ffd84a'}},
- {n:['רובוט','Robot'],d:['מתכת ועיניים זוהרות','Metal and glowing eyes'],p:3500,o:{shirt:'#9aa6b2',pants:'#6d7883',skin:'#c7d0d9',robot:1,shoe:'#3a414b'}}];
+ {n:['רובוט','Robot'],d:['מתכת ועיניים זוהרות','Metal and glowing eyes'],p:3500,o:{shirt:'#9aa6b2',pants:'#6d7883',skin:'#c7d0d9',robot:1,shoe:'#3a414b'}},
+ {n:['סקייטר','Skater'],d:['כובע גרב ונעלי סקייט','Beanie and skate shoes'],p:700,o:{shirt:'#1abc9c',pants:'#2d3f8a',skin:SKIN[2],hair:HAIRC[4],shoe:'#d92b2b',hat:'beanie',hatC:'#2c3e50',sleeve:false}},
+ {n:['זומבי','Zombie'],d:['ירוק, איטי ורעב','Green, slow and hungry'],p:1000,o:{shirt:'#6b7d5a',pants:'#4a3b2a',skin:'#8fbf6a',hair:'#2b2b2b',shoe:'#3b2a1e',sleeve:false}},
+ {n:['פיראט','Pirate'],d:['כובע פיראטים ואפוד','Pirate hat and vest'],p:1400,o:{shirt:'#f2f2f2',pants:'#5d4037',skin:SKIN[3],hair:HAIRC[0],shoe:'#1d1d1d',hat:'pirate',hatC:'#1b1b1f',vest:'#8e1b1b',sleeve:true}},
+ {n:['כוכבת פופ','Pop star'],d:['שמלה נוצצת ומשקפי שמש','Shiny dress and sunglasses'],p:1600,o:{fem:true,dress:true,shirt:'#ff6fa8',pants:'#ff6fa8',skin:SKIN[1],hair:HAIRC[5],shoe:'#f2f2f2',shades:true}},
+ {n:['מכבה אש','Firefighter'],d:['קסדה צהובה וכפפות','Yellow helmet and gloves'],p:2000,o:{shirt:'#c62828',pants:'#2b2b2b',skin:SKIN[2],hair:HAIRC[1],shoe:'#1d1d1d',hat:'helmet',hatC:'#ffd000',gloves:'#222222',emblem:'#ffd000',sleeve:true}},
+ {n:['קוסם','Magician'],d:['כובע צילינדר וגלימה','Top hat and cape'],p:2200,o:{shirt:'#1b1b1f',pants:'#1b1b1f',skin:SKIN[0],hair:HAIRC[3],shoe:'#111111',hat:'top',hatC:'#151518',cape:'#6a1b9a',gloves:'#f2f2f2',sleeve:true}},
+ {n:['נהג מרוצים','Racer'],d:['חליפת מרוץ וקסדה','Race suit and helmet'],p:3000,o:{shirt:'#d92b2b',pants:'#d92b2b',skin:SKIN[1],hair:HAIRC[0],shoe:'#111111',hat:'helmet',hatC:'#f2f2f2',gloves:'#111111',emblem:'#f2f2f2',sleeve:true}},
+ {n:['חייזר','Alien'],d:['ירוק מכוכב אחר','Green, from another planet'],p:4000,o:{shirt:'#b8c4cf',pants:'#7a8691',skin:'#7ddc5a',hair:'#7ddc5a',shoe:'#4a5560',pack:'#7a8691',emblem:'#20d8ff',sleeve:true}},
+ {n:['מלך','King'],d:['כתר זהב וגלימה סגולה','Gold crown and purple cape'],p:5000,o:{shirt:'#6a1b9a',pants:'#ecf0f1',skin:SKIN[3],hair:HAIRC[7],shoe:'#6b4226',hat:'crown',hatC:'#ffc61a',cape:'#6a1b9a',emblem:'#ffc61a',sleeve:true}},
+ {n:['רובוט זהב','Gold robot'],d:['הדמות הכי נדירה','The rarest character'],p:7500,o:{shirt:'#d4a017',pants:'#b8860b',skin:'#ffd54a',robot:1,shoe:'#7a5a10'}}];
 const CSH=['#ff7a1a','#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#ecf0f1','#222222','#ff6fa8','#1abc9c'],CPA=['#2d3f8a','#222222','#5d4037','#7a8691','#c9b48a','#8e1b1b','#ecf0f1','#2e7d32'];
 function charOpts(i){const c=CHARS[i]||CHARS[0],o=Object.assign({pack:null,fem:false,dress:false,shadow:true},c.o),k=(S.ccol||{})[i]||{};
  if(k.s!=null){o.shirt=CSH[k.s];if(c.hf)o.hatC=o.shirt}if(k.p!=null)o.pants=CPA[k.p];if(k.k!=null&&!o.robot)o.skin=SKIN[k.k];if(k.h!=null)o.hair=HAIRC[k.h];return fitOpts(o,S.fit)}
 function rebuildMe(){const C=CITY;if(!C.g)return;if(C.me){C.g.remove(C.me.g);C.me.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}C.me=mkHuman(charOpts(S.char||0));C.g.add(C.me.g);C.me.g.visible=false;setGun(C.me,S.gun||0)}
 // places in the city you walk or drive into
 /* --- walk-in shops: a clothes shop with racks and a gun shop with a counter, a seller and guns on the wall --- */
-const HATS=[{k:'none',n:['בלי כובע','No hat'],p:0},{k:'cap',n:['כובע מצחייה','Cap'],p:120},{k:'band',n:['סרט ראש','Headband'],p:150},{k:'fedora',n:['פדורה','Fedora'],p:350},{k:'chef',n:['כובע שף','Chef hat'],p:300},{k:'cowboy',n:['כובע בוקרים','Cowboy hat'],p:450},{k:'helmet',n:['קסדה','Helmet'],p:600}];
+const HATS=[{k:'none',n:['בלי כובע','No hat'],p:0},{k:'cap',n:['כובע מצחייה','Cap'],p:120},{k:'band',n:['סרט ראש','Headband'],p:150},{k:'fedora',n:['פדורה','Fedora'],p:350},{k:'chef',n:['כובע שף','Chef hat'],p:300},{k:'cowboy',n:['כובע בוקרים','Cowboy hat'],p:450},{k:'helmet',n:['קסדה','Helmet'],p:600},{k:'beanie',n:['כובע גרב','Beanie'],p:200},{k:'pirate',n:['כובע פיראטים','Pirate hat'],p:500},{k:'top',n:['כובע צילינדר','Top hat'],p:700},{k:'crown',n:['כתר','Crown'],p:2000}];
 const SHOES=['#1d1d1d','#f2f2f2','#6b4226','#2d3f8a','#d92b2b','#ffd000'];
 const ACCS=[{k:'shades',n:['משקפי שמש','Sunglasses'],p:200},{k:'pack',n:['תיק גב','Backpack'],p:250},{k:'gloves',n:['כפפות','Gloves'],p:150},{k:'vest',n:['אפוד','Vest'],p:300},{k:'cape',n:['גלימה','Cape'],p:900}];
 const CATS={skin:['👤 דמויות','👤 Characters'],hat:['🧢 כובעים','🧢 Hats'],shirt:['👕 חולצות','👕 Shirts'],pants:['👖 מכנסיים','👖 Pants'],shoe:['👟 נעליים','👟 Shoes'],acc:['🕶 אביזרים','🕶 Accessories']};
