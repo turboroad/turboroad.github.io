@@ -93,6 +93,8 @@ h1,h2{font:400 clamp(40px,8vw,62px)/1.05 "Secular One",Rubik,sans-serif;margin:0
 .b{background:#2d3540;min-height:40px;font-size:15px;width:100%}
 .b.buy{background:var(--gold);color:#2a1d00}
 .b.buy.poor{background:#3a3226;color:#b8a27a}
+.big.cashb{background:linear-gradient(135deg,#7c3aed,#ff2bd6);color:#fff}
+#buyAd{background:#1e3a5f;color:#9fd3ff}
 .b.cash{background:linear-gradient(135deg,#7c3aed,#ff2bd6);color:#fff;font-weight:900}
 .b.ads{background:#1e3a5f;color:#9fd3ff;min-height:32px;font-size:13px;margin-top:6px}
 .b.used{background:transparent;color:#7dffb2;box-shadow:inset 0 0 0 2px #2f6b4b;cursor:default}
@@ -233,7 +235,7 @@ body.foot.touch #joy{display:block}
 <div class="ov" id="misOv" hidden><div class="card0"><h2 id="misH"></h2><div id="misL"></div><div class="row"><button class="sec" id="misX"></button></div></div></div>
 <div id="cmis" hidden></div><div id="navA" hidden><svg viewBox="-10 -10 20 20" width="26" height="26"><path d="M0-9L7 7L0 3L-7 7Z" fill="#4fc3f7" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span></span></div><div id="sleepFx"></div>
 <div class="ov" id="bigOv" hidden><canvas id="bigC"></canvas><div id="bigT"></div></div>
-<div class="ov" id="buyOv" hidden><div class="card0"><h2 id="buyH"></h2><p id="buyP"></p><div id="buyS"></div><div class="row"><button class="big" id="buyGo"></button><button class="sec" id="buyX"></button></div></div></div>
+<div class="ov" id="buyOv" hidden><div class="card0"><h2 id="buyH"></h2><p id="buyP"></p><div id="buyS"></div><div class="row"><button class="big" id="buyGo"></button><button class="sec" id="buyAd" hidden></button><button class="sec" id="buyX"></button></div></div></div>
 <div class="ov" id="gunOv" hidden><div class="card0"><h2 id="gunH"></h2><div class="gcn"><span class="coin"></span><span id="gunC">0</span></div><div id="gunL"></div><div class="row"><button class="sec" id="gunX"></button></div></div></div>
 <div class="pill" id="copP" hidden>משטרה מאחוריכם! <span id="copD">0</span> מ׳</div>
 <div id="pop" hidden></div>
@@ -949,7 +951,7 @@ function toggleView(){view=view==='out'?'in':'out';ui()}
 $('viewB').onclick=toggleView;$('garB').onclick=openGarage;$('gar2').onclick=openGarage;$('gar3').onclick=openGarage;
 $('goB').onclick=()=>startRun('free');$('cityB').onclick=()=>startRun('city');$('exitB').onclick=()=>{exitCity();toMenu()};
 $('robB').addEventListener('pointerdown',e=>{e.preventDefault();doAction()});$('carB').addEventListener('pointerdown',e=>{e.preventDefault();toggleCar()});$('wpnB').onclick=nextGun;
-$('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
+$('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyAd').onclick=()=>toast(L('📺 צפייה בפרסומות תיפתח בקרוב!'));$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
 $('raceB').onclick=()=>{$('diffRow').hidden=!$('diffRow').hidden};$('diffRow').onclick=e=>{const b=e.target.closest('[data-d]');if(b)startRun('race',b.dataset.d)};$('againB').onclick=()=>startRun(mode);
 $('gfxB').textContent=L('גרפיקה: ')+(HQ?L('גבוהה'):L('רגילה'));$('gfxB').onclick=()=>{try{localStorage.setItem(GFXK,HQ?'low':'high')}catch(e){}location.reload()};
 $('achB').onclick=()=>openAch();$('radB').onclick=()=>{if(state==='city')radioNext()};{const b=$('dbB'),up=()=>{CITY.fire=false};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='city'&&!CITY.foot){try{b.setPointerCapture(e.pointerId)}catch(_){};CITY.fire=true}});b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
@@ -1387,7 +1389,8 @@ function buildShowroom(G,civ,slab,mark){const b=CITY.blocks.find(q=>q.i===2&&q.j
  for(const [z,ry] of[[L0.z0-.8,Math.PI],[L0.z1+.8,0]]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(16,3),new THREE.MeshBasicMaterial({map:st}));sg.position.set(cx,8.9,z);sg.rotation.y=ry;G.add(sg)}
  // the cars on turntables
  CITY.show=[];let n=0;
- for(const z of SHOW.zs)for(const x of SHOW.xs){if(n>=CARS.length)break;const i=n++,d=CARS[i];
+ const slots=[];for(const z of SHOW.zs)for(const x of SHOW.xs)slots.push([x,z]);slots.push([-56,-17]);
+ for(const [x,z] of slots){if(n>=CARS.length)break;const i=n++,d=CARS[i];
   civ.push(gp(new THREE.CylinderGeometry(3,3,.14,28),x,.26,z,'#3a3f46'),gp(new THREE.CylinderGeometry(2.8,2.8,.03,28),x,.34,z,'#ffb020'));
   const g=makeCar(d,PAINTS[d.dp],WHEELS[0],STICK[0]);g.position.set(x,.33,z);g.rotation.y=i*.7;G.add(g);
   const tx=canv(256,72,(c,w,h)=>{c.fillStyle='rgba(15,18,24,.88)';c.fillRect(0,0,w,h);c.fillStyle='#ffb020';c.fillRect(0,h-6,w,6);c.fillStyle='#fff';c.font='800 28px Rubik,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.direction=LANG==='en'?'ltr':'rtl';c.fillText(d.n,w/2,22);c.fillStyle='#ffd84a';c.font='700 24px Rubik,Arial,sans-serif';c.fillText(d.cash?('💎 ₪'+d.cash):d.p?('🪙 '+d.p):CT('חינם','Free'),w/2,50)});
@@ -1403,11 +1406,13 @@ function buildShowroom(G,civ,slab,mark){const b=CITY.blocks.find(q=>q.i===2&&q.j
  const psg=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:ptx,side:THREE.DoubleSide}));psg.position.set(pcx,5.6,pz0-.4);psg.rotation.y=Math.PI;G.add(psg);
  mkZone({k:'paint',e:'🎨',n:['צבע ומדבקות','Paint & stickers'],c:'#ff4fa0'},pcx,pcz)}
 function openBuy(sc){const C=CITY,d=CARS[sc.i],own=S.cars.includes(sc.i),cur=!C.cur&&S.car===sc.i;C.ui='buy';C.buyI=sc.i;
- $('buyH').textContent='🚗 '+d.n;$('buyP').textContent=own?(cur?CT('זה הרכב שלכם. לחצו כדי שיחכה לכם ברחוב.','This is your car. Press to have it waiting on the street.'):CT('כבר שלכם — קחו אותו!','Already yours: take it!')):CT('מחיר: '+d.p+' מטבעות','Price: '+d.p+' coins');
+ $('buyH').textContent='🚗 '+d.n;$('buyP').textContent=own?(cur?CT('זה הרכב שלכם. לחצו כדי שיחכה לכם ברחוב.','This is your car. Press to have it waiting on the street.'):CT('כבר שלכם — קחו אותו!','Already yours: take it!')):d.cash?CT('מחיר: ₪'+d.cash+' בכסף אמיתי. התשלום ייפתח בקרוב!','Price: ₪'+d.cash+' in real money. Payments open soon!'):CT('מחיר: '+d.p+' מטבעות','Price: '+d.p+' coins');
  $('buyS').innerHTML=bar(L('מהירות'),d.top/700)+bar(L('תאוצה'),d.acc/30)+bar(L('אחיזה'),d.hand/1.6);
- $('buyGo').textContent=own?CT('🔑 קחו את הרכב','🔑 Take the car'):CT('🪙 קנו ב־'+d.p,'🪙 Buy for '+d.p);$('buyGo').classList.toggle('poor',!own&&S.coins<d.p);$('buyX').textContent=CT('חזרה','Back');$('buyOv').hidden=false}
+ $('buyGo').textContent=own?CT('🔑 קחו את הרכב','🔑 Take the car'):d.cash?'💎 ₪'+d.cash:CT('🪙 קנו ב־'+d.p,'🪙 Buy for '+d.p);$('buyGo').classList.toggle('poor',!own&&!d.cash&&S.coins<d.p);$('buyGo').classList.toggle('cashb',!own&&!!d.cash);
+ $('buyAd').hidden=own||!!d.cash;$('buyAd').textContent='📺 '+L('3 פרסומות');$('buyX').textContent=CT('חזרה','Back');$('buyOv').hidden=false}
 function closeBuy(){CITY.ui=null;$('buyOv').hidden=true}
 function buyGo(){const C=CITY,i=C.buyI,d=CARS[i];if(C.ui!=='buy')return;
+ if(!S.cars.includes(i)&&d.cash)return toast(L('💳 תשלום בכסף אמיתי ייפתח בקרוב!'));
  if(!S.cars.includes(i)){if(S.coins<d.p)return toast(L('חסרים ')+Math.ceil(d.p-S.coins)+L(' מטבעות'));S.coins-=d.p;runCoins-=0;S.cars.push(i);ding(880);setTimeout(()=>ding(1320),90);mprog&&0}
  leaveStolen();S.car=i;C.cur=null;C.fuel=100;persist();closeBuy();buildPlayer();garageCar();dmg=0;dmgUI()}
 /* --- parked cars along the curbs: break in with the lock to steal one --- */
@@ -2098,7 +2103,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
  if(!act&&C.foot&&!C.inJail&&!C.roof){let bd=1e9;
   for(const q of C.stations){const d=Math.hypot(q.x-C.x,q.z-C.z);if(d<2.4&&d<bd){bd=d;act={t:'stn',q,lab:q.cat==='gun'?CT('🔫 לקנות נשק','🔫 Buy guns'):CT(CATS[q.cat][0],CATS[q.cat][1])}}}
   if(act)bd=0;
-  for(const q of C.show){const d=Math.hypot(q.x-C.x,q.z-C.z);if(d<4.2&&d<bd){bd=d;const own=S.cars.includes(q.i);act={t:'show',q,lab:(own?'🔑 ':'🪙 ')+CARS[q.i].n}}}
+  for(const q of C.show){const d=Math.hypot(q.x-C.x,q.z-C.z);if(d<4.2&&d<bd){bd=d;const own=S.cars.includes(q.i);act={t:'show',q,lab:(own?'🔑 ':CARS[q.i].cash?'💎 ':'🪙 ')+CARS[q.i].n}}}
   if(!act)for(const p of C.pcars){const d=Math.hypot(p.rx-C.x,p.rz-C.z);if(d<p.d.L/2+1.6&&d<bd){bd=d;act={t:'steal',p,lab:p.job?jobLab(p):p.bike?(p.open?CT('🏍 עלו על האופנוע','🏍 Ride the bike'):CT('🏍 פרצו לאופנוע','🏍 Steal the bike')):p.open?(p===C.getaway?CT('🚗 רכב מילוט','🚗 Getaway car'):CT('🚗 כנסו לרכב','🚗 Get in')):CT('🔓 פרצו לרכב','🔓 Break in')}}}
   if(!act)for(const c of C.cars.concat(C.ecars)){if(!c.g.visible)continue;const d=Math.hypot(c.rx-C.x,c.rz-C.z);if(d<c.d.L/2+1.8&&c.sp<.6&&d<bd){bd=d;act={t:'jack',c,lab:CT('🚪 הוציאו את הנהג','🚪 Pull out the driver')}}}}
  if(!act&&fireAct())act={t:'fire',lab:C.foot?CT('🧯 רססו מים על האש','🧯 Spray water'):CT('🚒 תותח מים!','🚒 Water cannon!')};
