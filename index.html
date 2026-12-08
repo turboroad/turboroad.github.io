@@ -2917,10 +2917,10 @@ $('codeF').addEventListener('submit',async e=>{e.preventDefault();
  try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
   const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
   const fol=hex===FOLLOW_HASH;if(hex!==CODE_HASH&&!fol){toast(L('קוד לא נכון'));return}
-  S.cars=CARS.map((_,i)=>i).filter(i=>fol||!CARS[i].cash);S.paints=PAINTS.map((_,i)=>i);S.wheels=WHEELS.map((_,i)=>i);S.up={engine:4,turbo:4,grip:4};S.stickers=STICK.map((_,i)=>i);S.horns=HORNS.map((_,i)=>i);S.vip=true;
+  S.cars=[...new Set([...S.cars,...CARS.map((_,i)=>i).filter(i=>!CARS[i].cash)])];S.paints=PAINTS.map((_,i)=>i);S.wheels=WHEELS.map((_,i)=>i);S.up={engine:4,turbo:4,grip:4};S.stickers=STICK.map((_,i)=>i);S.horns=HORNS.map((_,i)=>i);S.vip=true;
   S.chars=CHARS.map((_,i)=>i);const wo=new Set(S.wo||[]);HATS.forEach(q=>wo.add('hat:'+q.k));CSH.forEach((_,i)=>wo.add('shirt:'+i));CPA.forEach((_,i)=>wo.add('pants:'+i));SHOES.forEach((_,i)=>wo.add('shoe:'+i));ACCS.forEach(q=>wo.add('acc:'+q.k));S.wo=[...wo];persist();
   $('codeOv').hidden=true;setPrev();showGarageCar();renderPanel();ding(880);setTimeout(()=>ding(1320),90);setTimeout(()=>ding(1760),180);
-  toast(fol?CT('🎁 תודה שעקבתם! כל החנות פתוחה, כולל מכוניות-העל','🎁 Thanks for following! The whole store is open, hypercars included'):L('הכל נפתח! כל הרכבים, הצבעים, הגלגלים, המדבקות, הצופרים, השדרוגים, הדמויות והבגדים שלך'),1)}catch(err){toast(L('משהו השתבש, נסו שוב'))}});
+  toast(fol?CT('🎁 תודה שעקבתם! כל המכוניות, הצבעים והשדרוגים נפתחו','🎁 Thanks for following! All cars, paints and upgrades are unlocked'):L('הכל נפתח! כל הרכבים, הצבעים, הגלגלים, המדבקות, הצופרים, השדרוגים, הדמויות והבגדים שלך'),1)}catch(err){toast(L('משהו השתבש, נסו שוב'))}});
 
 /* ---------- install as an app ---------- */
 let instEv=null;
