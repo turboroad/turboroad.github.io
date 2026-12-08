@@ -354,6 +354,19 @@ const NIS=v=>'₪'+(v%1?v.toFixed(2):v);
 const adsSeen=i=>(S.adw&&S.adw[i])||0;
 // call after each fully watched rewarded ad (ad network not connected yet)
 function adDone(i){S.adw=S.adw||{};S.adw[i]=Math.min(3,(S.adw[i]||0)+1);if(S.adw[i]>=3&&!S.cars.includes(i)){S.cars.push(i);toast(CT('🎉 המכונית שלכם!','🎉 The car is yours!'),1)}persist()}
+// Google H5 Games rewarded ads. Put the AdSense id (ca-pub-...) in ADS_CLIENT once Google approves the site.
+// Until then the ads buttons say "coming soon". Add ?adtest=1 to the address to try Google's test ads.
+const ADS_CLIENT='',ADS_TEST=/[?&]adtest=1/.test(location.search),ADS_ON=!!ADS_CLIENT||ADS_TEST;
+window.adsbygoogle=window.adsbygoogle||[];const adBreak=o=>adsbygoogle.push(o);
+if(ADS_ON){const c=ADS_CLIENT||'ca-pub-0000000000000000',s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+c;s.dataset.adClient=c;if(ADS_TEST)s.dataset.adbreakTest='on';document.head.appendChild(s);adBreak({preloadAdBreaks:'on',sound:'on'})}
+let adBusy=false;
+function watchAd(i,after){if(!ADS_ON)return toast(CT('📺 צפית ב-'+adsSeen(i)+' מתוך 3. צפייה בפרסומות תיפתח בקרוב!','📺 Watched '+adsSeen(i)+' of 3. Ads open soon!'));
+ if(adBusy)return;adBusy=true;setTimeout(()=>adBusy=false,90000);
+ adBreak({type:'reward',name:'car_'+i,beforeAd(){quiet()},afterAd(){if(AC){try{AC.resume()}catch(e){}}},
+  beforeReward(show){show()},
+  adDismissed(){toast(CT('צריך לצפות עד הסוף כדי שזה ייחשב','Watch to the end for it to count'))},
+  adViewed(){adDone(i);const n=adsSeen(i);if(n<3)toast(CT('📺 '+n+'/3: עוד '+(3-n)+' והמכונית שלכם!','📺 '+n+'/3: '+(3-n)+' more and the car is yours!'),1)},
+  adBreakDone(p){adBusy=false;if(p.breakStatus!=='viewed'&&p.breakStatus!=='dismissed')toast(CT('אין פרסומת זמינה כרגע, נסו שוב עוד רגע','No ad available right now, try again in a moment'));after&&after()}})}
 // cabin slopes (windshield / rear window)
 [[2,.3,.04],[3,.3,.04],[4,.3,.06],[5,.35,.3],[6,.45,.35],[8,.45,.35],[9,.5,.38],[10,.5,.4],[11,.55,.42]].forEach(([i,f,r])=>{CARS[i].fr=f;CARS[i].rr=r});
 const PAINTS=[
@@ -956,7 +969,7 @@ function toggleView(){view=view==='out'?'in':'out';ui()}
 $('viewB').onclick=toggleView;$('garB').onclick=openGarage;$('gar2').onclick=openGarage;$('gar3').onclick=openGarage;
 $('goB').onclick=()=>startRun('free');$('cityB').onclick=()=>startRun('city');$('exitB').onclick=()=>{exitCity();toMenu()};
 $('robB').addEventListener('pointerdown',e=>{e.preventDefault();doAction()});$('carB').addEventListener('pointerdown',e=>{e.preventDefault();toggleCar()});$('wpnB').onclick=nextGun;
-$('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyAd').onclick=()=>{const i=CITY.buyI;toast(CT('📺 צפית ב-'+adsSeen(i)+' מתוך 3. צפייה בפרסומות תיפתח בקרוב!','📺 Watched '+adsSeen(i)+' of 3. Ads open soon!'))};$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
+$('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyAd').onclick=()=>{const i=CITY.buyI;watchAd(i,()=>{if(S.cars.includes(i))closeBuy();else $('buyAd').textContent='📺 '+CT('פרסומות','Ads')+' '+adsSeen(i)+'/3'})};$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
 $('raceB').onclick=()=>{$('diffRow').hidden=!$('diffRow').hidden};$('diffRow').onclick=e=>{const b=e.target.closest('[data-d]');if(b)startRun('race',b.dataset.d)};$('againB').onclick=()=>startRun(mode);
 $('gfxB').textContent=L('גרפיקה: ')+(HQ?L('גבוהה'):L('רגילה'));$('gfxB').onclick=()=>{try{localStorage.setItem(GFXK,HQ?'low':'high')}catch(e){}location.reload()};
 $('achB').onclick=()=>openAch();$('radB').onclick=()=>{if(state==='city')radioNext()};{const b=$('dbB'),up=()=>{CITY.fire=false};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='city'&&!CITY.foot){try{b.setPointerCapture(e.pointerId)}catch(_){};CITY.fire=true}});b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
@@ -996,7 +1009,7 @@ $('glist').onclick=e=>{if(state==='studio')return studioClick(e);const b=e.targe
  if(b){const k=b.dataset.k,i=+b.dataset.i,a=b.dataset.act;
   if(a==='play'){playHorn(i);return}
   if(a==='cash'){toast(L('💳 תשלום בכסף אמיתי ייפתח בקרוב!'));return}
-  if(a==='ads'){toast(CT('📺 צפית ב-'+adsSeen(i)+' מתוך 3. צפייה בפרסומות תיפתח בקרוב!','📺 Watched '+adsSeen(i)+' of 3. Ads open soon!'));return}
+  if(a==='ads'){watchAd(i,()=>{if(state==='garage')renderPanel()});return}
   if(a==='up'){const l=S.up[k],pr=UP_PRICE[l];if(l>=4)return;if(S.coins<pr)return toast(L('חסרים ')+Math.ceil(pr-S.coins)+L(' מטבעות'));S.coins-=pr;S.up[k]++;ding(990);persist();renderPanel();return}
   const price=LIST[k][i].p;
   if(a==='buy'){if(S.coins<price)return toast(L('חסרים ')+Math.ceil(price-S.coins)+L(' מטבעות'));S.coins-=price;S[OWN[k]].push(i);ding(880);setTimeout(()=>ding(1320),90)}
