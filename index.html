@@ -1207,13 +1207,13 @@ function alley(civ,cx,cz,lw,ld){
  for(let k=0;k<3;k++)civ.push(gb(.9,.6,.6,cx+rnd(-lw/3,lw/3),rnd(3,9),cz+(Math.random()<.5?-2.1:2.1),'#b9bec4'))}
 function streetProps(civ,nat,blocks){let n=0;
  for(const b of blocks){if(b.type==='gas')continue;const sides=[[b.x0,b.z0,b.x1,b.z0,0,-1],[b.x1,b.z0,b.x1,b.z1,1,1],[b.x1,b.z1,b.x0,b.z1,0,1],[b.x0,b.z1,b.x0,b.z0,1,-1]];
-  for(const [xa,za,xb,zb,ax,sg] of sides){const L=Math.hypot(xb-xa,zb-za),dx=(xb-xa)/L,dz=(zb-za)/L,nx=ax?sg:0,nz=ax?0:sg;
+  for(const [xa,za,xb,zb,ax,sg] of sides){const door=b.type==='bank'&&!ax&&sg<0,clear=t=>door&&Math.abs(t-L/2)<6,L=Math.hypot(xb-xa,zb-za),dx=(xb-xa)/L,dz=(zb-za)/L,nx=ax?sg:0,nz=ax?0:sg;
    const at=(t,o)=>[xa+dx*t-nx*o,za+dz*t-nz*o];
-   for(let t=9;t<L-8;t+=19){const [x,z]=at(t,.7);civ.push(gp(new THREE.CylinderGeometry(.09,.13,6.2,6),x,3.26,z,'#30353b'),gb(ax?1.6:.18,.12,ax?.18:1.6,x+nx*.8,6.3,z+nz*.8,'#30353b'));LAMPH.push(gb(ax?.7:.4,.18,ax?.4:.7,x+nx*1.5,6.2,z+nz*1.5,'#ffffff'));LAMPP.push([x+nx*1.5,z+nz*1.5])}
-   for(let t=18;t<L-12;t+=19){if(Math.random()<.55){const [x,z]=at(t,1.3);nat.push(gb(1.4,.3,1.4,x,.3,z,'#6b4a2b'),gp(new THREE.CylinderGeometry(.1,.14,2.4,6),x,1.4,z,'#6b4a2b'),gp(new THREE.IcosahedronGeometry(1.25,0),x,3.1,z,pick(['#3f8f3a','#4fa443','#367a33'])))}}
-   if(Math.random()<.5){const t=rnd(14,L-14),[x,z]=at(t,3.9);civ.push(gb(ax?.6:2.2,.42,ax?2.2:.6,x,.37,z,'#8a6440'),gb(ax?.1:2.2,.55,ax?2.2:.1,x+nx*.3,.75,z+nz*.3,'#8a6440'));const [x2,z2]=at(t+2,3.9);civ.push(gp(new THREE.CylinderGeometry(.3,.26,.9,8),x2,.61,z2,'#2e6b3a'))}
+   for(let t=9;t<L-8;t+=19){if(clear(t))continue;const [x,z]=at(t,.7);civ.push(gp(new THREE.CylinderGeometry(.09,.13,6.2,6),x,3.26,z,'#30353b'),gb(ax?1.6:.18,.12,ax?.18:1.6,x+nx*.8,6.3,z+nz*.8,'#30353b'));LAMPH.push(gb(ax?.7:.4,.18,ax?.4:.7,x+nx*1.5,6.2,z+nz*1.5,'#ffffff'));LAMPP.push([x+nx*1.5,z+nz*1.5])}
+   for(let t=18;t<L-12;t+=19){if(Math.random()<.55&&!door){const [x,z]=at(t,1.3);nat.push(gb(1.4,.3,1.4,x,.3,z,'#6b4a2b'),gp(new THREE.CylinderGeometry(.1,.14,2.4,6),x,1.4,z,'#6b4a2b'),gp(new THREE.IcosahedronGeometry(1.25,0),x,3.1,z,pick(['#3f8f3a','#4fa443','#367a33'])))}}
+   if(Math.random()<.5){const t=rnd(14,L-14);if(!door){const [x,z]=at(t,3.9);civ.push(gb(ax?.6:2.2,.42,ax?2.2:.6,x,.37,z,'#8a6440'),gb(ax?.1:2.2,.55,ax?2.2:.1,x+nx*.3,.75,z+nz*.3,'#8a6440'));const [x2,z2]=at(t+2,3.9);civ.push(gp(new THREE.CylinderGeometry(.3,.26,.9,8),x2,.61,z2,'#2e6b3a'))}}
    if(Math.random()<.3){const [x,z]=at(5,.8);civ.push(gp(new THREE.CylinderGeometry(.17,.2,.7,8),x,.51,z,'#d92b2b'),gp(new THREE.SphereGeometry(.18,8,6),x,.88,z,'#d92b2b'))}
-   if(n<14&&Math.random()<.12){n++;const t=L/2,[x,z]=at(t,3.6);civ.push(gb(ax?.08:4.2,2.6,ax?4.2:.08,x+nx*.7,1.46,z+nz*.7,'#bfe3ea'),gb(ax?1.6:4.4,.1,ax?4.4:1.6,x,2.8,z,'#2c4a7a'),gb(ax?.5:3.4,.4,ax?3.4:.5,x+nx*.45,.5,z+nz*.45,'#5d6670'));
+   if(n<14&&!door&&Math.random()<.12){n++;const t=L/2,[x,z]=at(t,3.6);civ.push(gb(ax?.08:4.2,2.6,ax?4.2:.08,x+nx*.7,1.46,z+nz*.7,'#bfe3ea'),gb(ax?1.6:4.4,.1,ax?4.4:1.6,x,2.8,z,'#2c4a7a'),gb(ax?.5:3.4,.4,ax?3.4:.5,x+nx*.45,.5,z+nz*.45,'#5d6670'));
     for(const e of[-2.1,2.1])civ.push(gb(.08,2.6,.08,x+dx*e,1.46,z+dz*e,'#5d6670'));civ.push(gb(.08,2.3,.08,x-dx*2.6,1.3,z-dz*2.6,'#5d6670'),gb(ax?.08:.6,.5,ax?.6:.08,x-dx*2.6,2.6,z-dz*2.6,'#2a8cff'))}}}}
 /* --- a speedboat on the sea, with a dock on each shore --- */
 const DOCKS=[{x:SEA0,z:110,lx:SEA0-1.6,bx:SEA0+3.6},{x:SEA1,z:110,lx:SEA1+1.6,bx:SEA1-3.6}];
@@ -1590,7 +1590,7 @@ function buildCity(){const G=new THREE.Group();CITY.g=G;scene.add(G);const E=CED
  const addM=(gs,m,sh)=>{if(!gs.length)return;const me=new THREE.Mesh(mergeG(gs),m);me.receiveShadow=true;me.castShadow=!!sh;G.add(me)};
  addM(slab,VCM);addM(mark,VCM);addM(nat,VCM,1);addM(civ,VCM,1);addM(roofs,VCM);addM(poles,VCM);
  styles.forEach((s,i)=>addM(s,facMat(FAC[i]),1));
- // ATMs: 3 at the bank (big money) and 12 around the city
+ // ATMs: 4 at the bank (big money, two on each side of the door) and 12 around the city
  const ATMT=canv(128,48,(x,w,h)=>{x.fillStyle='#14883a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='800 34px Rubik,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ATM',w/2,h/2+2)});
  const ATMB=new THREE.MeshLambertMaterial({color:0x39424d}),ATMS=new THREE.MeshLambertMaterial({map:ATMT}),ATMK=new THREE.MeshLambertMaterial({color:0x1a1d22});
  const mkATM=(x,z,ry,big)=>{const g=new THREE.Group(),scr=new THREE.MeshBasicMaterial({color:0x3fa9ff});
@@ -1599,7 +1599,7 @@ function buildCity(){const G=new THREE.Group();CITY.g=G;scene.add(G);const E=CED
   const sc=new THREE.Mesh(new THREE.PlaneGeometry(.62,.42),scr);sc.position.set(0,1.55+.12,-.41);sc.rotation.y=Math.PI;g.add(sc);
   const kp=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.3),ATMK);kp.position.set(0,1.1+.12,-.5);g.add(kp);
   g.position.set(x,0,z);g.rotation.y=ry;g.traverse(o=>{if(o.isMesh)o.castShadow=true});G.add(g);CITY.atms.push({g,scr,x,z,ready:true,cd:0,big})};
- {const B=blockRect(3,3);for(const o of[-9,0,9])mkATM(o,B.z0+SW-.9,0,1);const fz=B.z0+SW;mkATM(-18.95,fz+10,-Math.PI/2,1);mkATM(18.95,fz+10,Math.PI/2,1);
+ {const B=blockRect(3,3);for(const o of[-13,-8,8,13])mkATM(o,B.z0+SW-.9,0,1);const fz=B.z0+SW;mkATM(-18.95,fz+10,-Math.PI/2,1);mkATM(18.95,fz+10,Math.PI/2,1);
   // inside the bank: a security desk with monitors, staff computers, sofas, plants, a red carpet, queue ropes, a clock and paintings
   const D=[],lot=(x0,x1,z0,z1)=>CITY.lots.push({x0,x1,z0,z1});
   D.push(gb(3,.03,12,0,.21,fz+10,'#a3191f'));
@@ -2963,7 +2963,7 @@ function checkBonus(){const today=dayOf(Date.now()),b=S.bonus||{d:'',s:0};if(b.d
  $('bonusOv').hidden=false;
  $('bonusB').onclick=()=>{S.bonus={d:today,s};S.coins+=amt;persist();$('bonusOv').hidden=true;chord();toast((LANG==='en'?'Daily bonus +':'בונוס יומי +')+amt,1);const gc=$('coinsV');if(gc)gc.textContent=Math.floor(S.coins)}}
 checkBonus();
-if(location.hostname==="localhost")window.__dbg={P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)}};
+if(location.hostname==="localhost")window.__dbg={P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
 requestAnimationFrame(loop);
 }
 </script>
