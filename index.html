@@ -96,7 +96,8 @@ h1,h2{font:400 clamp(40px,8vw,62px)/1.05 "Secular One",Rubik,sans-serif;margin:0
 .big.cashb{background:linear-gradient(135deg,#7c3aed,#ff2bd6);color:#fff}
 #buyAd{background:#1e3a5f;color:#9fd3ff}
 .b.cash{background:linear-gradient(135deg,#7c3aed,#ff2bd6);color:#fff;font-weight:900}
-.b.ads{background:#1e3a5f;color:#9fd3ff;min-height:32px;font-size:13px;margin-top:6px}
+.b.ads{background:#1e3a5f;color:#9fd3ff;min-height:32px;font-size:13px;margin-top:6px;position:relative;overflow:hidden;padding-bottom:6px}.b.ads i{position:absolute;inset-inline-start:0;bottom:0;height:5px;background:#3bd1ff;border-radius:3px}.b.ads i[style*="width:0%"]{display:none}.b.ads span{position:relative}
+.it.bundle{border:2px solid #ff2bd6;box-shadow:0 0 14px rgba(255,43,214,.35)}
 .b.used{background:transparent;color:#7dffb2;box-shadow:inset 0 0 0 2px #2f6b4b;cursor:default}
 .up{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;cursor:default}
 .up .t{flex:1}
@@ -339,16 +340,20 @@ const CARS=[
  {n:L('היפר X'),p:9000,top:310,acc:14,hand:1.6,L:4.8,W:2.05,h:.38,ch:.32,cl:.3,cz:.1,sp:3,st:1,glow:'#ff2bd6',low:.07,dp:3},
  {n:L('טורבו אגדה'),p:15000,top:750,acc:15,hand:1.7,L:4.7,W:2.05,h:.4,ch:.3,cl:.3,cz:.05,sp:3,st:1,stc:1,glow:'#ffc23a',low:.07,dp:12,num:1,emb:1},
  {n:L('זיקו'),p:20000,hand:1.75,L:4.5,W:2.02,h:.62,ch:.42,cl:.4,cz:.25,kind:'toon',sp:1,low:.02,dp:9,num:1,numTxt:'67',face:1,glow:'#29e0d0'},
- {n:L('ברק 1000'),p:0,cash:10,hand:1.8,L:4.9,W:2.08,h:.36,ch:.3,cl:.28,cz:.05,sp:3,st:1,glow:'#3bd1ff',low:.08,dp:2,num:1,numTxt:'1K',fr:.55,rr:.45},
- {n:L('רקטה אדומה'),p:0,cash:10,hand:1.8,L:5,W:2.1,h:.38,ch:.3,cl:.3,cz:0,sp:2,stc:1,glow:'#ff3b1f',low:.08,dp:1,emb:1,fr:.6,rr:.4},
- {n:L('פנטום'),p:0,cash:10,hand:1.85,L:4.8,W:2.06,h:.37,ch:.31,cl:.29,cz:.08,sp:3,st:1,glow:'#b04bff',low:.08,dp:3,fr:.58,rr:.48}
+ {n:L('ברק 1000'),p:0,cash:9.9,hand:1.8,L:4.9,W:2.08,h:.36,ch:.3,cl:.28,cz:.05,sp:3,st:1,glow:'#3bd1ff',low:.08,dp:2,num:1,numTxt:'1K',fr:.55,rr:.45},
+ {n:L('רקטה אדומה'),p:0,cash:9.9,hand:1.8,L:5,W:2.1,h:.38,ch:.3,cl:.3,cz:0,sp:2,stc:1,glow:'#ff3b1f',low:.08,dp:1,emb:1,fr:.6,rr:.4},
+ {n:L('פנטום'),p:0,cash:9.9,hand:1.85,L:4.8,W:2.06,h:.37,ch:.31,cl:.29,cz:.08,sp:3,st:1,glow:'#b04bff',low:.08,dp:3,fr:.58,rr:.48}
 ];
 // speeds: first car 200 km/h, every next car +50 km/h; acceleration scales so each reaches its top in similar time
 CARS.forEach((d,i)=>{d.top=200+50*i;d.acc=d.top/3.6/(9-i*.25)});
 // premium cars (real money): all three reach 1,000 km/h
 CARS.forEach(d=>{if(d.cash){d.top=1000;d.acc=1000/3.6/5.5}});
 // real-money coin packs (payments are not connected yet: buttons say "coming soon")
-const COINPACKS=[{c:5000,pr:5},{c:15000,pr:10,tag:'פופולרי'},{c:50000,pr:25,tag:'הכי משתלם'}];
+const COINPACKS=[{c:50000,pr:25,tag:'הכי משתלם'},{c:10000,pr:10.9,car:13,tag:'מכונית-על + מטבעות'},{c:15000,pr:10,tag:'פופולרי'},{c:5000,pr:5}];
+const NIS=v=>'₪'+(v%1?v.toFixed(2):v);
+const adsSeen=i=>(S.adw&&S.adw[i])||0;
+// call after each fully watched rewarded ad (ad network not connected yet)
+function adDone(i){S.adw=S.adw||{};S.adw[i]=Math.min(3,(S.adw[i]||0)+1);if(S.adw[i]>=3&&!S.cars.includes(i)){S.cars.push(i);toast(CT('🎉 המכונית שלכם!','🎉 The car is yours!'),1)}persist()}
 // cabin slopes (windshield / rear window)
 [[2,.3,.04],[3,.3,.04],[4,.3,.06],[5,.35,.3],[6,.45,.35],[8,.45,.35],[9,.5,.38],[10,.5,.4],[11,.55,.42]].forEach(([i,f,r])=>{CARS[i].fr=f;CARS[i].rr=r});
 const PAINTS=[
@@ -951,7 +956,7 @@ function toggleView(){view=view==='out'?'in':'out';ui()}
 $('viewB').onclick=toggleView;$('garB').onclick=openGarage;$('gar2').onclick=openGarage;$('gar3').onclick=openGarage;
 $('goB').onclick=()=>startRun('free');$('cityB').onclick=()=>startRun('city');$('exitB').onclick=()=>{exitCity();toMenu()};
 $('robB').addEventListener('pointerdown',e=>{e.preventDefault();doAction()});$('carB').addEventListener('pointerdown',e=>{e.preventDefault();toggleCar()});$('wpnB').onclick=nextGun;
-$('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyAd').onclick=()=>toast(L('📺 צפייה בפרסומות תיפתח בקרוב!'));$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
+$('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyAd').onclick=()=>{const i=CITY.buyI;toast(CT('📺 צפית ב-'+adsSeen(i)+' מתוך 3. צפייה בפרסומות תיפתח בקרוב!','📺 Watched '+adsSeen(i)+' of 3. Ads open soon!'))};$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
 $('raceB').onclick=()=>{$('diffRow').hidden=!$('diffRow').hidden};$('diffRow').onclick=e=>{const b=e.target.closest('[data-d]');if(b)startRun('race',b.dataset.d)};$('againB').onclick=()=>startRun(mode);
 $('gfxB').textContent=L('גרפיקה: ')+(HQ?L('גבוהה'):L('רגילה'));$('gfxB').onclick=()=>{try{localStorage.setItem(GFXK,HQ?'low':'high')}catch(e){}location.reload()};
 $('achB').onclick=()=>openAch();$('radB').onclick=()=>{if(state==='city')radioNext()};{const b=$('dbB'),up=()=>{CITY.fire=false};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='city'&&!CITY.foot){try{b.setPointerCapture(e.pointerId)}catch(_){};CITY.fire=true}});b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
@@ -970,12 +975,12 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;gTab=b.dat
 const bar=(n,f)=>`<div class="bar"><span>${n}</span><i style="--w:${Math.round(clamp(f,0,1)*100)}%"></i></div>`;
 function btn(own,used,price,k,i){if(used)return`<button class="b used" tabindex="-1">${L('בשימוש')}</button>`;if(own)return`<button class="b" data-act="use" data-k="${k}" data-i="${i}">${L('בחר')}</button>`;
  return`<button class="b buy ${S.coins<price?'poor':''}" data-act="buy" data-k="${k}" data-i="${i}"><span class="coin"></span>${price}</button>`}
-function carBtns(d,i){const own=S.cars.includes(i);if(d.cash&&!own)return`<button class="b cash" data-act="cash" data-i="${i}">₪${d.cash}</button>`;
- return btn(own,S.car===i,d.p,'car',i)+(own?'':`<button class="b ads" data-act="ads" data-i="${i}">📺 ${L('3 פרסומות')}</button>`)}
+function carBtns(d,i){const own=S.cars.includes(i);if(d.cash&&!own)return`<button class="b cash" data-act="cash" data-i="${i}">${NIS(d.cash)}</button>`;
+ return btn(own,S.car===i,d.p,'car',i)+(own?'':`<button class="b ads" data-act="ads" data-i="${i}"><span>📺 ${CT('פרסומות','Ads')} ${adsSeen(i)}/3</span><i style="width:${Math.round(adsSeen(i)/3*100)}%"></i></button>`)}
 function renderPanel(){$('gcV').textContent=Math.floor(S.coins);const cur=setupOf(S.car);let h='';
  if(gTab==='cars')h=CARS.map((d,i)=>`<div class="it ${prev.car===i?'sel':''}" data-prev="car" data-i="${i}"><div class="n">${d.n}</div><div class="s">${d.top} ${L('קמ״ש')}</div>${bar(L('מהירות'),d.top/700)}${bar(L('תאוצה'),d.acc/30)}${bar(L('אחיזה'),d.hand/1.6)}${carBtns(d,i)}</div>`).join('');
  if(gTab==='store')h=`<div class="it up"><div class="t"><div class="n">💎 ${L('חנות פרימיום')}</div><div class="s">${L('קונים מטבעות ומכוניות-על בכסף אמיתי. התשלום ייפתח בקרוב!')}</div></div></div>`+
-  COINPACKS.map(q=>`<div class="it"><div class="n"><span class="coin"></span> ${q.c.toLocaleString('en-US')}</div><div class="s">${q.tag?L(q.tag):L('מטבעות')}</div><button class="b cash" data-act="cash">₪${q.pr}</button></div>`).join('')+
+  COINPACKS.map(q=>`<div class="it${q.car!=null?' bundle':''}"><div class="n">${q.car!=null?'🎁 '+CARS[q.car].n+' + ':''}<span class="coin"></span> ${q.c.toLocaleString('en-US')}</div><div class="s">${q.car!=null?CT('מכונית-על של 1,000 קמ״ש + מטבעות','1,000 km/h hypercar + coins'):q.tag?L(q.tag):L('מטבעות')}</div><button class="b cash" data-act="cash">${NIS(q.pr)}</button></div>`).join('')+
   CARS.map((d,i)=>d.cash?`<div class="it ${prev.car===i?'sel':''}" data-prev="car" data-i="${i}"><div class="n">${d.n}</div><div class="s">${d.top} ${L('קמ״ש')} ⚡</div>${bar(L('מהירות'),1)}${bar(L('תאוצה'),d.acc/30)}${bar(L('אחיזה'),d.hand/1.6)}${carBtns(d,i)}</div>`:'').join('');
  if(gTab==='paint')h=PAINTS.map((c,i)=>`<div class="it ${prev.p===i?'sel':''}" data-prev="p" data-i="${i}"><div class="sw" style="background:${c.c}"></div><div class="n">${c.n}${c.m?' ✦':''}</div>${btn(S.paints.includes(i)||i===CARS[S.car].dp,cur.p===i,c.p,'p',i)}</div>`).join('');
  if(gTab==='wheels')h=WHEELS.map((c,i)=>`<div class="it ${prev.w===i?'sel':''}" data-prev="w" data-i="${i}"><div class="rim" style="background:${c.c}${c.e?';box-shadow:0 0 12px '+c.c:''}"></div><div class="n">${c.n}</div>${btn(S.wheels.includes(i),cur.w===i,c.p,'w',i)}</div>`).join('');
@@ -991,7 +996,7 @@ $('glist').onclick=e=>{if(state==='studio')return studioClick(e);const b=e.targe
  if(b){const k=b.dataset.k,i=+b.dataset.i,a=b.dataset.act;
   if(a==='play'){playHorn(i);return}
   if(a==='cash'){toast(L('💳 תשלום בכסף אמיתי ייפתח בקרוב!'));return}
-  if(a==='ads'){toast(L('📺 צפייה בפרסומות תיפתח בקרוב!'));return}
+  if(a==='ads'){toast(CT('📺 צפית ב-'+adsSeen(i)+' מתוך 3. צפייה בפרסומות תיפתח בקרוב!','📺 Watched '+adsSeen(i)+' of 3. Ads open soon!'));return}
   if(a==='up'){const l=S.up[k],pr=UP_PRICE[l];if(l>=4)return;if(S.coins<pr)return toast(L('חסרים ')+Math.ceil(pr-S.coins)+L(' מטבעות'));S.coins-=pr;S.up[k]++;ding(990);persist();renderPanel();return}
   const price=LIST[k][i].p;
   if(a==='buy'){if(S.coins<price)return toast(L('חסרים ')+Math.ceil(price-S.coins)+L(' מטבעות'));S.coins-=price;S[OWN[k]].push(i);ding(880);setTimeout(()=>ding(1320),90)}
@@ -1393,7 +1398,7 @@ function buildShowroom(G,civ,slab,mark){const b=CITY.blocks.find(q=>q.i===2&&q.j
  for(const [x,z] of slots){if(n>=CARS.length)break;const i=n++,d=CARS[i];
   civ.push(gp(new THREE.CylinderGeometry(3,3,.14,28),x,.26,z,'#3a3f46'),gp(new THREE.CylinderGeometry(2.8,2.8,.03,28),x,.34,z,'#ffb020'));
   const g=makeCar(d,PAINTS[d.dp],WHEELS[0],STICK[0]);g.position.set(x,.33,z);g.rotation.y=i*.7;G.add(g);
-  const tx=canv(256,72,(c,w,h)=>{c.fillStyle='rgba(15,18,24,.88)';c.fillRect(0,0,w,h);c.fillStyle='#ffb020';c.fillRect(0,h-6,w,6);c.fillStyle='#fff';c.font='800 28px Rubik,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.direction=LANG==='en'?'ltr':'rtl';c.fillText(d.n,w/2,22);c.fillStyle='#ffd84a';c.font='700 24px Rubik,Arial,sans-serif';c.fillText(d.cash?('💎 ₪'+d.cash):d.p?('🪙 '+d.p):CT('חינם','Free'),w/2,50)});
+  const tx=canv(256,72,(c,w,h)=>{c.fillStyle='rgba(15,18,24,.88)';c.fillRect(0,0,w,h);c.fillStyle='#ffb020';c.fillRect(0,h-6,w,6);c.fillStyle='#fff';c.font='800 28px Rubik,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.direction=LANG==='en'?'ltr':'rtl';c.fillText(d.n,w/2,22);c.fillStyle='#ffd84a';c.font='700 24px Rubik,Arial,sans-serif';c.fillText(d.cash?('💎 '+NIS(d.cash)):d.p?('🪙 '+d.p):CT('חינם','Free'),w/2,50)});
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));sp.scale.set(3.2,.9,1);sp.position.set(x,3.4,z);G.add(sp);
   CITY.lots.push({x0:x-2.4,x1:x+2.4,z0:z-2.4,z1:z+2.4});CITY.show.push({i,x,z,g})}
  // the paint booth: a yellow-striped bay with lights and spray guns
@@ -1406,10 +1411,10 @@ function buildShowroom(G,civ,slab,mark){const b=CITY.blocks.find(q=>q.i===2&&q.j
  const psg=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:ptx,side:THREE.DoubleSide}));psg.position.set(pcx,5.6,pz0-.4);psg.rotation.y=Math.PI;G.add(psg);
  mkZone({k:'paint',e:'🎨',n:['צבע ומדבקות','Paint & stickers'],c:'#ff4fa0'},pcx,pcz)}
 function openBuy(sc){const C=CITY,d=CARS[sc.i],own=S.cars.includes(sc.i),cur=!C.cur&&S.car===sc.i;C.ui='buy';C.buyI=sc.i;
- $('buyH').textContent='🚗 '+d.n;$('buyP').textContent=own?(cur?CT('זה הרכב שלכם. לחצו כדי שיחכה לכם ברחוב.','This is your car. Press to have it waiting on the street.'):CT('כבר שלכם — קחו אותו!','Already yours: take it!')):d.cash?CT('מחיר: ₪'+d.cash+' בכסף אמיתי. התשלום ייפתח בקרוב!','Price: ₪'+d.cash+' in real money. Payments open soon!'):CT('מחיר: '+d.p+' מטבעות','Price: '+d.p+' coins');
+ $('buyH').textContent='🚗 '+d.n;$('buyP').textContent=own?(cur?CT('זה הרכב שלכם. לחצו כדי שיחכה לכם ברחוב.','This is your car. Press to have it waiting on the street.'):CT('כבר שלכם — קחו אותו!','Already yours: take it!')):d.cash?CT('מחיר: '+NIS(d.cash)+' בכסף אמיתי. התשלום ייפתח בקרוב!','Price: '+NIS(d.cash)+' in real money. Payments open soon!'):CT('מחיר: '+d.p+' מטבעות','Price: '+d.p+' coins');
  $('buyS').innerHTML=bar(L('מהירות'),d.top/700)+bar(L('תאוצה'),d.acc/30)+bar(L('אחיזה'),d.hand/1.6);
- $('buyGo').textContent=own?CT('🔑 קחו את הרכב','🔑 Take the car'):d.cash?'💎 ₪'+d.cash:CT('🪙 קנו ב־'+d.p,'🪙 Buy for '+d.p);$('buyGo').classList.toggle('poor',!own&&!d.cash&&S.coins<d.p);$('buyGo').classList.toggle('cashb',!own&&!!d.cash);
- $('buyAd').hidden=own||!!d.cash;$('buyAd').textContent='📺 '+L('3 פרסומות');$('buyX').textContent=CT('חזרה','Back');$('buyOv').hidden=false}
+ $('buyGo').textContent=own?CT('🔑 קחו את הרכב','🔑 Take the car'):d.cash?'💎 '+NIS(d.cash):CT('🪙 קנו ב־'+d.p,'🪙 Buy for '+d.p);$('buyGo').classList.toggle('poor',!own&&!d.cash&&S.coins<d.p);$('buyGo').classList.toggle('cashb',!own&&!!d.cash);
+ $('buyAd').hidden=own||!!d.cash;$('buyAd').textContent='📺 '+CT('פרסומות','Ads')+' '+adsSeen(sc.i)+'/3';$('buyX').textContent=CT('חזרה','Back');$('buyOv').hidden=false}
 function closeBuy(){CITY.ui=null;$('buyOv').hidden=true}
 function buyGo(){const C=CITY,i=C.buyI,d=CARS[i];if(C.ui!=='buy')return;
  if(!S.cars.includes(i)&&d.cash)return toast(L('💳 תשלום בכסף אמיתי ייפתח בקרוב!'));
@@ -2903,7 +2908,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 function quiet(){if(!AC)return;engineSound(false);try{AC.suspend()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else if(AC){try{AC.resume()}catch(e){}}});addEventListener('pagehide',quiet);
 /* ---------- secret unlock code (only its SHA-256 is stored here) ---------- */
-const CODE_HASH='a7ab59e16bd79d4777cfbe422a0fe61151592eae842527529fb08e2d7db4e6bb';
+const FOLLOW_HASH='f4c4db70da78a455249e8fa2469f53d32661e7b6e7fde269ebb4a082644ef89b',CODE_HASH='a7ab59e16bd79d4777cfbe422a0fe61151592eae842527529fb08e2d7db4e6bb';
 $('codeB').onclick=()=>{$('codeIn').value='';$('codeOv').hidden=false;setTimeout(()=>$('codeIn').focus(),50)};
 $('codeX').onclick=()=>{$('codeOv').hidden=true};
 $('codeF').addEventListener('submit',async e=>{e.preventDefault();
@@ -2911,11 +2916,11 @@ $('codeF').addEventListener('submit',async e=>{e.preventDefault();
  if(!(window.crypto&&crypto.subtle)){toast(L('הקוד עובד רק באתר עצמו'));return}
  try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
   const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(hex!==CODE_HASH){toast(L('קוד לא נכון'));return}
-  S.cars=CARS.map((_,i)=>i).filter(i=>!CARS[i].cash);S.paints=PAINTS.map((_,i)=>i);S.wheels=WHEELS.map((_,i)=>i);S.up={engine:4,turbo:4,grip:4};S.stickers=STICK.map((_,i)=>i);S.horns=HORNS.map((_,i)=>i);S.vip=true;
+  const fol=hex===FOLLOW_HASH;if(hex!==CODE_HASH&&!fol){toast(L('קוד לא נכון'));return}
+  S.cars=CARS.map((_,i)=>i).filter(i=>fol||!CARS[i].cash);S.paints=PAINTS.map((_,i)=>i);S.wheels=WHEELS.map((_,i)=>i);S.up={engine:4,turbo:4,grip:4};S.stickers=STICK.map((_,i)=>i);S.horns=HORNS.map((_,i)=>i);S.vip=true;
   S.chars=CHARS.map((_,i)=>i);const wo=new Set(S.wo||[]);HATS.forEach(q=>wo.add('hat:'+q.k));CSH.forEach((_,i)=>wo.add('shirt:'+i));CPA.forEach((_,i)=>wo.add('pants:'+i));SHOES.forEach((_,i)=>wo.add('shoe:'+i));ACCS.forEach(q=>wo.add('acc:'+q.k));S.wo=[...wo];persist();
   $('codeOv').hidden=true;setPrev();showGarageCar();renderPanel();ding(880);setTimeout(()=>ding(1320),90);setTimeout(()=>ding(1760),180);
-  toast(L('הכל נפתח! כל הרכבים, הצבעים, הגלגלים, המדבקות, הצופרים, השדרוגים, הדמויות והבגדים שלך'),1)}catch(err){toast(L('משהו השתבש, נסו שוב'))}});
+  toast(fol?CT('🎁 תודה שעקבתם! כל החנות פתוחה, כולל מכוניות-העל','🎁 Thanks for following! The whole store is open, hypercars included'):L('הכל נפתח! כל הרכבים, הצבעים, הגלגלים, המדבקות, הצופרים, השדרוגים, הדמויות והבגדים שלך'),1)}catch(err){toast(L('משהו השתבש, נסו שוב'))}});
 
 /* ---------- install as an app ---------- */
 let instEv=null;
