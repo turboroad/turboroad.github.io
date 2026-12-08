@@ -390,6 +390,9 @@ const KEY='turbo-road-v1';
 const DEF={coins:0,best:0,cars:[0],car:0,paints:[0,1],wheels:[0],setup:{},up:{engine:0,turbo:0,grip:0},stickers:[0],horns:[0],horn:0,daily:null,chars:[0],char:0,ccol:{},guns:[0],gun:0,fit:{},wo:['hat:none'],fuel:100};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const L=JSON.parse(localStorage.getItem(KEY));if(L&&typeof L==='object'){Object.assign(S,L);S.up=Object.assign({engine:0,turbo:0,grip:0},L.up||{});S.setup=L.setup||{}}}catch(e){}
+// paid (₪) cars belong only to players who really paid for them (S.paid). Payments are not open yet, so older saves that got them for free lose them.
+S.paid=S.paid||[];{const ok=i=>CARS[i]&&(!CARS[i].cash||S.paid.includes(i));S.cars=S.cars.filter(ok);if(!S.cars.length)S.cars=[0];if(!S.cars.includes(S.car))S.car=Math.max(...S.cars);
+ if(Array.isArray(S.garage))S.garage=S.garage.filter(g=>g.i==null||g.bike||ok(g.i))}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function setupOf(i){return S.setup[i]||(S.setup[i]={p:CARS[i].dp,w:0,k:0})}
 /* daily missions: three picked from today's date */
