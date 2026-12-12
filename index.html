@@ -5,7 +5,10 @@
 <meta name="google-adsense-account" content="ca-pub-6464835830466136">
 <script>var LANG="en";try{LANG=localStorage.getItem("turbo-road-lang")||"en"}catch(e){}if(LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Turbo Road</title>
+<title>Turbo Road · טורבו כביש: free 3D driving game</title>
+<meta name="description" content="Turbo Road is a free 3D driving game in your browser: an endless highway, races against 10 drivers, police chases and an open city with jobs, a bank and a boat. No download.">
+<link rel="alternate" hreflang="he" href="https://turboroad.github.io/how-to-play.html">
+<link rel="alternate" hreflang="en" href="https://turboroad.github.io/en/how-to-play.html">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d1117">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -68,6 +71,10 @@ h1,h2{font:400 clamp(40px,8vw,62px)/1.05 "Secular One",Rubik,sans-serif;margin:0
 .stats div{background:#1d232c;border-radius:12px;padding:10px 4px}
 .stats b{display:block;font-size:24px}.stats span{color:var(--mut);font-size:13px}.stats.s4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-8px}.stats.s4 b{font-size:19px}.stats.s4 span{font-size:11px;line-height:1.2;display:block}#oCoins.cnt{color:var(--gold)}
 #bonusOv{z-index:9;background:#05080cee}.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 18px}.days div{background:#1d232c;border-radius:10px;padding:8px 2px;font-size:12px;color:var(--mut);border:2px solid transparent}.days div b{display:block;font-size:15px;color:#fff}.days .got{opacity:.55}.days .now{border-color:var(--gold);background:#2b2410;color:#fff;transform:scale(1.08)}.ver{margin-top:10px;font-size:12px;color:var(--mut)}
+.jrn{max-width:620px;text-align:start;background:#12161c}.jrn h2{text-align:center;font-size:clamp(26px,5vw,36px);margin:0 0 12px}.jrn h3{margin:16px 0 8px;font-size:18px}
+.jst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jst div{background:#1d232c;border-radius:12px;padding:8px;text-align:center}.jst b{display:block;font-size:20px;color:#ffb347}.jst span{font-size:12px;color:var(--mut)}
+.jal{display:grid;gap:6px}.ja{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;background:#1d232c;border-radius:12px;padding:8px 10px;font-size:14px}.ja.lk{opacity:.55}.ja .ji{font-size:22px;text-align:center}.ja small{display:block;color:var(--mut);font-size:12px}.ja .jr{font-size:12px;color:var(--mut);text-align:end;white-space:nowrap}.ja .mb{margin-top:4px}
+.slinks{margin-top:12px;font-size:13px;line-height:1.9}.slinks a{color:#9ecbff;text-decoration:none;margin:0 6px;white-space:nowrap}
 .nb{display:inline-block;background:var(--gold);color:#2a1d00;font-weight:800;border-radius:99px;padding:2px 12px;margin-bottom:8px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut)}
 /* garage */
@@ -250,11 +257,14 @@ body.foot.touch #joy{display:block}
   <div id="misS"></div>
   <div class="row"><button class="big" id="goB">סע!</button><button class="big" id="raceB" style="background:#ffd000;box-shadow:0 5px 0 #a88900">מרוץ</button><button class="big" id="cityB" style="background:#8b5cf6;box-shadow:0 5px 0 #5b34b8;color:#fff">מעבר לעיר</button><button class="sec" id="gar2">מוסך</button></div>
   <div class="row diff" id="diffRow" hidden><button class="big e" data-d="easy">קל</button><button class="big n" data-d="normal">רגיל</button><button class="big h" data-d="hard">קשה</button></div>
-  <div class="row" style="margin-top:12px"><button class="gfx" id="gfxB">גרפיקה: גבוהה</button><button class="gfx" id="langB">English</button><button class="inst" id="instB" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>התקנה בטלפון</button></div>
+  <div class="row" style="margin-top:12px"><button class="gfx" id="gfxB">גרפיקה: גבוהה</button><button class="gfx" id="jrnB">📖 יומן</button><button class="gfx" id="langB">English</button><button class="inst" id="instB" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>התקנה בטלפון</button></div>
   <p class="hint">מחשב: חיצים או WASD לנהיגה, N או Shift לבוסט, H לצופר, C למצלמה, G למוסך.<br>טלפון: גוררים את ההגה משמאל, גז וברקס מימין. הכי טוב לסובב את הטלפון לרוחב.</p>
-  <div class="ver">v1.9</div>
+  <nav class="slinks" id="sLinks"><a href="how-to-play.html">📘 איך משחקים</a> <a href="cars.html">🚗 כל המכוניות</a> <a href="characters.html">👤 דמויות</a> <a href="city.html">🏙️ מדריך העיר</a> <a href="tips.html">💡 טיפים</a> <a href="devlog.html">📝 יומן פיתוח</a> <a href="about.html">ℹ️ אודות</a> <a href="privacy.html">🔒 פרטיות</a></nav>
+  <div class="ver">v2.0</div>
  </div>
 </div>
+
+<div class="ov" id="jrnOv" hidden><div class="card0 jrn"><h2 id="jrnH"></h2><div class="jst" id="jrnS"></div><h3 id="jrnAH"></h3><div class="jal" id="jrnL"></div><div class="row" style="margin-top:14px"><button class="sec" id="jrnX"></button></div></div></div>
 
 <div class="ov" id="overOv" hidden>
  <div class="card0">
@@ -321,6 +331,9 @@ if(LANG!=='en')document.title='טורבו כביש';
 if(LANG==='en'){
  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const t=n.nodeValue.trim();if(t&&EN[t])n.nodeValue=n.nodeValue.replace(t,EN[t])}
  document.querySelectorAll('[aria-label],[placeholder]').forEach(e=>{for(const a of['aria-label','placeholder']){const v=e.getAttribute(a);if(v&&EN[v])e.setAttribute(a,EN[v])}})}
+$('jrnB').textContent=LANG==='en'?'📖 Journal':'📖 יומן';$('jrnB').onclick=()=>openJrn();$('jrnX').onclick=()=>{$('jrnOv').hidden=true};
+{const P=LANG==='en'?'en/':'',T=LANG==='en'?[['how-to-play','📘 How to play'],['cars','🚗 All cars'],['characters','👤 Characters'],['city','🏙️ City guide'],['tips','💡 Tips'],['devlog','📝 Dev log'],['about','ℹ️ About'],['privacy','🔒 Privacy']]:[['how-to-play','📘 איך משחקים'],['cars','🚗 כל המכוניות'],['characters','👤 דמויות'],['city','🏙️ מדריך העיר'],['tips','💡 טיפים'],['devlog','📝 יומן פיתוח'],['about','ℹ️ אודות'],['privacy','🔒 פרטיות']];
+ $('sLinks').innerHTML=T.map(q=>`<a href="${P}${q[0]}.html">${q[1]}</a>`).join(' ')}
 $('langB').textContent=LANG==='en'?'עברית':'English';$('langB').onclick=()=>{try{localStorage.setItem('turbo-road-lang',LANG==='en'?'he':'en')}catch(e){}location.reload()};
 if(!window.THREE){$('loading').textContent=L('לא הצלחתי לטעון את המשחק. נסו לרענן.');throw new Error('no three')}
 $('loading').hidden=true;
@@ -393,7 +406,7 @@ try{const L=JSON.parse(localStorage.getItem(KEY));if(L&&typeof L==='object'){Obj
 // paid (₪) cars belong only to players who really paid for them (S.paid). Payments are not open yet, so older saves that got them for free lose them.
 S.paid=S.paid||[];{const ok=i=>CARS[i]&&(!CARS[i].cash||S.paid.includes(i));S.cars=S.cars.filter(ok);if(!S.cars.length)S.cars=[0];if(!S.cars.includes(S.car))S.car=Math.max(...S.cars);
  if(Array.isArray(S.garage))S.garage=S.garage.filter(g=>g.i==null||g.bike||ok(g.i))}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function persist(){if(typeof achChk==='function')achChk();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function setupOf(i){return S.setup[i]||(S.setup[i]={p:CARS[i].dp,w:0,k:0})}
 /* daily missions: three picked from today's date */
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -401,9 +414,9 @@ function daily(){const k=dayKey();if(!S.daily||S.daily.d!==k){let h=7;for(const 
   // the police only come above 600 km/h, so skip that mission if none of your cars can get there even with nitro
   const fast=S.cars.some(i=>(CARS[i].top+S.up.engine*20)*1.35>=600);const pool=MIS.map(m=>m.id).filter(id=>fast||id!=='cop'),ids=[];
   while(ids.length<3){h=(h*1103515245+12345)>>>0;ids.push(pool.splice((h>>>8)%pool.length,1)[0])}S.daily={d:k,ids,p:{},done:[]};persist()}return S.daily}
-function mprog(id,a,max){const D=S.daily;if(!D||!D.ids.includes(id)||D.done.includes(id))return;const m=MIS.find(x=>x.id===id);
+function mprog(id,a,max){life(id,a,max);const D=S.daily;if(!D||!D.ids.includes(id)||D.done.includes(id))return;const m=MIS.find(x=>x.id===id);
  D.p[id]=max?Math.max(D.p[id]||0,a):(D.p[id]||0)+a;
- if(D.p[id]>=m.n){D.done.push(id);S.coins+=m.r;runCoins+=m.r;toast(L('משימה הושלמה: ')+m.t+' · +'+m.r,1);chord();persist()}}
+ if(D.p[id]>=m.n){D.done.push(id);life('mis',1);S.coins+=m.r;runCoins+=m.r;toast(L('משימה הושלמה: ')+m.t+' · +'+m.r,1);chord();persist()}}
 function misHTML(){const D=daily();return L('<div class="mis"><div class="mh">משימות היום</div>')+D.ids.map(id=>{const m=MIS.find(x=>x.id===id),ok=D.done.includes(id),p=Math.min(m.n,D.p[id]||0);
  return`<div class="mi ${ok?'ok':''}"><div class="mt">${m.t} <small>${m.f?p.toFixed(1):Math.floor(p)}/${m.n}</small></div><div class="mb"><i style="width:${p/m.n*100}%"></i></div><div class="mr">${ok?L('בוצע ✓'):'<span class="coin"></span>'+m.r}</div></div>`}).join('')+'</div>'}
 function stats(){const d=CARS[S.car];return{top:(d.top+S.up.engine*20)/3.6,acc:d.acc*(1+.18*S.up.turbo),hand:d.hand*(1+.15*S.up.grip)}}
@@ -910,7 +923,7 @@ function showOver(){overShown=true;$('oMore').hidden=mode==='city';$('oDist').te
 function toMenu(){state='menu';mode='free';Object.assign(P,{x:1.75,v:0,steer:0,yaw:0});resetWorld();buildPlayer();ui()}
 let popT=0;function popup(m,big){const el=$('pop');el.textContent=m;el.hidden=false;el.classList.toggle('big',!!big);el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>el.hidden=true,1100)}
 function raceEnd(){const pl=placeNow(),rw=Math.round([500,300,200,120,80,60,40,25,15,10,5][pl-1]*DIFF[raceDiff].rw);state='crash';crashKind='race';crashT=0;overShown=false;P.boost=false;
- $('overT').textContent=[L('מקום ראשון! ניצחתם!'),L('מקום שני!'),L('מקום שלישי!')][pl-1]||L('מקום ')+pl+L(' מתוך ')+(rivals.length+1);S.coins+=rw;runCoins+=rw;
+ $('overT').textContent=[L('מקום ראשון! ניצחתם!'),L('מקום שני!'),L('מקום שלישי!')][pl-1]||L('מקום ')+pl+L(' מתוך ')+(rivals.length+1);if(pl===1)life('race',1);S.coins+=rw;runCoins+=rw;
  const nb=$('nbest');nb.textContent=L('פרס: +')+rw;nb.hidden=!rw;if(pl===1){chord();setTimeout(chord,300)}else ding(660);persist();ui()}
 function nitro(){if((state!=='drive'&&state!=='city')||P.boost||P.nitro<.15||(mode==='race'&&raceCD>0))return;P.boost=true;mprog('nitro',1);whoosh()}
 function honk(){if((state!=='drive'&&state!=='city')||(state==='city'&&CITY.foot)||P.t-hornT<.45)return;hornT=P.t;playHorn(S.horn);if(state==='city')return;
@@ -2672,9 +2685,34 @@ const ACH=[['steal','🔓',['פריצה ראשונה','First break-in'],['פרצ
  ['home','🏠',['בעלי בית','Home owner'],['קנו את הווילה','Buy the villa'],300],['vault','🔐',['שוד הכספת','Vault heist'],['שדדו את כספת הבנק','Crack the bank vault'],300],['wash','🧺',['כסף נקי','Clean money'],['כבסו כסף חם במכבסה','Wash hot money at the laundromat'],100],
  ['taxi','🚕',['נהג מונית מקצועי','Pro taxi driver'],['10 נסיעות מונית','10 taxi rides'],300],['pizza','🍕',['שליח השנה','Rider of the year'],['10 משלוחי פיצה','10 pizza deliveries'],300],['fire','🚒',['גיבור הכבאים','Fire hero'],['כבו 5 שריפות','Put out 5 fires'],300],
  ['amb','🚑',['מציל חיים','Life saver'],['הצילו 5 פצועים','Save 5 patients'],300],['bus','🚌',['קו מלא','Full route'],['סיימו קו אוטובוס','Finish a bus route'],200],['jobs','💼',['עובד חרוץ','Hard worker'],['עבדו בכל 5 העבודות','Finish all 5 jobs'],500],
- ['para','🪂',['קפיצה מהמגדל','Tower jump'],['קפצו במצנח מגג המגדל','Parachute off the tower roof'],200],['bank','🏦',['חוסכים','Saver'],['1000 בחשבון הבנק','1000 in the bank'],150],['radio','📻',['די־ג׳יי','DJ'],['הדליקו את הרדיו ברכב','Turn on the car radio'],50],['rich','💰',['עשירים!','Rich!'],['10,000 מטבעות (ארנק + בנק)','10,000 coins (wallet + bank)'],500]];
-function ach(id){S.ach=S.ach||{};if(S.ach[id])return;const a=ACH.find(q=>q[0]===id);if(!a)return;S.ach[id]=1;S.coins+=a[4];runCoins+=a[4];chord();setTimeout(chord,250);
+ ['para','🪂',['קפיצה מהמגדל','Tower jump'],['קפצו במצנח מגג המגדל','Parachute off the tower roof'],200],['bank','🏦',['חוסכים','Saver'],['1000 בחשבון הבנק','1000 in the bank'],150],['radio','📻',['די־ג׳יי','DJ'],['הדליקו את הרדיו ברכב','Turn on the car radio'],50],['rich','💰',['עשירים!','Rich!'],['10,000 מטבעות (ארנק + בנק)','10,000 coins (wallet + bank)'],500],
+ ['km10','🛣️',['10 ק״מ','10 km'],['סעו 10 ק״מ בסך הכול','Drive 10 km in total'],100],['km100','🌍',['100 ק״מ','100 km'],['סעו 100 ק״מ בסך הכול','Drive 100 km in total'],500],
+ ['run5','🏁',['מרתון','Marathon'],['5 ק״מ בנסיעה אחת','5 km in one run'],300],['over500','🚗',['מלך העקיפות','Overtake king'],['עקפו 500 מכוניות','Overtake 500 cars'],300],
+ ['near100','😬',['על הקצה','On the edge'],['100 עקיפות צמודות','100 close passes'],300],['jump25','🦘',['קפצנים','Jumper'],['25 קפיצות מרמפות','25 ramp jumps'],200],
+ ['coin1k','🪙',['אספנים','Collector'],['אספו 1,000 מטבעות מהכביש','Collect 1,000 road coins'],200],['cop10','🚓',['חמקמקים','Slippery'],['ברחו מהמשטרה 10 פעמים','Escape the police 10 times'],400],
+ ['race1','🥇',['ניצחון ראשון','First win'],['זכו במקום ראשון במרוץ','Win a race'],200],['race10','🏆',['אלופים','Champion'],['10 ניצחונות במרוץ','Win 10 races'],600],
+ ['mis10','📋',['ממושמעים','Dedicated'],['השלימו 10 משימות יומיות','Complete 10 daily missions'],300],['cars5','🚙',['צי רכבים','Fleet'],['החזיקו 5 רכבים','Own 5 cars'],200],
+ ['cars13','🏎️',['כל המוסך','Full garage'],['החזיקו את כל 13 רכבי המטבעות','Own all 13 coin cars'],1000],['chars5','👕',['מתלבשים','Dress-up'],['החזיקו 5 דמויות','Own 5 characters'],200],
+ ['gold','🤖',['רובוט זהב','Gold robot'],['השיגו את רובוט הזהב','Get the gold robot'],500]];
+// lifetime counters for the journal: km, over, near, jump, coin, nitro, cop, run (best km in one run), mis, race
+function life(id,a,max){const L0=S.life||(S.life={});L0[id]=max?Math.max(L0[id]||0,a):(L0[id]||0)+a;if(id!=='km'&&id!=='run'||!(life.t>0))achChk();if(id==='km'||id==='run')life.t=(life.t||0)+1>30?0:(life.t||0)+1}
+const ACHP={km10:['km',10],km100:['km',100],run5:['run',5],over500:['over',500],near100:['near',100],jump25:['jump',25],coin1k:['coin',1000],cop10:['cop',10],race1:['race',1],race10:['race',10],mis10:['mis',10],
+ cars5:[()=>S.cars.length,5],cars13:[()=>S.cars.filter(i=>CARS[i]&&!CARS[i].cash).length,13],chars5:[()=>(S.chars||[]).length,5],gold:[()=>(S.chars||[]).includes(16)?1:0,1]};
+function achVal(id){const q=ACHP[id];if(!q)return null;return[typeof q[0]==='function'?q[0]():((S.life||{})[q[0]]||0),q[1]]}
+function achChk(){if(achChk.b)return;achChk.b=1;try{S.ach=S.ach||{};for(const id in ACHP){if(S.ach[id])continue;const v=achVal(id);if(v&&v[0]>=v[1])ach(id)}}catch(e){}finally{achChk.b=0}}
+function ach(id){S.ach=S.ach||{};if(S.ach[id])return;const a=ACH.find(q=>q[0]===id);if(!a)return;S.ach[id]=1;(S.achD||(S.achD={}))[id]=new Date().toISOString().slice(0,10);S.coins+=a[4];runCoins+=a[4];chord();setTimeout(chord,250);
  setTimeout(()=>popup('🏆 '+a[1]+' '+CT(a[2][0],a[2][1])+' +'+a[4],1),300);persist()}
+function openJrn(){S.ach=S.ach||{};achChk();const Lf=S.life||{},f=n=>Math.floor(n).toLocaleString(LANG==='en'?'en-US':'he-IL'),got=ACH.filter(a=>S.ach[a[0]]).length;
+ $('jrnH').textContent=CT('📖 היומן שלי','📖 My journal');$('jrnAH').textContent=CT('🏆 הישגים ','🏆 Achievements ')+got+'/'+ACH.length;$('jrnX').textContent=CT('חזרה','Back');
+ const st=[[(Lf.km||0).toFixed(1),CT('ק״מ בסך הכול','km driven')],[(Lf.run||0).toFixed(2),CT('הכי רחוק בנסיעה (ק״מ)','longest run (km)')],[f(Lf.over||0),CT('עקיפות','overtakes')],[f(Lf.near||0),CT('עקיפות צמודות','close passes')],
+  [f(Lf.jump||0),CT('קפיצות','jumps')],[f(Lf.coin||0),CT('מטבעות מהכביש','road coins')],[f(Lf.cop||0),CT('בריחות מהמשטרה','police escapes')],[f(Lf.race||0),CT('ניצחונות במרוץ','race wins')],
+  [f(Lf.mis||0),CT('משימות יומיות','daily missions')],[S.cars.length+'/'+CARS.length,CT('רכבים','cars')],[(S.chars||[0]).length+'/'+CHARS.length,CT('דמויות','characters')],[f(S.coins+(S.bank||0)),CT('מטבעות (כולל בנק)','coins (with bank)')]];
+ $('jrnS').innerHTML=st.map(q=>`<div><b>${q[0]}</b><span>${q[1]}</span></div>`).join('');
+ const rows=ACH.slice().sort((a,b)=>(S.ach[b[0]]?1:0)-(S.ach[a[0]]?1:0)||((S.achD||{})[b[0]]||'').localeCompare((S.achD||{})[a[0]]||''));
+ $('jrnL').innerHTML=rows.map(a=>{const ok=S.ach[a[0]],d=(S.achD||{})[a[0]],v=achVal(a[0]);let pr='';
+  if(!ok&&v){const p=Math.min(1,v[0]/v[1]);pr=`<div class="mb"><i style="width:${p*100}%"></i></div>`}
+  return`<div class="ja ${ok?'':'lk'}"><div class="ji">${ok?a[1]:'🔒'}</div><div><b>${CT(a[2][0],a[2][1])}</b><small>${CT(a[3][0],a[3][1])}</small>${pr}</div><div class="jr">${ok?'✅ '+(d?d.split('-').reverse().join('.'):''):'🪙 '+a[4]+(v?'<br>'+f(Math.min(v[0],v[1]))+'/'+f(v[1]):'')}</div></div>`}).join('');
+ $('jrnOv').hidden=false}
 function openAch(){const C=CITY;if(state!=='city'||C.ui)return;S.ach=S.ach||{};const n=ACH.filter(a=>S.ach[a[0]]).length;
  openMenu(CT('🏆 הישגים ','🏆 Achievements ')+n+'/'+ACH.length,ACH.map(a=>({n:a[1]+' '+CT(a[2][0],a[2][1]),d:CT(a[3][0],a[3][1])+' · 🪙 '+a[4],b:S.ach[a[0]]?'✅':'🔒',f:()=>{}})))}
 /* GPS: the shortest way along the roads, drawn on the map */
