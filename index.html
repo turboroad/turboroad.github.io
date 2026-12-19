@@ -129,6 +129,14 @@ h1,h2{font:400 clamp(40px,8vw,62px)/1.05 "Secular One",Rubik,sans-serif;margin:0
 #nitroB.ready{opacity:1}
 #robB{left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 6px);transform:translateX(-50%);width:clamp(84px,15vmin,104px);height:clamp(84px,15vmin,104px);font-size:20px;font-weight:800;color:#fff;background:conic-gradient(#ffd84a var(--p,0%),#d92b2b var(--p,0%));border-color:#5a0d0d;animation:robP 1s infinite}
 #robB.z{background:#2a8cff;border-color:#0d3a6e;animation:none;font-size:14px;line-height:1.1}
+#eatB{right:calc(max(18px,env(safe-area-inset-right)) + clamp(84px,15vmin,104px) + 16px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 10px);width:clamp(70px,12vmin,86px);height:clamp(70px,12vmin,86px);font-size:15px;font-weight:800;color:#fff;background:#2f9e55;line-height:1.1}
+#bagP{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(96px,17vmin,120px));z-index:30;pointer-events:auto;background:#151a21ee;border:3px solid #20252c;border-radius:16px;padding:8px 10px 10px;box-shadow:0 6px 18px #0009;max-width:92vw}
+#bagH{color:#fff;font-weight:800;font-size:14px;text-align:center;margin-bottom:6px}
+#bagL{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+#bagL button{position:relative;width:54px;height:54px;min-height:0;padding:0;border-radius:11px;background:#2b323c;border:2px solid #3d4652;font-size:28px;line-height:1}
+#bagL button.on{border-color:#ffd84a;background:#4a4220}
+#bagL b{position:absolute;right:-5px;bottom:-5px;background:#ffd84a;color:#111;font-size:12px;border-radius:9px;padding:1px 5px}
+#bagL i{display:block;font-style:normal;color:#aab3bf;font-size:13px;padding:6px 4px}
 #rlB{right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(84px,15vmin,104px) + 20px);font-size:22px;color:#fff;background:#3a414b}
 #fuelH{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}#fuelI{display:block;height:100%;width:100%;background:#ffb020}
 #bigOv{z-index:8;background:#0b0f14ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}#bigOv[hidden]{display:none}#bigC{border-radius:14px;border:3px solid #20252c;max-width:96vw;max-height:84vh}#bigT{color:#fff;font:700 14px Rubik,Arial,sans-serif;opacity:.85}
@@ -210,7 +218,7 @@ body.foot.touch #joy{display:block}
  <div class="tbtns">
   <button class="tbtn" id="muteB" aria-label="צליל">צליל</button>
   <button class="tbtn" id="viewB">מצלמה</button>
-  <button class="tbtn g" id="garB">מוסך</button><button class="tbtn" id="wpnB" hidden></button><button class="tbtn" id="achB" hidden>🏆</button><button class="tbtn" id="radB" hidden>📻</button><button class="tbtn" id="exitB" hidden style="background:#d92b2b;color:#fff">יציאה מהעיר</button>
+  <button class="tbtn g" id="garB">מוסך</button><button class="tbtn" id="wpnB" hidden></button><button class="tbtn" id="achB" hidden>🏆</button><button class="tbtn" id="bagB" hidden>🎒</button><button class="tbtn" id="radB" hidden>📻</button><button class="tbtn" id="exitB" hidden style="background:#d92b2b;color:#fff">יציאה מהעיר</button>
  </div>
 </div>
 
@@ -235,9 +243,11 @@ body.foot.touch #joy{display:block}
  <button class="cbtn" id="runB" hidden>🏃</button>
  <button class="cbtn" id="rlB" hidden>🔄</button>
  <button class="cbtn" id="dbB" hidden>🔫</button>
+ <button class="cbtn" id="eatB" hidden>😋</button>
  <div id="joy"><div id="joyK"></div></div>
 </div>
 <div id="copFx" hidden></div>
+<div id="bagP" hidden><div id="bagH"></div><div id="bagL"></div></div>
 <div id="hurtFx"></div>
 <div id="aimDot"></div>
 <div class="ov" id="atmOv" hidden><div class="card0"><h2 id="atmH"></h2><p id="atmP"></p><div id="atmBar"><div id="atmG"></div><div id="atmM"></div></div><div class="row"><button class="big" id="atmGo"></button><button class="sec" id="atmX"></button></div><p class="hint" id="atmK"></p></div></div>
@@ -440,12 +450,12 @@ float LD(vec2 u){float z=texture2D(tD,u).x*2.-1.;return 2.*cn*cf/(cf+cn-z*(cf-cn
 vec3 C(vec2 u){return texture2D(tC,u).rgb;}
 vec3 aces(vec3 x){x*=1.3*.6;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
- vec2 px=vec2(max(1.,pr*1.5))/res;
+ vec2 px=vec2(1.)/res;
  vec3 c=C(vU);if(tm>.5)c=aces(c);
  float d=LD(vU),sky=step(cf*.92,d);
  float dl=LD(vU-vec2(px.x,0.)),dr=LD(vU+vec2(px.x,0.)),du=LD(vU+vec2(0.,px.y)),dn=LD(vU-vec2(0.,px.y));
- float d2=(abs(dl+dr-2.*d)+abs(du+dn-2.*d))/max(d,.01);
- float eD=smoothstep(.035,.09,d2)*(1.-smoothstep(120.,320.,d));
+ float d2=(abs(1./dl+1./dr-2./d)+abs(1./du+1./dn-2./d))*d;
+ float eD=smoothstep(.04,.1,d2)*(1.-smoothstep(90.,240.,d));
  vec3 cl=C(vU-vec2(px.x,0.)),cr=C(vU+vec2(px.x,0.)),cu=C(vU+vec2(0.,px.y)),cd=C(vU-vec2(0.,px.y));
  float ce=length(cr-cl)+length(cu-cd);
  c=(c*2.+cl+cr+cu+cd)/6.;
@@ -469,7 +479,7 @@ void main(){
  const raw=R3.render.bind(R3),sz=new THREE.Vector2();let sv=0;let fT=performance.now(),fN=0,fA=0,slow=0;const ad=()=>{const n=performance.now(),d=n-fT;fT=n;if(d>200||document.hidden)return;fA+=d;fN++;if(fN<90)return;const m=fA/fN;fA=fN=0;const pr=R3.getPixelRatio();if(m>24&&pr>1){if(++slow>=2){R3.setPixelRatio(Math.max(1,pr-.25));slow=0}}else slow=0};
  const speed=()=>{try{if(typeof CITY!=='undefined'&&CITY.on)return 0;if(state!=='drive')return 0;return Math.min(1,Math.max(0,(P.v-34)/26))+(P.boost?.45:0)}catch(e){return 0}};
  R3.render=(s,c)=>{if(R3.getRenderTarget()){raw(s,c);return}
-  R3.getDrawingBufferSize(sz);if(rt.width!==sz.x||rt.height!==sz.y)rt.setSize(sz.x,sz.y);
+  R3.getDrawingBufferSize(sz);{const k=Math.min(1,1.5/R3.getPixelRatio());sz.set(Math.max(2,Math.round(sz.x*k)),Math.max(2,Math.round(sz.y*k)))}if(rt.width!==sz.x||rt.height!==sz.y)rt.setSize(sz.x,sz.y);
   U.res.value.copy(sz);U.cn.value=c.near||.1;U.cf.value=c.far||1000;U.pr.value=R3.getPixelRatio();sv+=(speed()-sv)*.08;U.spd.value=sv;U.t.value=performance.now()/1000;
   R3.setRenderTarget(rt);raw(s,c);R3.setRenderTarget(null);raw(pS,pC);ad()};
  window.__comic=U;
@@ -1070,7 +1080,7 @@ $('robB').addEventListener('pointerdown',e=>{e.preventDefault();doAction()});$('
 $('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyAd').onclick=()=>{const i=CITY.buyI;watchAd(i,()=>{if(S.cars.includes(i))closeBuy();else $('buyAd').textContent='📺 '+CT('פרסומות','Ads')+' '+adsSeen(i)+'/3'})};$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
 $('raceB').onclick=()=>{$('diffRow').hidden=!$('diffRow').hidden};$('diffRow').onclick=e=>{const b=e.target.closest('[data-d]');if(b)startRun('race',b.dataset.d)};$('againB').onclick=()=>startRun(mode);
 $('gfxB').textContent=L('גרפיקה: ')+(COMIC?L('קומיקס 🎨'):HQ?L('גבוהה'):L('רגילה'));$('gfxB').onclick=()=>{try{localStorage.setItem(GFXK,COMIC?'low':HQ?'comic':'high')}catch(e){}location.reload()};
-$('achB').onclick=()=>openAch();$('radB').onclick=()=>{if(state==='city')radioNext()};{const b=$('dbB'),up=()=>{CITY.fire=false};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='city'&&!CITY.foot){try{b.setPointerCapture(e.pointerId)}catch(_){};CITY.fire=true}});b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
+$('achB').onclick=()=>openAch();$('bagB').onclick=()=>{if(state==='city')bagOpen()};$('eatB').addEventListener('pointerdown',e=>{e.preventDefault();bagEat()});$('radB').onclick=()=>{if(state==='city')radioNext()};{const b=$('dbB'),up=()=>{CITY.fire=false};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='city'&&!CITY.foot){try{b.setPointerCapture(e.pointerId)}catch(_){};CITY.fire=true}});b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
 $('cv').addEventListener('pointerdown',e=>{const C=CITY;if(state==='city'&&!C.foot&&!C.boat&&!C.ui&&e.pointerType==='mouse'&&e.button===0&&(S.gun||0)>0)C.fire=true});
 $('muteB').onclick=()=>{muted=!muted;$('muteB').textContent=muted?L('שקט'):L('צליל')};
 
@@ -2007,7 +2017,7 @@ function enterCity(){audio();if(!CITY.g)buildCity();mode='city';K.steer=0;T.whee
  cam.position.set(C.x+4,3,C.z);$('againB').textContent=L('סע שוב');state='city';ui();
  if(!v18Enter())toast(CT('ברוכים הבאים לעיר! לכו למוסך 🔧 ממש לידכם כדי לקחת רכב','Welcome to the city! Walk to the garage 🔧 right next to you to get a car'),1)}
 function exitCity(){const C=CITY;if(!C.on)return;for(const [o,v] of C.saved)o.visible=v;C.saved=[];C.g.visible=false;C.on=false;scene.fog.near=C.fog[0];scene.fog.far=C.fog[1];copsOff();copEnd();
- C.foot=false;C.ui=null;C.fire=false;C.gz=false;ENGQ=false;$('todH').hidden=true;rain.visible=false;radT=0;$('navA').hidden=true;$('achB').hidden=true;$('radB').hidden=true;$('dbB').hidden=true;$('hotH').hidden=true;C.roof=null;if(C.me)C.me.g.visible=false;if(pc)pc.visible=true;
+ C.foot=false;C.ui=null;C.fire=false;C.gz=false;ENGQ=false;$('todH').hidden=true;rain.visible=false;radT=0;$('navA').hidden=true;$('achB').hidden=true;$('bagB').hidden=true;$('eatB').hidden=true;$('bagP').hidden=true;$('radB').hidden=true;$('dbB').hidden=true;$('hotH').hidden=true;C.roof=null;if(C.me)C.me.g.visible=false;if(pc)pc.visible=true;
  $('robB').hidden=true;$('carB').hidden=true;$('runB').hidden=true;$('rlB').hidden=true;$('fuelH').hidden=true;CITY.run=false;$('atmOv').hidden=true;$('gunOv').hidden=true;$('buyOv').hidden=true;$('misOv').hidden=true;$('cmis').hidden=true;$('bigOv').hidden=true;$('hurtFx').style.opacity=0;setFootUI();mode='free'}
 function cityHit(){if(hitCd>0)return;dmg++;if(dmg>=MAXH){cityBoom();return}
  const C=CITY;hitCd=1.2;C.v*=.45;shake=Math.max(shake,.8);sndBoom();flashL.position.set(C.x,3,C.z);flashL.intensity=3;
@@ -2507,19 +2517,49 @@ const SIN={x:0,y:-80,z:0,W:16,D:12,H:4.6,dx:-5};const FOODK={0:1,1:1,2:1,9:1,10:
 const SINL=new THREE.PointLight(0xfff2dc,0,34,1.2);SINL.position.set(SIN.x,SIN.y+SIN.H-.6,SIN.z);scene.add(SINL);
 function shopAct(){const C=CITY;if(!C.foot)return null;
  if(C.shopIn){const S0=C.shopIn,lx=C.x-SIN.x,lz=C.z-SIN.z;if(Math.abs(lx-SIN.dx)<1.6&&lz>SIN.D/2-1.7)return{t:'sout',lab:CT('🚪 יציאה לרחוב','🚪 Exit to the street')};
-  if(S0.till&&Math.hypot(lx-S0.till[0],lz-S0.till[1])<2.2)return{t:'sbuy',lab:S0.k===12?CT('💊 לקנות תרופה (10🪙)','💊 Buy medicine (10🪙)'):CT('😋 לקנות משהו לאכול (10🪙)','😋 Buy a snack (10🪙)')};
+  if(S0.till&&Math.hypot(lx-S0.till[0],lz-S0.till[1])<2.2)return{t:'sbuy',lab:S0.k===12?CT('💊 לקנות תרופה','💊 Buy medicine'):SFOOD[S0.k]?CT('🛍️ לקנות אוכל','🛍️ Buy food'):CT('🍬 לקנות סוכרייה','🍬 Buy a candy')};
   if(S0.till0&&Math.hypot(lx-S0.till0[0],lz-S0.till0[1])<2.2)return{t:'slook',lab:CT('👋 להגיד שלום למוכר','👋 Say hi to the seller')};return null}
  if(C.roof||C.inJail)return null;let bd=1.7,best=null;
  for(const d of C.sdoors||[]){const e=Math.abs(d.x-C.x)+Math.abs(d.z-C.z);if(e>4)continue;const q=Math.hypot(d.x-C.x,d.z-C.z);if(q<bd){bd=q;best=d}}
  return best?{t:'sin',d:best,dd:bd,lab:'🚪 '+CT('כניסה ל','Enter the ')+CT(SHOPS[best.k][0],SHOPS[best.k][1].toLowerCase())+' '+SHOPS[best.k][2]}:null}
+/* backpack: food you buy goes in the bag; pick it to hold it, then eat */
+const FOOD={slice:['🍕','משולש פיצה','Pizza slice',60],coffee:['☕','קפה','Coffee',25],donut:['🍩','דונאט','Donut',40],burekas:['🥐','בורקס','Burekas',45],cookie:['🍪','עוגייה','Cookie',20],
+ apple:['🍎','תפוח','Apple',20],drink:['🥤','שתייה קרה','Cold drink',25],choc:['🍫','שוקולד','Chocolate',35],icecream:['🍦','גלידה','Ice cream',35],sushi:['🍣','סושי','Sushi',60],
+ pill:['💊','תרופה','Medicine',100],shawarma:['🥙','שווארמה בפיתה','Shawarma in pita',80],fries:['🍟','צ׳יפס','Fries',35],candy:['🍬','סוכרייה','Candy',15]};
+const SFOOD={0:[['coffee',6],['donut',10]],1:[['slice',12]],2:[['burekas',8],['cookie',5]],5:[['apple',4],['drink',5],['choc',7]],9:[['icecream',8]],10:[['sushi',14]],12:[['pill',15]],13:[['shawarma',15],['fries',8]]};
+const BAGMAX=12;
+function bagN(){let n=0;for(const k in S.bag||{})n+=S.bag[k];return n}
+function bagAdd(id,n){S.bag=S.bag||{};n=n||1;if(bagN()+n>BAGMAX){toast(CT('🎒 התיק מלא! תאכלו משהו קודם','🎒 Your bag is full! Eat something first'));return false}S.bag[id]=(S.bag[id]||0)+n;persist();bagUI();return true}
+function bagBuy(id,price,n){if(S.coins<price){toast(CT('אין מספיק מטבעות 🪙','Not enough coins 🪙'));return false}if(!bagAdd(id,n))return false;S.coins-=price;runCoins-=price;persist();chord();
+ const F=FOOD[id];toast(CT((n>1?n+' × ':'')+F[1]+' '+F[0]+' נכנס לתיק 🎒','🎒 '+(n>1?n+' × ':'')+F[2]+' '+F[0]+' is in your bag'),1);return true}
+function shopMenu(k){const L0=SFOOD[k]||[['candy',3]];openMenu(CT('🛍️ מה לקנות?','🛍️ What would you like?'),L0.map(([id,pr])=>{const F=FOOD[id];return{n:F[0]+' '+CT(F[1],F[2]),d:(id==='pill'?CT('מרפאת ','Heals '):CT('ממלא ','Fills '))+F[3]+' ❤️ · '+CT('נכנס לתיק 🎒','goes in your bag 🎒'),b:'🪙 '+pr,f:()=>bagBuy(id,pr)}}))}
+function bagUI(){const C=CITY,b=$('bagB'),on=state==='city'&&CITY.on;if(b.hidden===on)b.hidden=!on;const n=bagN(),t='🎒'+(n?' '+n:'');if(b.textContent!==t)b.textContent=t;
+ const e=$('eatB'),h=on&&C.foot&&C.held&&(S.bag||{})[C.held]>0&&!C.ui;if(e.hidden===!!h)e.hidden=!h;if(h){const l=C.held==='pill'?CT('💊 לקחת','💊 Take'):CT('😋 לאכול','😋 Eat');if(e.textContent!==l)e.textContent=l}
+ if(!on&&!$('bagP').hidden)$('bagP').hidden=true}
+function bagOpen(){const P=$('bagP');if(!P.hidden){P.hidden=true;return}const C=CITY,L0=$('bagL');L0.innerHTML='';$('bagH').textContent=CT('🎒 התיק שלי','🎒 My bag')+' ('+bagN()+'/'+BAGMAX+')';
+ const ks=Object.keys(S.bag||{}).filter(k=>S.bag[k]>0&&FOOD[k]);
+ if(!ks.length){L0.innerHTML='<i>'+CT('התיק ריק. קנו אוכל בחנויות 🥐🍕🥙','Your bag is empty. Buy food in the shops 🥐🍕🥙')+'</i>'}
+ for(const k of ks){const q=document.createElement('button');q.innerHTML=FOOD[k][0]+'<b>'+S.bag[k]+'</b>';q.title=CT(FOOD[k][1],FOOD[k][2]);if(C.held===k)q.className='on';
+  q.onclick=()=>{P.hidden=true;if(!C.foot){C.held=k;bagEat();return}if(C.held===k){C.held=null;toast(CT('החזרתם לתיק 🎒','Back in the bag 🎒'))}else{C.held=k;ding(880);toast(CT(FOOD[k][0]+' '+FOOD[k][1]+' ביד! לחצו "לאכול"',FOOD[k][0]+' '+FOOD[k][2]+' in your hand! Tap "Eat"'))}bagUI()};L0.appendChild(q)}
+ P.hidden=false}
+function bagEat(){const C=CITY,k=C.held;if(!k||!(S.bag||{})[k]||C.eatT>0)return;const F=FOOD[k];C.eatT=C.foot?1:.01;C.eatK=k;
+ [0,260,520].forEach((t,i)=>setTimeout(()=>ding(i===2?520:300+i*40),t));setTimeout(()=>{S.bag[k]--;if(S.bag[k]<=0){delete S.bag[k];C.held=null}C.hp=Math.min(100,C.hp+F[3]);persist();bagUI();
+  toast(k==='pill'?CT('💊 הרגשתם טוב יותר! +'+F[3]+' ❤️','💊 You feel better! +'+F[3]+' ❤️'):CT('😋 '+F[1]+' טעים! +'+F[3]+' ❤️','😋 Yummy '+F[2].toLowerCase()+'! +'+F[3]+' ❤️'),1)},C.foot?650:0)}
+let HELD=null,HELDK='';
+function bagPose(H,dt){const C=CITY;C.eatT=Math.max(0,(C.eatT||0)-dt);const k=C.eatT>0?C.eatK:C.held,show=!!k&&C.foot&&state==='city'&&!C.para&&!C.carry&&(C.eatT>.35||(S.bag||{})[k]>0);
+ if(!HELD){HELD=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.5,depthTest:true}));HELD.scale.set(.36,.36,.36)}
+ if(!show){HELD.visible=false;return}if(HELD.parent!==H.elR)H.elR.add(HELD);
+ if(HELDK!==k){HELDK=k;const t=canv(128,128,(x,w,h)=>{x.textAlign='center';x.textBaseline='middle';x.font='100px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.fillText(FOOD[k][0],w/2,h/2+6)});if(HELD.material.map)HELD.material.map.dispose();HELD.material.map=t;HELD.material.needsUpdate=true}
+ HELD.visible=true;HELD.position.set(0,-.42,-.12);
+ if(C.eatT>0){const e=C.eatT,u=Math.min(1,(1-e)*5),bite=Math.sin((1-e)*Math.PI*6)*.12;H.shR.rotation.set(.75*u,0,.12*u);H.elR.rotation.x=2.25*u+bite;H.hd.rotation.x=.12*u}
+ else if(Math.hypot(C.vx||0,C.vz||0)<.5){H.shR.rotation.set(.35,0,.05);H.elR.rotation.x=1.05}}
 function shopDo(a){const C=CITY;
  if(a.t==='sin'){if(C.wanted>0)return toast(CT('🚨 המוכר נעל את הדלת — המשטרה רודפת אחריכם!','🚨 The seller locked the door: the police are after you!'));
   fadeSleep();ding(660);setTimeout(()=>{const d=a.d;C.shopIn=buildShopIn(d);C.shopRet=d;C.roof={shop:true,x0:SIN.x-SIN.W/2+.55,x1:SIN.x+SIN.W/2-.55,z0:SIN.z-SIN.D/2+.55,z1:SIN.z+SIN.D/2-.6,y:SIN.y,cx:SIN.x,cz:SIN.z};
    Object.assign(C,{x:SIN.x+SIN.dx,z:SIN.z+SIN.D/2-1.3,y:SIN.y,vx:0,vz:0,h:0,cy:0});SINL.intensity=1.15;
    toast(CT('שלום! ברוכים הבאים ל'+SHOPS[d.k][0]+' '+SHOPS[d.k][2],'Hi! Welcome to the '+SHOPS[d.k][1].toLowerCase()+' '+SHOPS[d.k][2]),1);},120)}
  else if(a.t==='sout'){fadeSleep();setTimeout(()=>shopLeave(true),120)}
- else if(a.t==='sbuy'){if(S.coins<10)return toast(CT('אין מספיק מטבעות 🪙','Not enough coins 🪙'));S.coins-=10;runCoins-=10;C.hp=100;chord();
-  toast(C.shopIn.k===12?CT('💊 הרגשתם טוב יותר! הבריאות מלאה','💊 You feel better! Full health'):CT('😋 טעים! הבריאות מלאה','😋 Yummy! Full health'),1);persist()}
+ else if(a.t==='sbuy'){shopMenu(C.shopIn.k)}
  else if(a.t==='slook'){ding(990);toast(pick([CT('המוכר: "תסתכלו בנחת, הכל במבצע!"','Seller: "Take your time, everything is on sale!"'),CT('המוכר: "מכוניות יפות יש לכם בחוץ 😎"','Seller: "Nice car you have outside 😎"'),CT('המוכר: "שמעתי שהמאפיה עברה לגור בעיר..."','Seller: "I heard the mafia moved into town..."'),CT('המוכר: "תחזרו מחר, יגיעה סחורה חדשה!"','Seller: "Come back tomorrow, new stock is coming!"')]),1)}}
 function shopLeave(put){const C=CITY,I=C.shopIn;if(!I)return;scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});I.mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()});
  const d=C.shopRet;C.shopIn=null;SINL.intensity=0;if(C.roof&&C.roof.shop)C.roof=null;if(put&&d){Object.assign(C,{x:d.ox,z:d.oz,y:.12,vx:0,vz:0,h:d.h+Math.PI,cy:d.h+Math.PI});C.sdCD=1.5}}
@@ -2528,7 +2568,7 @@ function sdoorMesh(){const g=new THREE.Group(),op=new THREE.Mesh(new THREE.Plane
  const pm=new THREE.MeshLambertMaterial({color:0x1f2328}),gm=new THREE.MeshLambertMaterial({color:0x9fd6ff,transparent:true,opacity:.55}),pn=new THREE.Group();pn.position.z=.1;g.add(pn);
  const f=(w,h,x,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.06),pm);m.position.set(x,y,0);pn.add(m)};f(1.15,.12,0,1.19);f(1.15,.12,0,-1.19);f(.1,2.5,-.53,0);f(.1,2.5,.53,0);
  const gl=new THREE.Mesh(new THREE.PlaneGeometry(.96,2.26),gm);gl.position.z=.035;pn.add(gl);g.userData.pn=pn;g.visible=false;scene.add(g);return g}
-function shopDoorStep(dt){const C=CITY;C.sdCD=Math.max(0,(C.sdCD||0)-dt);
+function shopDoorStep(dt){const C=CITY;bagUI();C.sdCD=Math.max(0,(C.sdCD||0)-dt);
  if(C.shopIn){if(!C.foot)return;const lx=C.x-SIN.x,lz=C.z-SIN.z;if(lz<SIN.D/2-1.6)C.sdArm=1;
   if(C.sdArm&&!C.sdCD&&Math.abs(lx-SIN.dx)<1&&lz>SIN.D/2-1.05){C.sdArm=0;C.sdCD=1.2;shopDo({t:'sout'})}return}
  if(!SDOOR)SDOOR=sdoorMesh();const g=SDOOR;
@@ -2843,8 +2883,8 @@ let motiAsk=0;
 function talkMoti(){const C=CITY,M=C.mis,MO=CT('👨‍🍳 מוטי:','👨‍🍳 Moti:'),ME=CT('🙂 אתם:','🙂 You:');
  if(M&&M.type==='pizza'&&M.step>0)return toast(M.step===1?CT('👨‍🍳 "הפיצות על הדוכן ליד הכניסה!"','👨‍🍳 "The pizzas are on the stand by the entrance!"'):CT('👨‍🍳 "קדימה, הלקוחות מחכים!"','👨‍🍳 "Go go, the customers are waiting!"'),1);
  if(!motiAsk){openMenu(CT('👨‍🍳 מוטי: "אהלן! מה תרצו?"','👨‍🍳 Moti: "Hi! What can I get you?"'),[
-  {n:CT('🍕 משולש פיצה','🍕 A slice of pizza'),d:CT('חם מהתנור, ממלא את כל החיים ❤️','Hot from the oven: fills your health ❤️'),b:'🪙 12',f:()=>{if(S.coins<12)return toast(CT('אין מספיק מטבעות 🪙','Not enough coins 🪙'));S.coins-=12;runCoins-=12;C.hp=100;persist();chord();toast(CT('🍕 יאמי! החיים מלאים ❤️','🍕 Yum! Health full ❤️'),1)}},
-  {n:CT('🍕 מגש משפחתי','🍕 A family pizza'),d:CT('מגש שלם לקחת: מלא חיים, ומוטי מוסיף קופון של 8 מטבעות','A whole pizza to go: full health, and Moti adds an 8-coin coupon'),b:'🪙 40',f:()=>{if(S.coins<40)return toast(CT('אין מספיק מטבעות 🪙','Not enough coins 🪙'));S.coins-=40;runCoins-=40;C.hp=100;pay(8,'🎟️');chord();toast(CT('🍕 מגש שלם! תהנו ❤️','🍕 A whole pizza! Enjoy ❤️'),1)}},
+  {n:CT('🍕 משולש פיצה','🍕 A slice of pizza'),d:CT('חם מהתנור, נכנס לתיק 🎒 (+60 ❤️)','Hot from the oven, goes in your bag 🎒 (+60 ❤️)'),b:'🪙 12',f:()=>bagBuy('slice',12)},
+  {n:CT('🍕 מגש משפחתי','🍕 A family pizza'),d:CT('4 משולשים לתיק 🎒, ומוטי מוסיף קופון של 8 מטבעות','4 slices for your bag 🎒, and Moti adds an 8-coin coupon'),b:'🪙 40',f:()=>{if(bagBuy('slice',40,4))pay(8,'🎟️')}},
   {n:CT('💼 יש עבודה?','💼 Got any work?'),d:CT('מוטי מחפש שליח פיצה','Moti is looking for a delivery rider'),b:'💬',f:()=>{motiAsk=1;talkMoti();motiAsk=0}}]);return}
  talk([[MO,CT('אהלן! ברוכים הבאים לפיצה של מוטי 🍕','Hi! Welcome to Moti’s Pizza 🍕')],[ME,CT('היי מוטי! יש פה עבודה בשבילי?','Hi Moti! Got any work for me?')],
   [MO,CT('בדיוק חיפשתי שליח! יש 3 הזמנות חמות. קחו את הפיצות מהדוכן ליד הכניסה, תעמיסו על קטנוע הפיצה שבחוץ ותביאו ללקוחות לפני שהן מתקררות!','I was just looking for a rider! 3 hot orders. Take the pizzas from the stand by the entrance, load them on the pizza scooter outside and deliver them before they get cold!')]],
@@ -3062,7 +3102,7 @@ function v19Step(dt,live){const C=CITY;cityWx(dt);if(C.para)paraStep(dt);
  navArrow();
  C.v19T=(C.v19T||0)-dt;if(C.v19T<=0){C.v19T=.3;const sh=live&&!C.ui,ab=$('achB'),rb=$('radB'),db=$('dbB'),car=sh&&!C.foot&&!C.boat;if(ab.hidden!==!sh)ab.hidden=!sh;if(rb.hidden!==!car)rb.hidden=!car;const dbs=car&&(S.gun||0)>0;if(db.hidden!==!dbs)db.hidden=!dbs;
   if(live&&S.coins+(S.bank||0)>=10000)ach('rich')}}
-function v19Post(dt){const C=CITY,H=C.me;if(!H)return;
+function v19Post(dt){const C=CITY,H=C.me;if(!H)return;bagPose(H,dt);
  if(C.carryM){if(C.carryM.parent!==H.g)H.g.add(C.carryM);C.carryM.visible=!!C.carry&&C.foot;if(C.carry&&C.foot&&state==='city'){H.shL.rotation.set(1.3,0,-.12);H.shR.rotation.set(1.3,0,.12);H.elL.rotation.x=H.elR.rotation.x=.55}}
  const pm=C.paraM;if(pm){pm.visible=!!C.para;if(C.para){pm.position.set(C.x,C.y,C.z);pm.rotation.y=C.h;H.shL.rotation.set(0,0,-2.6);H.shR.rotation.set(0,0,2.6);H.hipL.rotation.x=.15;H.hipR.rotation.x=-.1;H.kneeL.rotation.x=H.kneeR.rotation.x=-.2}}}
 
