@@ -143,7 +143,7 @@ h1,h2{font:400 clamp(40px,8vw,62px)/1.05 "Secular One",Rubik,sans-serif;margin:0
 body:not(.foot) #wpnB{display:none}
 #runB{right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 6px);width:clamp(84px,15vmin,104px);height:clamp(84px,15vmin,104px);font-size:17px;font-weight:800;color:#fff;background:#1fa35a;border-color:#0b4d2a;line-height:1.05}#runB.on{background:#ffb020;border-color:#7a4d00;transform:scale(1.08)}
 #carB{left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(84px,15vmin,104px) + 22px);width:auto;height:46px;border-radius:23px;padding:0 18px;font-size:16px;font-weight:800;color:#fff;background:#2a8cff;border-color:#0d3a6e;white-space:nowrap}
-#hpH{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}.hpb{display:block;width:76px;height:10px;border-radius:5px;background:#3a1b1e;overflow:hidden}#hpI{display:block;height:100%;width:100%;background:#2ecc71;transition:width .15s}
+#hpH{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}.hpb{display:block;width:76px;height:10px;border-radius:5px;background:#3a1b1e;overflow:hidden}#hpI,#hunI,#slpI{display:block;height:100%;width:100%;background:#2ecc71;transition:width .15s}#hunI{background:#ff9f43}#hunH,#slpH{white-space:nowrap}#slpI{background:#8e7dff}
 #hurtFx{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#ff1a1acc 100%)}
 #atmOv,#gunOv,#buyOv,#misOv{z-index:6;background:linear-gradient(#0d111744,#0d111788)}
 #atmBar{position:relative;height:34px;border-radius:17px;background:linear-gradient(90deg,#c0392b,#e67e22 30%,#e67e22 70%,#c0392b);margin:16px 0 18px;box-shadow:inset 0 2px 6px #0008}
@@ -213,7 +213,7 @@ body.foot.touch #joy{display:block}
 </div>
 
 <div id="hud" hidden>
- <div class="lcol"><div class="pill" id="coinsH"><span class="coin"></span><span id="coinsV">0</span></div><div class="pill" id="hotH" hidden title="כסף חם · Hot money"></div><div class="pill" id="todH" hidden></div><div class="pill" id="dmgH"><small>רכב</small><i></i><i></i><i></i><i></i><i></i></div><div class="pill" id="hpH" hidden>❤<span class="hpb"><i id="hpI"></i></span></div><div class="pill" id="fuelH" hidden>⛽<span class="hpb"><i id="fuelI"></i></span></div></div>
+ <div class="lcol"><div class="pill" id="coinsH"><span class="coin"></span><span id="coinsV">0</span></div><div class="pill" id="hotH" hidden title="כסף חם · Hot money"></div><div class="pill" id="todH" hidden></div><div class="pill" id="dmgH"><small>רכב</small><i></i><i></i><i></i><i></i><i></i></div><div class="pill" id="hpH" hidden>❤<span class="hpb"><i id="hpI"></i></span></div><div class="pill" id="hunH" hidden title="רעב · Hunger">🍔<span class="hpb"><i id="hunI"></i></span></div><div class="pill" id="slpH" hidden title="שינה · Sleep">😴<span class="hpb"><i id="slpI"></i></span></div><div class="pill" id="fuelH" hidden>⛽<span class="hpb"><i id="fuelI"></i></span></div></div>
  <div class="pill spd"><b id="spdV">0</b><small>קמ״ש · הילוך <span id="gearV">1</span> · <span id="dstV">0.00</span> ק״מ</small></div>
  <div class="tbtns">
   <button class="tbtn" id="muteB" aria-label="צליל">צליל</button>
@@ -997,7 +997,7 @@ const K={gas:0,brk:0,l:0,r:0,steer:0},T={gas:0,brk:0,wheel:0,active:false};
 let combo=0,lastNear=-9,coinCd=2,hornT=-9,crashKind='boom';
 function buildPlayer(){disposeCar(pc);const s=setupOf(S.car);pc=playerCar(S.car,s.p,s.w,s.k);scene.add(pc);pcV={y:0,vy:0,rx:0,rz:0}}
 function show(id,on){$(id).hidden=!on}
-function ui(){const d=state==='drive'||state==='city';show('garB',state==='drive');show('exitB',state==='city');show('mmap',state==='city');if(state!=='city')show('robB',false);show('hud',d);show('ctl',d);show('copFx',d);show('startOv',state==='menu');show('overOv',(state==='crash'||state==='cityover')&&overShown);show('gar',state==='garage'||state==='studio');show('wpnB',state==='city');show('hpH',state==='city');if(state!=='city')show('carB',false);show('cock',d&&view==='in');
+function ui(){const d=state==='drive'||state==='city';show('garB',state==='drive');show('exitB',state==='city');show('mmap',state==='city');if(state!=='city')show('robB',false);show('hud',d);show('ctl',d);show('copFx',d);show('startOv',state==='menu');show('overOv',(state==='crash'||state==='cityover')&&overShown);show('gar',state==='garage'||state==='studio');show('wpnB',state==='city');show('hpH',state==='city');show('hunH',state==='city');show('slpH',state==='city');if(state!=='city')show('carB',false);show('cock',d&&view==='in');
  show('raceP',d&&(mode==='race'||mode==='city'));if(!d){show('copP',false);show('pop',false)}
  if(state==='menu')$('misS').innerHTML=misHTML();if((state==='crash'||state==='cityover')&&overShown)$('misO').innerHTML=misHTML()}
 function resetWorld(){dist=0;night=0;wr=wf=tr=tf=0;wKind='clear';nextW=1200;biome=0;GRASS.color.setHex(BIOME[0].g);MTM.forEach((m,i)=>m.color.setHex(BIOME[0].m[i]));
@@ -1576,9 +1576,9 @@ function buildCity(){const G=new THREE.Group();CITY.g=G;scene.add(G);const E=CED
  const tree=(x,z,s)=>{nat.push(gp(new THREE.CylinderGeometry(.18*s,.26*s,2.2*s,6),x,1.1*s+.16,z,'#6b4a2b'));nat.push(gp(new THREE.IcosahedronGeometry(1.5*s,0),x,3.1*s+.16,z,pick(['#3f8f3a','#4fa443','#367a33','#5bb04c'])))};
  const parks=[[1,5],[5,1],[6,4]],mafiaB=[[6,6],[0,6]];
  for(let i=0;i<CN;i++)for(let j=0;j<CN;j++){const r=blockRect(i,j),cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,lot={x0:r.x0+SW,x1:r.x1-SW,z0:r.z0+SW,z1:r.z1-SW},lw=lot.x1-lot.x0,ld=lot.z1-lot.z0;
-  const zd=ZDEF.find(q=>q.b[0]===i&&q.b[1]===j),type=i===TWB[0]&&j===TWB[1]?'tower':i===3&&j===3?'bank':(i===2&&j===4)||(i===4&&j===2)?'parking':i===1&&j===3?'gas':i===3&&j===2?'jobc':i===HOSP.b[0]&&j===HOSP.b[1]?'hosp':parks.some(p=>p[0]===i&&p[1]===j)?'park':zd?'shop':mafiaB.some(p=>p[0]===i&&p[1]===j)?'mafia':'city';
+  const zd=ZDEF.find(q=>q.b[0]===i&&q.b[1]===j),type=i===TWB[0]&&j===TWB[1]?'tower':i===3&&j===3?'bank':(i===2&&j===4)||(i===4&&j===2)?'parking':i===1&&j===3?'gas':i===3&&j===2?'jobc':i===HOSP.b[0]&&j===HOSP.b[1]?'hosp':i===APTB[0]&&j===APTB[1]?'apt':parks.some(p=>p[0]===i&&p[1]===j)?'park':zd?'shop':mafiaB.some(p=>p[0]===i&&p[1]===j)?'mafia':'city';
   slab.push(gb(r.x1-r.x0,.12,r.z1-r.z0,cx,.06,cz,'#b4b8bd'));slab.push(gb(lw,.16,ld,cx,.08,cz,type==='park'?'#58a646':type==='bank'?'#d8cfb8':type==='mafia'?'#5d5852':'#8e9399'));
-   CITY.blocks.push({i,j,type,zd,...r,lot});if(type==='gas'){buildGas(G,civ,lot);continue}if(type==='tower'){buildTower(G,civ,lot,styles,roofs);continue}if(type==='parking'){buildParking(G,civ,nat,lot);continue}if(type==='hosp'){buildHosp(G,civ,lot,styles,roofs);continue}if(type==='jobc'){buildJobC(G,civ,lot,styles,roofs);continue}
+   CITY.blocks.push({i,j,type,zd,...r,lot});if(type==='gas'){buildGas(G,civ,lot);continue}if(type==='tower'){buildTower(G,civ,lot,styles,roofs);continue}if(type==='parking'){buildParking(G,civ,nat,lot);continue}if(type==='hosp'){buildHosp(G,civ,lot,styles,roofs);continue}if(type==='apt'){buildApt(G,civ,lot,styles,roofs);continue}if(type==='jobc'){buildJobC(G,civ,lot,styles,roofs);continue}
   if(type==='park'){for(const s of[-1,1])for(const h of[-1,1]){const L2=lw/2-3,M2=ld/2-3;slab.push(gb(L2,.9,.5,cx+h*(3+L2/2),.6,cz+s*(ld/2-.25),'#3f8a3a'));slab.push(gb(.5,.9,M2,cx+s*(lw/2-.25),.6,cz+h*(3+M2/2),'#3f8a3a'));
     CITY.lots.push({x0:Math.min(cx+h*3,cx+h*(lw/2)),x1:Math.max(cx+h*3,cx+h*(lw/2)),z0:cz+s*(ld/2-.25)-.25,z1:cz+s*(ld/2-.25)+.25},{x0:cx+s*(lw/2-.25)-.25,x1:cx+s*(lw/2-.25)+.25,z0:Math.min(cz+h*3,cz+h*(ld/2)),z1:Math.max(cz+h*3,cz+h*(ld/2))})}
    CITY.lots.push({x0:cx-4.2,x1:cx+4.2,z0:cz-4.2,z1:cz+4.2});for(const sx of[-1,1])for(const sz of[-1,1])civ.push(gb(3,.45,.8,cx+sx*9,.5,cz+sz*7,'#8a6440'),gb(3,.6,.1,cx+sx*9,.9,cz+sz*7+sz*.4,'#8a6440'));
@@ -1802,7 +1802,7 @@ function pedReturnTarget(p){let best=null,bd=1e9;for(const b of CITY.pblocks){co
 function freeMove(p,tx,tz,sp,dt){const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(d<.05)return[0,0,0];const s=Math.min(sp*dt,d);p.x+=dx/d*s;p.z+=dz/d*s;
  const q=pushOut(p.x,p.z,.35);if(q){p.x+=q[0];p.z+=q[1]}worldClamp(p,1);return[dx/d,dz/d,sp]}
 // people who are not just walking: running away, fighting back, mobsters, bank robbers
-function stepFree(p,dt){const C=CITY,alive=state==='city',dx=C.x-p.x,dz=C.z-p.z,d=Math.hypot(dx,dz);if(p.aim>0)p.aim-=dt;
+function stepFree(p,dt){if(p.m==='perp')return perpStep(p,dt);if(p.m==='cuffed')return cuffStep(p,dt);const C=CITY,alive=state==='city',dx=C.x-p.x,dz=C.z-p.z,d=Math.hypot(dx,dz);if(p.aim>0)p.aim-=dt;
  const face=()=>{p.aim=Math.max(p.aim,.6);p.ay=Math.atan2(-dx,-dz)};
  if(p.m==='flee'){p.ft-=dt;const ax=p.x-p.thx,az=p.z-p.thz,n=Math.hypot(ax,az)||1;if(p.ft<=0){pedReturnTarget(p);return[0,0,0]}return freeMove(p,p.x+ax/n*6,p.z+az/n*6,4.8,dt)}
  if(p.m==='return'){p.rt+=dt;const t=p.rtg;if(Math.hypot(t[0]-p.x,t[1]-p.z)<.6||p.rt>14){pedSetBlock(p,t[2],t[3]);const q=pedAt(p);p.x=q[0];p.z=q[1];return[0,0,0]}return freeMove(p,t[0],t[1],p.sp*1.3,dt)}
@@ -1820,7 +1820,7 @@ function stepFree(p,dt){const C=CITY,alive=state==='city',dx=C.x-p.x,dz=C.z-p.z,
  return[0,0,0]}
 function stepPeds(dt){const C=CITY,ct=C.t%24,veh=[];
  if(!C.foot&&state==='city')veh.push([C.x,C.z,C.h,C.v,cityCarDef(),1]);for(const k of C.cops)if(k.on)veh.push([k.x,k.z,k.h,k.v,CARS[8],0]);
- for(const p of C.peds){if(p.m==='gone')continue;
+ for(const p of C.peds){if(p.m==='gone'||p.m==='jail')continue;
   if(p.m==='dead'){p.respT-=dt;if(p.respT<=0)mafiaHome(p);continue}
   let mx=0,mz=0,mv=0;
   if(p.m==='walk'){const d=p.sp*dt;p.left-=d;p.s=((p.s+p.dir*d)%p.PP+p.PP)%p.PP;
@@ -1832,7 +1832,7 @@ function stepPeds(dt){const C=CITY,ct=C.t%24,veh=[];
   else if(p.m==='cross'){const cr=p.cr;cr.t+=dt*2.3/cr.len;mx=cr.x1-cr.x0;mz=cr.z1-cr.z0;mv=2.3;
    if(cr.t>=1){pedSetBlock(p,cr.nb,cr.nc);const q=pedAt(p);p.x=q[0];p.z=q[1]}else{p.x=cr.x0+(cr.x1-cr.x0)*cr.t;p.z=cr.z0+(cr.z1-cr.z0)*cr.t}}
   else if(p.m==='down'){p.dt+=dt;p.x+=p.kvx*dt;p.z+=p.kvz*dt;const f=Math.pow(.08,dt);p.kvx*=f;p.kvz*=f;const q=pushOut(p.x,p.z,.3);if(q){p.x+=q[0];p.z+=q[1]}p.fall=Math.min(1,p.fall+dt*5);
-   if(p.dt>9){p.g.rotation.x=0;p.fall=0;if(p.kind==='civ')placePed(p,false);else{p.m=p.kind==='robber'?'gone':'dead';p.respT=45;p.g.visible=false;p.vis=false;continue}}}
+   if(p.dt>(p.kind==='perp'?2.6:9)){p.g.rotation.x=0;p.fall=0;if(p.kind==='civ')placePed(p,false);else{if(p.kind==='perp'||p.kind==='robber')v20Poof(p);p.m=p.kind==='robber'||p.kind==='perp'?'gone':'dead';p.respT=45;p.g.visible=false;p.vis=false;continue}}}
   else{const r=stepFree(p,dt);mx=r[0];mz=r[1];mv=r[2]}
   if(p.y>0||p.vy>0){p.vy-=13*dt;p.y=Math.max(0,p.y+p.vy*dt);if(p.y===0)p.vy=0}
   // cars hit people: nobody jumps out of the way any more
@@ -1840,7 +1840,7 @@ function stepPeds(dt){const C=CITY,ct=C.t%24,veh=[];
    if(Math.abs(a)<vd.L/2+.25&&Math.abs(l)<vd.W/2+.25){const s=Math.sign(l)||1;pedKnock(p,fx*vv*.75-fz*s*2.5,fz*vv*.75+fx*s*2.5,Math.min(9,2+Math.abs(vv)*.25),pl?'car':'cop');break}}
   const dp=Math.hypot(p.x-C.x,p.z-C.z);
   if(p.kind==='civ'&&dp>175){placePed(p,false);continue}
-  p.vis=dp<(p.kind==='robber'?220:115)&&!(p.nt&&(C.night||0)>.6);p.g.visible=p.vis;if(!p.vis)continue;
+  p.vis=dp<(p.kind==='robber'||p.kind==='perp'?220:115)&&!(p.nt&&(C.night||0)>.6);p.g.visible=p.vis;if(!p.vis)continue;
   const base=p.m==='walk'||p.m==='wait'?.12:p.m==='cross'?0:(onWalk(p.x,p.z)?.12:0);
   p.g.position.set(p.x,p.y+base+p.fall*.14,p.z);
   if(p.m==='down'){p.g.rotation.x=p.fall*Math.PI/2;animHuman(p,0,dt,{lie:1});continue}
@@ -1848,8 +1848,8 @@ function stepPeds(dt){const C=CITY,ct=C.t%24,veh=[];
   if(p.pt>0)p.pt-=dt;
   animHuman(p,mv,dt,{aim:p.aim>0&&p.kind!=='civ',punch:p.pt>0?Math.sin(Math.max(0,p.pt)/.25*Math.PI):0,up:p.m==='flee'})}}
 // a mafia hideout opens when all four guards are down; you walk in and take their money. When the guards come back the door closes.
-function bossDown(H){const b=H.boss;return!b||b.m==='dead'||b.m==='down'||b.m==='gone'||b.hp<=0}
-function mafiaDoors(dt){const C=CITY;for(const H of C.hideouts||[]){const down=H.guards.every(g=>g.m==='dead'||g.m==='down'||g.hp<=0),inside=C.x>H.rx0&&C.x<H.rx1&&C.z>H.rz0-.6&&C.z<H.rz1;
+function bossDown(H){const b=H.boss;return!b||b.m==='dead'||b.m==='down'||b.m==='gone'||b.m==='cuffed'||b.m==='jail'||b.hp<=0}
+function mafiaDoors(dt){const C=CITY;for(const H of C.hideouts||[]){const down=H.guards.every(g=>g.m==='dead'||g.m==='down'||g.m==='cuffed'||g.m==='jail'||g.hp<=0),inside=C.x>H.rx0&&C.x<H.rx1&&C.z>H.rz0-.6&&C.z<H.rz1;
  if(down&&!H.open){H.open=true;H.bossMsg=false;if(!H.looted)toast(CT('☠ השומרים הופלו! הדלת נפתחה — הבוס מחכה בפנים 😈','☠ The guards are down! The door is open: the boss is waiting inside 😈'),1)}
  if(H.open&&!H.looted&&!H.bossMsg&&bossDown(H)){H.bossMsg=true;toast(CT('👑 הבוס של המאפיה הופל! קחו את הכסף מהשולחן 💰','👑 The mafia boss is down! Take the money from the table 💰'),1)}
  if(!down&&H.open&&!inside&&H.guards.every(g=>g.m==='guard'||g.m==='attack')){H.open=false;H.looted=false;H.cash.visible=true;if(!bossDown(H))mafiaHome(H.boss)}
@@ -1867,12 +1867,12 @@ function setFlee(p,x,z){if(p.kind!=='civ'||p.m==='down'||p.m==='attack')return;p
 function setAttack(p){if(p.m==='down'||p.m==='gone'||p.m==='dead'||p.kind==='robber'||(p.boss&&!p.H.open))return;if(p.m!=='attack'){p.m='attack';p.cd=rnd(.3,.8)}}
 function alertShot(x,z){for(const p of CITY.peds){if(!p.vis||p.m==='down'||p.m==='gone'||p.m==='dead')continue;const d=Math.hypot(p.x-x,p.z-z);
  if((p.kind==='mafia'||p.kind==='guard')&&d<45)setAttack(p);else if(p.kind==='civ'&&d<30){if(p.brave&&d<16)setAttack(p);else setFlee(p,x,z)}}}
-function pedKnock(p,vx,vz,vy,by){const C=CITY;if(p.m==='down'||p.m==='gone'||p.m==='dead')return;Object.assign(p,{m:'down',dt:0,fall:0,kvx:vx,kvz:vz,vy,hp:0,aim:0,pt:0});
+function pedKnock(p,vx,vz,vy,by){const C=CITY;if(p.m==='down'||p.m==='gone'||p.m==='dead'||p.m==='cuffed'||p.m==='jail')return;Object.assign(p,{m:'down',dt:0,fall:0,kvx:vx,kvz:vz,vy,hp:0,aim:0,pt:0});v20Knock(p,by);
  for(let i=0;i<10;i++)emit(p.x,1.2+p.y,p.z,{l:rnd(.4,.8),vx:rnd(-3,3),vy:rnd(2,5),vz:rnd(-3,3),s0:.25,s1:.05,c:pick(['#ffd84a','#ffffff','#ffe9a0'])});pop();
  if(by==='cop'&&p.kind==='robber'){popup(CT('המשטרה עצרה שודד','The police stopped a robber'));return}
  if(by!=='cop'){if(p.boss)reward(300,CT('👑 הבוס של המאפיה הופל! +300','👑 Mafia boss down! +300'));else if(p.kind==='mafia')reward(40,CT('מאפיונר הופל! +40','Mobster down! +40'));if(p.kind==='robber')reward(150,CT('עצרתם שודד! +150','Robber stopped! +150'))}
  for(const q of C.peds)if(q!==p&&q.kind==='civ'&&q.vis&&(q.m==='walk'||q.m==='wait'||q.m==='cross')&&Math.hypot(q.x-p.x,q.z-p.z)<14)setFlee(q,p.x,p.z)}
-function pedHurt(p,n,sx,sz){if(p.m==='down'||p.m==='gone'||p.m==='dead')return;p.hp-=n;
+function pedHurt(p,n,sx,sz){if(p.m==='down'||p.m==='gone'||p.m==='dead'||p.m==='cuffed'||p.m==='jail')return;p.hp-=n;
  for(let i=0;i<5;i++)emit(p.x,1.3,p.z,{l:.3,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.16,s1:.04,c:pick(['#ffffff','#ffd84a'])});
  if(p.hp<=0){const dx=p.x-sx,dz=p.z-sz,d=Math.hypot(dx,dz)||1;pedKnock(p,dx/d*3,dz/d*3,3,'me');return}
  if(p.kind==='mafia'||p.kind==='guard')setAttack(p);else if(p.kind==='civ'){if(p.brave)setAttack(p);else setFlee(p,sx,sz)}}
@@ -1926,10 +1926,10 @@ function playerFire(){const C=CITY,wi=S.gun||0,w=WPN[wi],melee=w.rg<3;if(!melee)
  j.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;try{j.setPointerCapture(id)}catch(_){};set(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e)});
  const up=e=>{if(e.pointerId!==id)return;id=null;T.jx=T.jy=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
 function damagePlayer(n){const C=CITY;if(state!=='city'||C.ui)return;C.regT=0;
- if(C.foot){C.hp-=n;C.hurtT=.4;shake=Math.max(shake,.25);if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}if(C.hp<=0){C.hp=0;footDie()}}
+ if(C.foot){C.hp-=n*(C.mis&&C.mis.type==='pol'?.5:1);C.hurtT=.4;shake=Math.max(shake,.25);if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}if(C.hp<=0){C.hp=0;footDie()}}
  else{C.bul++;for(let i=0;i<4;i++)emit(C.x+rnd(-1,1),1,C.z+rnd(-1,1),{l:.3,vx:rnd(-3,3),vy:rnd(1,3),vz:rnd(-3,3),s0:.15,s1:.04,c:'#ffd84a'});if(C.bul>=4){C.bul=0;cityHit()}}}
 const HOSP={b:[4,4]};
-function hospital(){const C=CITY,b=CITY.blocks.find(q=>q.i===HOSP.b[0]&&q.j===HOSP.b[1]),fee=Math.min(Math.floor(S.coins),150),car=!C.foot;S.coins-=fee;runCoins-=fee;
+function hospital(){const C=CITY,b=CITY.blocks.find(q=>q.i===HOSP.b[0]&&q.j===HOSP.b[1]),fee=Math.min(Math.floor(S.coins),50),car=!C.foot;S.coins-=fee;runCoins-=fee;S.hun=Math.max(S.hun||0,60);S.slp=Math.max(S.slp||0,60);
  if(car){C.park=null;C.cur=null;buildPlayer();dmg=0;dmgUI();C.fuel=100}pc.rotation.set(0,0,0);pcV={y:0,vy:0,rx:0,rz:0};
  Object.assign(C,{x:(b.x0+b.x1)/2,z:b.lot.z0+5.5,h:0,cy:0,cp:.15,foot:true,boat:null,hp:100,mfall:0,deadT:0,vx:0,vz:0,wv:0,v:0,ui:null,inJail:false,fire:false,alarm:0,roof:null,para:null,carry:0});copsOff();if(C.mis)misFail(CT('נפצעתם','You got hurt'));
  state='city';ENGQ=true;setFootUI();ui();toast(CT('🏥 התעוררתם בבית החולים. הטיפול עלה '+fee+' מטבעות'+(car?' — הרכב חזר למוסך':''),'🏥 You woke up in hospital. It cost '+fee+' coins'+(car?'. Your car went back to the garage':'')));persist()}
@@ -1985,7 +1985,7 @@ function mmBuild(){const S0=.9,W=Math.ceil((WX1-WX0)*S0),H=Math.ceil(2*WZ*S0),c=
  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff3c4';x.font='800 13px Rubik,Arial,sans-serif';
  const bb=CITY.blocks.find(b=>b.type==='bank');x.fillText(CT('בנק','BANK'),MX((bb.x0+bb.x1)/2),MZ((bb.z0+bb.z1)/2));
  const pb=CITY.eblocks.find(b=>b.type==='prison');x.fillText(CT('⛓ כלא','⛓ JAIL'),MX((pb.x0+pb.x1)/2),MZ((pb.z0+pb.z1)/2));
- x.font='18px sans-serif';for(const z of CITY.zones)if(!z.nm)x.fillText(z.e,MX(z.x),MZ(z.z)-8);{x.font='20px sans-serif';for(const d of DOCKS)x.fillText('⚓',MX(d.x),MZ(d.z));x.font='24px sans-serif';for(const q of CITY.prk){x.fillStyle='#2a6fd8';x.fillRect(MX((q.x0+q.x1)/2)-9,MZ((q.z0+q.z1)/2)-9,18,18);x.fillStyle='#fff';x.font='900 15px Arial';x.fillText('P',MX((q.x0+q.x1)/2),MZ((q.z0+q.z1)/2)+1)}x.font='24px sans-serif';for(const [t,e] of[['gas','⛽'],['hosp','🏥']]){const q=CITY.blocks.find(b=>b.type===t);x.fillText(e,MX((q.x0+q.x1)/2),MZ((q.z0+q.z1)/2))}for(const zd of ZDEF){if(zd.k==='garage')continue;const q=CITY.blocks.find(b=>b.i===zd.b[0]&&b.j===zd.b[1]);x.fillText(zd.e,MX((q.x0+q.x1)/2),MZ((q.z0+q.z1)/2))}const g2=CITY.blocks.find(b=>b.i===2&&b.j===3);x.fillText('🔧',MX((g2.x0+g2.x1)/2),MZ((g2.z0+g2.z1)/2))}
+ x.font='18px sans-serif';for(const z of CITY.zones)if(!z.nm)x.fillText(z.e,MX(z.x),MZ(z.z)-8);{x.font='20px sans-serif';for(const d of DOCKS)x.fillText('⚓',MX(d.x),MZ(d.z));x.font='24px sans-serif';for(const q of CITY.prk){x.fillStyle='#2a6fd8';x.fillRect(MX((q.x0+q.x1)/2)-9,MZ((q.z0+q.z1)/2)-9,18,18);x.fillStyle='#fff';x.font='900 15px Arial';x.fillText('P',MX((q.x0+q.x1)/2),MZ((q.z0+q.z1)/2)+1)}x.font='24px sans-serif';for(const [t,e] of[['gas','⛽'],['hosp','🏥'],['apt','🏢']]){const q=CITY.blocks.find(b=>b.type===t);x.fillText(e,MX((q.x0+q.x1)/2),MZ((q.z0+q.z1)/2))}for(const zd of ZDEF){if(zd.k==='garage')continue;const q=CITY.blocks.find(b=>b.i===zd.b[0]&&b.j===zd.b[1]);x.fillText(zd.e,MX((q.x0+q.x1)/2),MZ((q.z0+q.z1)/2))}const g2=CITY.blocks.find(b=>b.i===2&&b.j===3);x.fillText('🔧',MX((g2.x0+g2.x1)/2),MZ((g2.z0+g2.z1)/2))}
  x.font='20px sans-serif';x.fillStyle='#ff5a5a';for(const b of CITY.blocks)if(b.type==='mafia')x.fillText('☠',MX((b.x0+b.x1)/2),MZ((b.z0+b.z1)/2));
  mmIcons(x,MX,MZ);CITY.mmBg=c;CITY.mmS0=S0}
 function drawMM(){const cv=$('mmap'),x=cv.getContext('2d'),C=CITY,VH=170,s=300/(2*VH),cx=C.x,cz=C.z,M=v=>(v-cx+VH)*s,N=v=>(v-cz+VH)*s,S0=C.mmS0;
@@ -2228,6 +2228,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
  if(!act&&!C.foot&&Math.abs(C.v)<3&&C.x>GAS.x0&&C.x<GAS.x1&&C.z>GAS.z0&&C.z<GAS.z1)act={t:'gas',lab:CT('⛽ תדלוק ותיקון','⛽ Fuel & repair')};
  for(const p of C.pcars)if(p.cd>0)p.cd-=dt;
  if(C.foot&&(!act||act.t==='atm')){const sa=shopAct();if(sa&&(!act||sa.dd<1.2))act=sa}
+ if(!act){const a2=v20Find();if(a2)act=a2}
  if(!act&&C.foot&&!C.inJail&&!C.roof){let bd=1e9;
   for(const q of C.stations){const d=Math.hypot(q.x-C.x,q.z-C.z);if(d<2.4&&d<bd){bd=d;act={t:'stn',q,lab:q.cat==='gun'?CT('🔫 לקנות נשק','🔫 Buy guns'):CT(CATS[q.cat][0],CATS[q.cat][1])}}}
   if(act)bd=0;
@@ -2543,7 +2544,7 @@ function bagOpen(){const P=$('bagP');if(!P.hidden){P.hidden=true;return}const C=
   q.onclick=()=>{P.hidden=true;if(!C.foot){C.held=k;bagEat();return}if(C.held===k){C.held=null;toast(CT('החזרתם לתיק 🎒','Back in the bag 🎒'))}else{C.held=k;ding(880);toast(CT(FOOD[k][0]+' '+FOOD[k][1]+' ביד! לחצו "לאכול"',FOOD[k][0]+' '+FOOD[k][2]+' in your hand! Tap "Eat"'))}bagUI()};L0.appendChild(q)}
  P.hidden=false}
 function bagEat(){const C=CITY,k=C.held;if(!k||!(S.bag||{})[k]||C.eatT>0)return;const F=FOOD[k];C.eatT=C.foot?1:.01;C.eatK=k;
- [0,260,520].forEach((t,i)=>setTimeout(()=>ding(i===2?520:300+i*40),t));setTimeout(()=>{S.bag[k]--;if(S.bag[k]<=0){delete S.bag[k];C.held=null}C.hp=Math.min(100,C.hp+F[3]);persist();bagUI();
+ [0,260,520].forEach((t,i)=>setTimeout(()=>ding(i===2?520:300+i*40),t));setTimeout(()=>{S.bag[k]--;if(S.bag[k]<=0){delete S.bag[k];C.held=null}C.hp=Math.min(100,C.hp+F[3]);v20Eat(k,F);persist();bagUI();
   toast(k==='pill'?CT('💊 הרגשתם טוב יותר! +'+F[3]+' ❤️','💊 You feel better! +'+F[3]+' ❤️'):CT('😋 '+F[1]+' טעים! +'+F[3]+' ❤️','😋 Yummy '+F[2].toLowerCase()+'! +'+F[3]+' ❤️'),1)},C.foot?650:0)}
 let HELD=null,HELDK='';
 function bagPose(H,dt){const C=CITY;C.eatT=Math.max(0,(C.eatT||0)-dt);const k=C.eatT>0?C.eatK:C.held,show=!!k&&C.foot&&state==='city'&&!C.para&&!C.carry&&(C.eatT>.35||(S.bag||{})[k]>0);
@@ -2723,13 +2724,13 @@ function fadeSleep(){const f=$('sleepFx');f.style.opacity=1;setTimeout(()=>f.sty
 function buyHome(){const C=CITY;if(S.home){toast(CT('🏠 הבית שלכם! המיטה בפנים 🛏, המוסך הפרטי מימין 🚗','🏠 Your home! The bed is inside 🛏, the private garage on the right 🚗'),1);return}
  openMenu(CT('🏠 וילה למכירה','🏠 Villa for sale'),[{n:CT('וילה עם בריכה, מיטה ומוסך פרטי','A villa with a pool, a bed and a private garage'),d:CT('🛏 המיטה שומרת את המשחק — בפעם הבאה תתחילו כאן · 🚗 במוסך שומרים עד 6 רכבים גנובים','🛏 The bed saves the game: next time you start here · 🚗 The garage keeps up to 6 stolen cars'),b:'🪙 '+HOMEP,
   f:()=>{if(S.coins<HOMEP)return toast(L('חסרים ')+Math.ceil(HOMEP-S.coins)+L(' מטבעות'));S.coins-=HOMEP;runCoins-=HOMEP;S.home=1;ach('home');chord();toast(CT('🏠 קניתם בית! ברוכים הבאים הביתה','🏠 You bought a home! Welcome home'),1);persist()}}])}
-function useBed(){const C=CITY;if(!S.home)return toast(CT('זה לא הבית שלכם — קנו אותו בכניסה 🏠','This isn’t your home yet: buy it at the entrance 🏠'));
+function useBed(w){const C=CITY;if(w==='apt'?!S.apt:!S.home)return toast(CT('זה לא הבית שלכם — קנו אותו בכניסה 🏠','This isn’t your home yet: buy it at the entrance 🏠'));
  if(C.wanted>0)return toast(CT('🚨 אי אפשר לישון כשהמשטרה מחפשת אתכם!','🚨 You can’t sleep while the police are after you!'));
- const sl=(tod,msg)=>()=>{if(S.bank>0){const it=Math.round(S.bank*.02);S.bank+=it;if(it)setTimeout(()=>popup(CT('🏦 ריבית +','🏦 Interest +')+it,1),900)}C.tod=tod;S.tod=tod;C.hp=100;S.sleep=1;fadeSleep();cityEnv(0);persist();toast(msg,1)};
+ const sl=(tod,msg)=>()=>{if(S.bank>0){const it=Math.round(S.bank*.02);S.bank+=it;if(it)setTimeout(()=>popup(CT('🏦 ריבית +','🏦 Interest +')+it,1),900)}C.tod=tod;S.tod=tod;C.hp=100;S.slp=100;S.sleepAt=w||'home';S.sleep=1;fadeSleep();cityEnv(0);persist();toast(msg,1)};
  openMenu(CT('🛏 המיטה שלכם','🛏 Your bed'),[
-  {n:CT('😴 לישון עד הבוקר','😴 Sleep until morning'),d:CT('שומר את המשחק וממלא את החיים','Saves the game and heals you'),b:'☀️ 07:00',f:sl(7/24,CT('☀️ בוקר טוב! המשחק נשמר','☀️ Good morning! Game saved'))},
-  {n:CT('🌙 לישון עד הלילה','🌙 Sleep until night'),d:CT('שומר את המשחק וממלא את החיים','Saves the game and heals you'),b:'🌙 21:00',f:sl(21/24,CT('🌙 ערב טוב! המשחק נשמר','🌙 Good evening! Game saved'))},
-  {n:CT('💾 רק לשמור','💾 Just save'),d:CT('בפעם הבאה תתחילו כאן, בבית','Next time you start here, at home'),b:'💾',f:()=>{S.sleep=1;persist();toast(CT('💾 המשחק נשמר!','💾 Game saved!'),1)}}])}
+  {n:CT('😴 לישון עד הבוקר','😴 Sleep until morning'),d:CT('שומר את המשחק, ממלא את החיים ואת השינה 😴','Saves the game, heals you and fills your sleep 😴'),b:'☀️ 07:00',f:sl(7/24,CT('☀️ בוקר טוב! המשחק נשמר','☀️ Good morning! Game saved'))},
+  {n:CT('🌙 לישון עד הלילה','🌙 Sleep until night'),d:CT('שומר את המשחק, ממלא את החיים ואת השינה 😴','Saves the game, heals you and fills your sleep 😴'),b:'🌙 21:00',f:sl(21/24,CT('🌙 ערב טוב! המשחק נשמר','🌙 Good evening! Game saved'))},
+  {n:CT('💾 רק לשמור','💾 Just save'),d:CT('בפעם הבאה תתחילו כאן, בבית','Next time you start here, at home'),b:'💾',f:()=>{S.sleep=1;S.sleepAt=w||'home';persist();toast(CT('💾 המשחק נשמר!','💾 Game saved!'),1)}}])}
 function homeGarage(){const C=CITY;if(!S.home)return toast(CT('זה המוסך של הווילה — קנו את הבית קודם 🏠','This is the villa’s garage: buy the home first 🏠'));S.garage=S.garage||[];
  if(!C.foot){if(!C.cur)return toast(CT('הרכב שלכם תמיד מחכה במוסך 🔧 — כאן שומרים רכבים גנובים','Your own car always waits at the garage 🔧. Keep stolen cars here'));
   if(S.garage.length>=6)return toast(CT('המוסך מלא (6 רכבים)','The garage is full (6 cars)'));
@@ -2751,9 +2752,10 @@ function launder(){const C=CITY;if(C.wanted>0)return toast(CT('🚨 אי אפש�
   f:()=>{S.coins=Math.max(0,S.coins-fee);runCoins-=fee;C.hot=0;S.hot=0;ach('wash');chord();for(let i=0;i<20;i++)emit(C.x+rnd(-1,1),1.5,C.z+rnd(-1,1),{l:1,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.4,s1:.1,c:pick(['#ffffff','#9fd8ff','#7bed9f'])});toast(CT('✨ הכסף נקי! שילמתם '+fee+' עמלה','✨ Your money is clean! You paid a '+fee+' fee'),1);persist()}}])}
 function v18Act(a){const C=CITY;
  if(a.t==='lift'||a.t==='liftD'){if(!C.foot)return toast(CT('צאו מהרכב כדי לעלות במעלית','Get out of the car to take the elevator'));useLift(a.t==='lift')}
- else if(a.t==='bed')useBed();else if(a.t==='home')buyHome();else if(a.t==='hgar')homeGarage();else if(a.t==='wash')launder();else if(a.t==='job')openJobs();
+ else if(a.t==='bed')useBed('home');else if(a.t==='home')buyHome();else if(a.t==='hgar')homeGarage();else if(a.t==='wash')launder();else if(a.t==='job')openJobs();
  else v19Act(a)}
 function v18Enter(){const C=CITY;v19Enter();C.tod=S.tod!=null?S.tod:.375;C.hot=S.hot||0;C.roof=null;if(C.heli){C.heli.on=false;C.heli.g.visible=C.heli.cone.visible=C.heli.spot.visible=false}if(C.pax)C.pax.g.visible=false;cityEnv(0);
+ if(S.apt&&S.sleep&&S.sleepAt==='apt'&&C.apt){const A=C.apt;Object.assign(C,{x:A.sx,z:A.sz,h:A.sh,cy:A.sh});C.park={x:A.cx,z:A.cz,h:A.h,y:0};cam.position.set(C.x+4,3,C.z);toast(CT('🏢 ברוכים השבים לדירה! הרכב שלכם חונה בחוץ','🏢 Welcome back to your apartment! Your car is parked outside'),1);return true}
  if(S.home&&S.sleep&&C.home){const H=C.home;Object.assign(C,{x:H.sx,z:H.sz,h:H.sh,cy:H.sh});C.park={x:H.cx,z:H.cz,h:H.h,y:0};cam.position.set(C.x+4,3,C.z);toast(CT('🏠 ברוכים השבים הביתה! הרכב שלכם בחניה','🏠 Welcome home! Your car is in the driveway'),1);return true}return false}
 function v18Step(dt,live){const C=CITY;if(C.homeDoor)C.homeDoor.off=!!S.home;if(C.hdm)C.hdm.rotation.y+=((S.home?-1.5:0)-C.hdm.rotation.y)*Math.min(1,dt*2);S.hot=C.hot;S.tod=C.tod;
  C.hudT=(C.hudT||0)-dt;if(C.hudT<=0&&live){C.hudT=.4;const hv=Math.floor(C.hot),he=$('hotH'),sh=hv>0;if(he.hidden!==!sh)he.hidden=!sh;if(sh)he.textContent='🔥 '+hv;
@@ -2819,7 +2821,7 @@ const TUT={taxi:[['🚕 איך עובדים במונית','🚕 How the taxi job
  pizza:[['🍕 איך עובדים בפיצרייה','🍕 How the pizza job works'],[['היכנסו לפיצרייה ודברו עם מוטי ליד הדלפק (E)','Walk into the pizzeria and talk to Moti at the counter (E)'],['קחו את הפיצות מהדוכן ליד הכניסה (E)','Take the pizzas from the stand by the entrance (E)'],['לכו עם הפיצות לקטנוע הפיצה 🛵 שבחוץ ועלו עליו','Carry them to the pizza scooter 🛵 outside and get on'],['סעו ללקוח ⭐ ועצרו לידו — 3 משלוחים לפני שמתקרר','Ride to the customer ⭐ and stop: 3 deliveries before they get cold'],['החזירו את הקטנוע לפיצרייה ⭐ וקבלו בונוס','Bring the scooter back ⭐ for a bonus']]],
  fire:[['🚒 איך עובדים ככבאים','🚒 How the firefighter job works'],[['היכנסו לכבאית ⭐','Get in the fire truck ⭐'],['סעו לשריפה ⭐ ועצרו קרוב','Drive to the fire ⭐ and stop close to it'],['לחצו E (או על הכפתור) כדי לרסס בתותח המים','Press E (or the button) to use the water cannon'],['כבו 3 שריפות והחזירו את הכבאית ⭐','Put out 3 fires, then bring the truck back ⭐']]],
  amb:[['🚑 איך עובדים באמבולנס','🚑 How the ambulance job works'],[['היכנסו לאמבולנס ⭐','Get in the ambulance ⭐'],['סעו לפצוע ⭐ ועצרו לידו עד שהוא עולה','Drive to the hurt person ⭐ and stop until they are loaded'],['הביאו אותו מהר לבית החולים 🏥 ⭐','Rush them to the hospital 🏥 ⭐'],['3 פצועים, ואז החזירו את האמבולנס ⭐','3 patients, then bring the ambulance back ⭐']]],
- pol:[['🚓 איך עובדים כשוטרים','🚓 How the police job works'],[['היכנסו לניידת ⭐ (ליד הכבאית והאמבולנס)','Get in the police car ⭐ (next to the fire truck and ambulance)'],['בקשר מודיעים על רכב חשוד, והכוכב ⭐ מראה איפה הוא','The radio reports a suspect car: the ⭐ shows where it is'],['רדפו אחריו והישארו צמוד עד שהפס מגיע ל־100%','Chase it and stay close until the bar reaches 100%'],['3 עצירות, ואז החזירו את הניידת ⭐','3 arrests, then bring the police car back ⭐']]],
+ pol:[['🚓 איך עובדים כשוטרים','🚓 How the police job works'],[['היכנסו לניידת ⭐ — בקשר מגיעות קריאות: רכב חשוד, שוד בנק או פשיטה על המאפיה','Get in the police car ⭐: the radio sends calls: a suspect car, a bank robbery or a mafia raid'],['רכב חשוד: היצמדו אליו עד שהוא עוצר, צאו ולחצו "הוציאו אותו מהרכב"','Suspect car: stay close until it stops, get out and press "Pull him out"'],['🔗 הישארו צמודים לפושע 3 שניות והוא נאזק. מי שיורה — מותר להפיל 🔫 (פחות כסף)','🔗 Stay close to a criminal for 3 seconds to cuff him. Shooters may be knocked down 🔫 (less money)'],['🚓 הכניסו את העצורים לניידת ומסרו אותם בכלא ⛓ (+250 לכל אחד). 3 קריאות, ואז החזירו את הניידת','🚓 Put them in the police car and hand them in at the prison ⛓ (+250 each). 3 calls, then bring the car back']]],
  bus:[['🚌 איך עובדים באוטובוס','🚌 How the bus job works'],[['היכנסו לאוטובוס ⭐','Get in the bus ⭐'],['סעו לתחנה 🚏 ⭐ ועצרו לגמרי','Drive to the stop 🚏 ⭐ and stop completely'],['חכו שהנוסעים יעלו','Wait for the passengers to get on'],['5 תחנות, ואז החזירו את האוטובוס ⭐','5 stops, then bring the bus back ⭐']]]};
 function help(t,force){S.tut=S.tut||{};if(!force&&(S.tut[t]||0)>=2)return;S.tut[t]=(S.tut[t]||0)+1;const T0=TUT[t];
  openMenu(CT(T0[0][0],T0[0][1]),[{n:'<ol style="margin:0;padding-inline-start:20px;line-height:1.55;font-weight:600">'+T0[1].map(s=>'<li>'+CT(s[0],s[1])+'</li>').join('')+'</ol>',d:'',b:CT('👍 הבנתי!','👍 Got it!'),f:()=>{}}])}
@@ -2902,6 +2904,7 @@ function vehStep(M,dt){const C=CITY,J=M.type,V=findVeh(J),VN=BIGV[J].n;
    for(let i=0;i<n;i++)emit(ox+rnd(-.2,.2),oy,oz+rnd(-.2,.2),{l:.6,vx:(M.jx-ox)*1.5+rnd(-1,1),vy:rnd(1,3),vz:(M.jz-oz)*1.5+rnd(-1,1),s0:.3,s1:.6,c:pick(['#9fd8ff','#ffffff','#5ad1ff'])});
    if(M.fh<=0){pay(140+Math.round(Math.max(0,M.t)*.5),'🚒');stat('fire',5);M.k++;if(M.k>=3){M.step='ret';M.t=null;const s=jobSpot(J);M.jx=s.x;M.jz=s.z;toast(CT('🚒 כל השריפות כבו! החזירו את הכבאית ⭐','🚒 All fires out! Bring the truck back ⭐'),1)}else fireNext(M)}}
   return CT('כבו את השריפה ⭐ ','Put out the fire ⭐ ')+(M.k+1)+'/3'+(fireAct()?CT(' · לחצו E לרסס!',' · press E to spray!'):V.inIt?CT(' · עצרו קרוב לאש',' · stop close to the fire'):'')}
+ if(J==='pol')return polStep(M,dt,V);
  if(!V.inIt){M.tx=V.x;M.tz=V.z;return CT('חזרו ל'+VN+' ⭐','Get back in the '+VN+' ⭐')}
  if(J==='amb'){const h=C.pat;
   if(M.sub===0){M.tx=M.jx;M.tz=M.jz;if(nearJ(M,10)&&Math.abs(C.v)<3){M.sub=1;M.ld=1.8;ding(880)}return CT('סעו לפצוע ⭐ ועצרו לידו','Drive to the hurt person ⭐ and stop')+' ('+(M.k+1)+'/3)'}
@@ -2921,18 +2924,6 @@ function vehStep(M,dt){const C=CITY,J=M.type,V=findVeh(J),VN=BIGV[J].n;
  return ''}
 /* police: chase the suspect car ⭐, stay close to pull it over, 3 arrests, then bring the car back */
 function polLights(on){LBR.color.setHex(on?0xff2020:0x400808);LBB.color.setHex(on?0x0a1440:0x2a5cff)}
-function polNext(M){const C=CITY;let best=null,bd=1e9;for(const c of C.cars){if(c.sus||!c.g.visible)continue;const d=Math.hypot(c.rx-C.x,c.rz-C.z);if(d>45&&d<160&&Math.abs(d-90)<bd){bd=Math.abs(d-90);best=c}}
- if(!best)best=C.cars[Math.floor(Math.random()*C.cars.length)];M.sus=best;best.sus=1;best.vmax0=best.vmax;best.vmax=rnd(17,21);M.ch=0;M.sub=0;M.t=75;
- toast(CT('📻 "לכל הניידות: רכב חשוד נמלט! עצרו אותו ⭐"','📻 "All units: a suspect car is fleeing! Pull it over ⭐"'),1);ding(700);setTimeout(()=>ding(700),220)}
-function polStep(M,dt){const C=CITY,c=M.sus;if(!c){if(!M.wait){M.wait=1;setTimeout(()=>{M.wait=0;if(C.mis===M&&M.step===1&&!M.sus)polNext(M)},900)}return CT('📻 מחכים לקריאה הבאה…','📻 Waiting for the next call…')}
- M.jx=c.rx;M.jz=c.rz;M.tx=c.rx;M.tz=c.rz;
- if(M.sub===1){M.hold-=dt;c.vmax=0;if(M.hold<=0){c.sus=0;c.vmax=c.vmax0||12;M.sus=null;M.k++;pay(150+Math.round(Math.max(0,M.t)*2),'🚓');popup(CT('👮 "נעצר! כל הכבוד"','👮 "Arrested! Nice work"'));stat('pol',5);
-   if(M.k>=3){polLights(0);M.step='ret';M.t=null;const s=jobSpot('pol');M.jx=s.x;M.jz=s.z;toast(CT('🚓 3 עצירות! החזירו את הניידת ⭐','🚓 3 arrests! Bring the police car back ⭐'),1)}}
-  return CT('👮 עוצרים את החשוד… 🚔','👮 Arresting the suspect… 🚔')}
- const d=Math.hypot(c.rx-C.x,c.rz-C.z);if(d<9){M.ch+=dt;if(Math.random()<dt*4)ding(1200)}else M.ch=Math.max(0,M.ch-dt*.5);
- if(M.ch>=2.2){M.sub=1;M.hold=1.6;c.vmax=0;ding(990);setTimeout(()=>ding(1320),140);toast(CT('🚨 החשוד עצר בצד!','🚨 The suspect pulled over!'),1)}
- if(d>320){c.sus=0;c.vmax=c.vmax0||12;M.sus=null;toast(CT('📻 "איבדנו אותו… יש חשוד חדש"','📻 "We lost him... new suspect"'));polNext(M);return ''}
- return CT('🚨 רדפו אחרי החשוד ⭐ והישארו צמוד אליו','🚨 Chase the suspect ⭐ and stay right behind him')+' ('+(M.k+1)+'/3)'+(M.ch>0?' · '+Math.round(M.ch/2.2*100)+'%':'')}
 function fireNext(M){const C=CITY;[M.jx,M.jz]=farPoint(80);M.t=Math.round(Math.hypot(M.jx-C.x,M.jz-C.z)/6)+90;M.fh=1;M.spray=0}
 function emitFire(M,dt){const f=M.fh;if(f<=0)return;
  if(Math.random()<dt*40*f)emit(M.jx+rnd(-1.4,1.4),.5,M.jz+rnd(-1.4,1.4),{l:rnd(.5,.9),vx:rnd(-.4,.4),vy:rnd(2.5,4.5),vz:rnd(-.4,.4),s0:rnd(.7,1.2)*f+.2,s1:.1,c:pick(['#ff9a1f','#ffdd55','#ff5a1f'])});
@@ -3088,8 +3079,9 @@ function v19Enter(){const C=CITY;v19Init();C.para=null;C.carry=0;C.po=null;C.gps
 function v19Act(a){const C=CITY;
  if(a.t==='pzwork')talkMoti();else if(a.t==='pzbox')takePizzas();else if(a.t==='bank')bankMenu();
  else if(a.t==='jump'){if(C.wanted>0)toast(CT('🚨 המשטרה תחפש אתכם למטה!','🚨 The police will look for you down there!'));jumpRoof()}
- else if(a.t==='fire'&&C.mis){C.mis.spray=1.2;C.mis.cannon=!C.foot;whoosh()}}
-function v19Step(dt,live){const C=CITY;cityWx(dt);if(C.para)paraStep(dt);
+ else if(a.t==='fire'&&C.mis){C.mis.spray=1.2;C.mis.cannon=!C.foot;whoosh()}
+ else v20Act(a)}
+function v19Step(dt,live){const C=CITY;v20Step(dt,live);cityWx(dt);if(C.para)paraStep(dt);
  if(!C.mis){if(C.cust&&C.cust.g.visible)C.cust.g.visible=false;if(C.pat&&C.pat.g.visible)C.pat.g.visible=false;if(C.stopM&&C.stopM.visible){C.stopM.visible=false;C.stopP.forEach(p=>p.g.visible=false)}if(C.carry)C.carry=0;taxiSign(false)}
  else if(C.mis.type!=='taxi')taxiSign(false);
  if(C.po){const o=C.po,h=C.paxOut;o.t-=dt;o.x+=o.vx*2.6*dt;o.z+=o.vz*2.6*dt;h.g.visible=o.t>0;h.g.position.set(o.x,groundY(o.x,o.z)+.12,o.z);h.g.rotation.y=Math.atan2(-o.vx,-o.vz);animHuman(h,2.6,dt,{});if(o.t<=0)C.po=null}
@@ -3105,6 +3097,151 @@ function v19Step(dt,live){const C=CITY;cityWx(dt);if(C.para)paraStep(dt);
 function v19Post(dt){const C=CITY,H=C.me;if(!H)return;bagPose(H,dt);
  if(C.carryM){if(C.carryM.parent!==H.g)H.g.add(C.carryM);C.carryM.visible=!!C.carry&&C.foot;if(C.carry&&C.foot&&state==='city'){H.shL.rotation.set(1.3,0,-.12);H.shR.rotation.set(1.3,0,.12);H.elL.rotation.x=H.elR.rotation.x=.55}}
  const pm=C.paraM;if(pm){pm.visible=!!C.para;if(C.para){pm.position.set(C.x,C.y,C.z);pm.rotation.y=C.h;H.shL.rotation.set(0,0,-2.6);H.shR.rotation.set(0,0,2.6);H.hipL.rotation.x=.15;H.hipR.rotation.x=-.1;H.kneeL.rotation.x=H.kneeR.rotation.x=-.2}}}
+
+/* ===== v2.0: hunger and sleep meters, an apartment building, and police work on foot: pull them out, chase, cuff, the police car and the prison ===== */
+const APTB=[2,5],APTP=1500,JDROP={x:600,z:-41};
+/* --- the apartment building: a walk-in studio on the ground floor and a tall block of flats behind it --- */
+function buildApt(G,civ,L0,styles,roofs){const C=CITY,cx=(L0.x0+L0.x1)/2,s=1,fz=L0.z1-1,W=22,D=14,H=7,wc='#f3ead8';
+ const {P,box,solid,sign}=hall(G,civ,cx,fz,s,W,D,H,wc,'#c9a77c',3,0x8a5a3a);
+ // the tower of flats behind the studio, with balconies
+ const bd=L0.z1-L0.z0-D-4,bz=L0.z0+1+bd/2,bw=30,bh=40;styles[3].push(gbuild(bw,bh,bd,cx,bz));roofs.push(gb(bw+.4,.4,bd+.4,cx,bh+.36,bz,'#5b6066'));CITY.lots.push({x0:cx-bw/2,x1:cx+bw/2,z0:bz-bd/2,z1:bz+bd/2});
+ for(let y=10;y<bh-2;y+=3.4)for(const ox of[-11,-4,3,10]){const c=pick(['#ff7f50','#2ecc71','#3498db','#f1c40f','#ecf0f1']);civ.push(gb(4,.25,1.4,cx+ox,y,bz+bd/2+.7,'#d8cdb2'),gb(4,.9,.08,cx+ox,y+.55,bz+bd/2+1.38,'#8a9096'),gb(1.6,1.1,.05,cx+ox-.8,y+.9,bz+bd/2+.05,c))}
+ sign(CT('🏢 בניין דירות','🏢 APARTMENTS'),'#5a3d2b','#ffffff','#ffd84a',6.15);
+ for(const sx of[-1,1])box(6,2.2,.1,sx*6.5,2.4,-.05,'#9fd8ff');
+ box(3,2.1,.4,0,4.25,.2,wc);
+ // inside: a bed with a night stand and a lamp, a kitchen, a sofa and a TV on a rug, a table with chairs, plants
+ box(3,.5,4.2,-7.5,.45,11,'#6b4a2b');box(2.8,.28,4,-7.5,.84,11,'#ffffff');box(2.84,.14,2.6,-7.5,1,10.2,'#e67e22');box(2.2,.22,.8,-7.5,1.05,12.5,'#f4f4f4');box(3,1.5,.2,-7.5,1,13.3,'#6b4a2b');solid(-9.1,-5.9,8.8,13.6);
+ box(.8,.7,.8,-5.1,.5,12.9,'#8a6440');box(.3,.5,.3,-5.1,1.1,12.9,'#ffd84a');solid(-5.5,-4.7,12.5,13.4);
+ box(.9,1,6,9.9,.66,9.5,'#e8e8e8');box(1,.08,6.1,9.9,1.2,9.5,'#3a3f46');box(.6,.02,.6,9.9,1.25,8.2,'#1a1a1a');box(.6,.02,.6,9.9,1.25,9.2,'#1a1a1a');box(1.2,2.2,1.1,9.8,1.26,13,'#dfe4ea');solid(9.3,10.8,6.4,13.6);
+ box(4,.5,1.2,2,.42,9,'#2e6fd8');box(4,.9,.3,2,.8,9.6,'#2e6fd8');solid(0,4,8.4,9.8);
+ box(3,.6,.6,2,.42,4.2,'#6b4a2b');box(2.8,1.6,.12,2,1.5,4.2,'#111111');box(2.6,1.4,.02,2,1.5,4.29,'#2a8cff');solid(.4,3.6,3.9,4.5);
+ box(5,.02,3.4,2,.24,6.8,'#c0392b');
+ box(1.6,.8,1.6,-7,.56,4.6,'#8a6440');box(.6,.5,.6,-7,.4,3.3,'#6b4a2b');box(.6,.5,.6,-7,.4,5.9,'#6b4a2b');solid(-7.9,-6.1,3.7,5.5);
+ for(const [lx,lz] of[[-10,1.4],[10,1.4],[-3.2,13]]){const [x,z]=P(lx,lz);civ.push(gp(new THREE.CylinderGeometry(.4,.32,.8,10),x,.6,z,'#8a6440'),gp(new THREE.IcosahedronGeometry(.75,0),x,1.5,z,'#3f8f3a'));solid(lx-.45,lx+.45,lz-.45,lz+.45)}
+ // benches and flower beds on both sides of the entrance
+ for(const sx of[-1,1]){box(9,.05,6,sx*17,.22,-1,'#6fbf55');box(3,.45,.8,sx*17,.5,-3.2,'#8a6440');box(3,.6,.1,sx*17,.9,-2.8,'#8a6440');solid(sx*17-1.5,sx*17+1.5,-3.6,-2.8)}
+ // the front door opens once the apartment is yours
+ const [dx,dz]=P(-1.5,.2),dg=new THREE.Group(),dm=new THREE.Mesh(new THREE.BoxGeometry(3,3,.14),new THREE.MeshLambertMaterial({color:0x7a4f2a}));dm.position.set(1.5,1.66,0);dg.add(dm);
+ const kn=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshLambertMaterial({color:0xd4a017}));kn.position.set(2.6,1.5,.1);dg.add(kn);dg.position.set(dx,0,dz);G.add(dg);C.adm=dg;
+ C.aptDoor=solid(-1.5,1.5,0,.4);C.aptDoor.off=!!S.apt;
+ mkZone({k:'apt',e:'🏢',n:['דירה למכירה','Apartment for sale'],c:'#ffb020'},...P(0,-3));
+ mkZone({k:'abed',e:'🛏',n:['מיטה · שינה','Bed · sleep'],c:'#9b8cff'},...P(-4.4,9.6));C.zones[C.zones.length-1].nm=1;
+ const sp=P(-3,7),car=P(9,-3.6);C.apt={sx:sp[0],sz:sp[1],sh:Math.PI,cx:car[0],cz:car[1]+1.5,h:Math.PI/2}}
+function buyApt(){const C=CITY;if(S.apt){toast(CT('🏢 הדירה שלכם! המיטה בפנים 🛏','🏢 Your apartment! The bed is inside 🛏'),1);return}
+ openMenu(CT('🏢 דירה למכירה','🏢 Apartment for sale'),[{n:CT('דירת סטודיו בעיר — מיטה, מטבח וסלון','A studio in the city: bed, kitchen and living room'),d:CT('😴 ישנים כאן וממלאים את מד השינה · 💾 המיטה שומרת את המשחק · זולה בהרבה מהווילה (🪙 '+HOMEP+')','😴 Sleep here to fill your sleep meter · 💾 The bed saves the game · Much cheaper than the villa (🪙 '+HOMEP+')'),b:'🪙 '+APTP,
+  f:()=>{if(S.coins<APTP)return toast(L('חסרים ')+Math.ceil(APTP-S.coins)+L(' מטבעות'));S.coins-=APTP;runCoins-=APTP;S.apt=1;chord();toast(CT('🏢 קניתם דירה! הדלת פתוחה — המיטה בפנים 🛏','🏢 You bought an apartment! The door is open: the bed is inside 🛏'),1);persist()}}])}
+/* --- hunger 🍔 empties in about 15 minutes, sleep 😴 in about 25. At zero you faint and wake up in hospital --- */
+function v20Meters(dt,live){const C=CITY;if(S.hun==null)S.hun=100;if(S.slp==null)S.slp=100;
+ if(live&&!C.ui&&!C.para){const h0=S.hun,s0=S.slp;S.hun=Math.max(0,S.hun-dt*100/900);S.slp=Math.max(0,S.slp-dt*100/1500);
+  if(h0>25&&S.hun<=25)toast(CT('🍔 אתם רעבים! אכלו משהו מהתיק 🎒 או קנו אוכל בחנות','🍔 You are hungry! Eat something from your bag 🎒 or buy food'));
+  if(h0>10&&S.hun<=10)toast(CT('🍔 אתם מאוד רעבים — עוד מעט תתעלפו!','🍔 You are starving: you will faint soon!'));
+  if(s0>25&&S.slp<=25)toast(CT('😴 אתם עייפים! לכו לישון במיטה 🛏 (בדירה או בווילה)','😴 You are tired! Go to sleep in a bed 🛏 (apartment or villa)'));
+  if(s0>10&&S.slp<=10)toast(CT('😴 אתם נרדמים על הרגליים — עוד מעט תתעלפו!','😴 You can barely stay awake: you will faint soon!'));
+  if(S.hun<=0||S.slp<=0)return faint(S.hun<=0?'hun':'slp')}
+ C.mtT=(C.mtT||0)-dt;if(C.mtT<=0){C.mtT=.3;for(const [id,v,c] of[['hunI',S.hun,'#ff9f43'],['slpI',S.slp,'#8e7dff']]){const e=$(id),w=Math.round(v)+'%';if(e.style.width!==w){e.style.width=w;e.style.background=v>25?c:'#e74c3c'}}}}
+function faint(why){const C=CITY;if(state!=='city')return;C.v=0;C.wv=0;C.vx=C.vz=0;footDie();$('overT').textContent=why==='hun'?CT('התעלפתם מרעב! 🍔','You fainted from hunger! 🍔'):CT('התעלפתם מעייפות! 😴','You fainted from tiredness! 😴')}
+function v20Eat(k,F){if(S.hun==null)S.hun=100;if(S.slp==null)S.slp=100;if(k==='pill')return;
+ const h=k==='coffee'||k==='drink'?10:Math.round(F[3]*.8);S.hun=Math.min(100,S.hun+h);if(k==='coffee')S.slp=Math.min(100,S.slp+20);
+ setTimeout(()=>popup('🍔 +'+h+(k==='coffee'?' · 😴 +20':''),1),500)}
+/* --- criminals: police suspects and bank robbers you can cuff. Stay close for 3 seconds and they are yours --- */
+function perpGo(p,x,z,armed,ps){Object.assign(p,{x,z,y:0,vy:0,hp:100,m:'perp',ps,fall:0,aim:0,pt:0,cd:rnd(.9,1.6),cuf:0,tt:0,seed:rnd(0,6),armed,st:0,hx:x,hz:z,esc:0,fol:0,auto:0,stk:0,cufMsg:0});
+ setGun(p,armed?1:0);p.g.rotation.set(0,0,0);p.g.visible=true;p.vis=true}
+function perpStep(p,dt){const C=CITY,alive=state==='city',dx=C.x-p.x,dz=C.z-p.z,d=Math.hypot(dx,dz);if(p.aim>0)p.aim-=dt;p.tt+=dt;
+ if(d>95){p.esc=1;perpAway(p);toast(CT('🏃 החשוד ברח…','🏃 The suspect got away…'));return[0,0,0]}
+ if(p.armed&&alive&&d<22){p.cd-=dt;if(p.cd<=0){p.cd=rnd(1.2,2);p.aim=.8;p.ay=Math.atan2(-dx,-dz);p.st=.5;enemyShoot(p,d)}}
+ if(p.aim>0)p.ay=Math.atan2(-dx,-dz);
+ if(p.st>0){p.st-=dt;return[0,0,0]}
+ if(p.ps==='hold'){if(d<(p.armed?7:30))p.ps='run';else return[0,0,0]}
+ // run away from you and weave round walls; slower when you hold on to him, and tired after a while
+ const ax=-dx/(d||1),az=-dz/(d||1),w=Math.sin(p.tt*.8+p.seed)*.9,ca=Math.cos(w),sa=Math.sin(w),rx=ax*ca-az*sa,rz=ax*sa+az*ca;
+ const sp=d<2.4?2.3:Math.max(3.8,5.4-p.tt*.05),ox=p.x,oz=p.z,r=freeMove(p,p.x+rx*5,p.z+rz*5,sp,dt);
+ if(Math.hypot(p.x-ox,p.z-oz)<sp*dt*.3){p.stk+=dt;if(p.stk>.35){p.seed+=1.7;p.stk=0}}else p.stk=0;
+ return r}
+function canCuff(p){if(!p.vis)return false;if(p.kind==='perp')return p.m==='perp';if(p.kind==='robber')return p.m==='run';if(p.kind==='mafia')return(p.m==='attack'||p.m==='guard'||p.m==='home')&&(!p.boss||p.H.open);return false}
+function v20Cuff(dt){const C=CITY,ok=state==='city'&&C.foot&&!C.ui&&!C.boat&&!C.roof;let best=null;
+ for(const p of C.peds){if(!canCuff(p)){p.cuf=0;continue}const d=Math.hypot(p.x-C.x,p.z-C.z);
+  if(ok&&d<2.4){p.cuf=(p.cuf||0)+dt;if(!p.cufMsg){p.cufMsg=1;popup(CT('🔗 הישארו צמודים!','🔗 Stay close!'))}if(p.cuf>=3){cuffPed(p);continue}}else p.cuf=Math.max(0,(p.cuf||0)-dt*.8);
+  if(p.cuf>0&&(!best||p.cuf>best.cuf))best=p}
+ const R=C.cufR;if(!R)return;R.g.visible=!!best;if(best){R.g.position.set(best.x,best.y+.22,best.z);const f=Math.min(1,best.cuf/3);if(Math.abs(f-R.f)>.02){R.f=f;R.m.geometry.dispose();R.m.geometry=new THREE.RingGeometry(.95,1.25,40,1,Math.PI/2,-Math.max(.01,f)*Math.PI*2)}}}
+function cuffPed(p){const C=CITY,M=C.mis,duty=M&&M.type==='pol'&&M.step===1;Object.assign(p,{m:'cuffed',cuf:0,aim:0,pt:0,st:0,cuffT:0});if(p.gun)p.gun.visible=false;
+ ding(990);setTimeout(()=>ding(1320),120);for(let i=0;i<12;i++)emit(p.x,1.5,p.z,{l:.7,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.22,s1:.05,c:pick(['#c9d6e3','#ffffff','#9fd8ff'])});
+ if(duty){p.fol=1;p.auto=0;toast(CT('🔗 נאזק! הוא הולך אחריכם — קחו אותו לניידת 🚓','🔗 Cuffed! He follows you: take him to the police car 🚓'),1)}
+ else{p.fol=0;p.auto=2.2;const n=p.kind==='robber'?220:p.boss?400:p.kind==='mafia'?70:120;reward(n,CT('🔗 נאזק! ניידת לוקחת אותו לכלא +'+n,'🔗 Cuffed! A police car takes him to prison +'+n))}}
+function cuffStep(p,dt){const C=CITY;p.cuffT+=dt;
+ if(p.auto>0){p.auto-=dt;if(p.auto<=0)perpAway(p);return[0,0,0]}
+ if(!C.foot)return[0,0,0];
+ const k=C.peds.filter(q=>q.m==='cuffed'&&q.fol).indexOf(p),o=1.6+Math.max(0,k)*1.1,bx=C.x+Math.sin(C.h)*o,bz=C.z+Math.cos(C.h)*o,d=Math.hypot(bx-p.x,bz-p.z);
+ if(d<.4)return[0,0,0];return freeMove(p,bx,bz,Math.min(9.5,1.5+d*2.2),dt)}
+function v20Poof(p){for(let i=0;i<16;i++)emit(p.x,1+rnd(0,1),p.z,{l:rnd(.5,.9),vx:rnd(-3,3),vy:rnd(1,4),vz:rnd(-3,3),s0:.3,s1:.05,c:pick(['#ffd84a','#ffffff','#ffe9a0','#9fd8ff'])})}
+function perpAway(p){if(p.vis)v20Poof(p);p.fol=0;p.auto=0;p.cuf=0;p.g.rotation.x=0;p.fall=0;if(p.kind==='mafia'){p.m='dead';p.respT=90}else p.m='gone';p.g.visible=false;p.vis=false}
+// knocked down: smaller money than an arrest, and less still if he never had a gun
+function v20Knock(p,by){if(p.kind!=='perp'||by==='cop')return;const n=p.armed?80:30;
+ reward(n,p.armed?CT('💫 החשוד החמוש הופל! +'+n,'💫 Armed suspect down! +'+n):CT('💫 הוא לא היה חמוש… +'+n+' (מעצר שווה יותר)','💫 He wasn’t armed… +'+n+' (an arrest pays more)'))}
+/* --- the police job: three calls. A suspect car, a bank robbery or a mafia raid. Cuff them, put them in the car, hand them in at the prison --- */
+function polDone(p){return p.m==='down'||p.m==='dead'||p.m==='gone'||p.m==='jail'||p.m==='cuffed'}
+function polNext(M){const C=CITY;M.cargo=M.cargo||[];M.call=null;M.sub=0;M.ch=0;M.sus=null;
+ const Hs=(C.hideouts||[]).filter(H=>!H.open&&H.guards.every(g=>g.m==='guard'||g.m==='attack'||g.m==='home'));
+ const r=Math.random(),kind=!M.n0?'car':r<.45?'car':r<.75||!Hs.length?'bank':'mafia';M.n0=1;
+ if(kind==='car'){let best=null,bd=1e9;for(const c of C.cars){if(c.sus||!c.g.visible)continue;const d=Math.hypot(c.rx-C.x,c.rz-C.z);if(d>45&&d<160&&Math.abs(d-90)<bd){bd=Math.abs(d-90);best=c}}
+  if(!best)best=C.cars[Math.floor(Math.random()*C.cars.length)];M.sus=best;best.sus=1;best.vmax0=best.vmax;best.vmax=rnd(17,21);M.t=90;C.polSus=best;M.call={kind,list:[]};
+  toast(CT('📻 "לכל הניידות: רכב חשוד נמלט! עצרו אותו ⭐"','📻 "All units: a suspect car is fleeing! Pull it over ⭐"'),1)}
+ else if(kind==='bank'){const B=blockRect(3,3),list=C.bankP.map((p,i)=>{perpGo(p,(i-1)*4.5,B.z0+1.2,i!==1,'hold');return p});M.call={kind,list,x:0,z:B.z0-3};M.t=null;
+  toast(CT('📻 "שוד בבנק! שודדים חמושים בכניסה — אזקו אותם או הפילו את מי שיורה 🏦"','📻 "Bank robbery! Armed robbers at the entrance: cuff them or knock down the shooters 🏦"'),1)}
+ else{const H=pick(Hs);M.call={kind,H,list:H.guards.slice(),x:H.x,z:H.z};M.t=null;
+  toast(CT('📻 "פשיטה על המאפיה! השומרים חמושים — אזקו אותם או הפילו אותם ☠"','📻 "Mafia raid! The guards are armed: cuff them or knock them down ☠"'),1)}
+ ding(700);setTimeout(()=>ding(700),220)}
+function polStep(M,dt,V){const C=CITY,L=M.call;M.cargo=M.cargo||[];const fol=C.peds.filter(p=>p.m==='cuffed'&&p.fol),cg=M.cargo.length,K=' ('+(M.k+1)+'/3)';
+ if(!L){M.tx=null;if(!M.wait){M.wait=1;setTimeout(()=>{M.wait=0;if(C.mis===M&&M.step===1&&!M.call)polNext(M)},1500)}return CT('📻 מחכים לקריאה הבאה…','📻 Waiting for the next call…')}
+ // a suspect car: chase it and stay close until it pulls over, then walk to it and pull him out
+ if(L.kind==='car'&&M.sub<2){const c=M.sus;if(!c){M.call=null;return ''}M.jx=M.tx=c.rx;M.jz=M.tz=c.rz;const d=Math.hypot(c.rx-C.x,c.rz-C.z);
+  if(M.sub===1){c.vmax=0;if(d>220){c.sus=0;c.vmax=c.vmax0||12;M.sus=null;C.polSus=null;toast(CT('📻 "עזבתם את החשוד… יש קריאה חדשה"','📻 "You left the suspect... new call"'));polNext(M);return ''}
+   return(C.foot?CT('🚪 גשו לרכב החשוד ⭐ ולחצו "הוציאו אותו מהרכב"','🚪 Walk to the suspect car ⭐ and press "Pull him out"'):CT('🚶 צאו מהניידת וגשו לרכב החשוד ⭐','🚶 Get out of the police car and walk to the suspect car ⭐'))+K}
+  if(!V.inIt){M.tx=V.x;M.tz=V.z;return CT('חזרו לניידת ⭐ — החשוד בורח!','Back to the police car ⭐: the suspect is getting away!')}
+  if(d<9){M.ch+=dt;if(Math.random()<dt*4)ding(1200)}else M.ch=Math.max(0,M.ch-dt*.5);
+  if(M.ch>=2.2){M.sub=1;c.vmax=0;M.t=null;ding(990);setTimeout(()=>ding(1320),140);toast(CT('🚨 החשוד עצר בצד! צאו מהניידת והוציאו אותו מהרכב 🚪','🚨 The suspect pulled over! Get out and pull him out of the car 🚪'),1)}
+  if(d>320){c.sus=0;c.vmax=c.vmax0||12;M.sus=null;C.polSus=null;toast(CT('📻 "איבדנו אותו… יש קריאה חדשה"','📻 "We lost him... new call"'));polNext(M);return ''}
+  return CT('🚨 רדפו אחרי החשוד ⭐ והישארו צמוד אליו','🚨 Chase the suspect ⭐ and stay right behind him')+K+(M.ch>0?' · '+Math.round(M.ch/2.2*100)+'%':'')}
+ const rem=L.list.filter(p=>!polDone(p));
+ if(rem.length){if(L.x!=null&&!L.here){if(Math.hypot(L.x-C.x,L.z-C.z)<45)L.here=1;else{M.tx=L.x;M.tz=L.z;return(L.kind==='bank'?CT('🚨 סעו לבנק ⭐ — שוד בתהליך!','🚨 Drive to the bank ⭐: a robbery is going on!'):CT('☠ סעו למחבוא המאפיה ⭐','☠ Drive to the mafia hideout ⭐'))+K}}
+  let n=rem[0],nd=1e9;for(const p of rem){const d=Math.hypot(p.x-C.x,p.z-C.z);if(d<nd){nd=d;n=p}}M.tx=n.x;M.tz=n.z;
+  return CT('🔗 אזקו (הישארו צמודים 3 שניות) או הפילו את מי שיורה','🔗 Cuff them (stay close 3 s) or knock down the shooters')+(rem.length>1?' · '+rem.length+CT(' נותרו',' left'):'')+K+(n.cuf>0?' · 🔗 '+Math.round(n.cuf/3*100)+'%':'')}
+ if(fol.length){if(C.foot){M.tx=V.x;M.tz=V.z;return CT('🚓 הביאו את העצור לניידת ⭐ ולחצו "הכניסו לניידת"','🚓 Bring the prisoner to the police car ⭐ and press "Put in the police car"')+K}
+  M.tx=fol[0].x;M.tz=fol[0].z;return CT('🚓 עצרו ליד העצור ⭐ ולחצו "הכניסו לניידת"','🚓 Stop next to the prisoner ⭐ and press "Put in the police car"')+K}
+ if(cg){M.tx=JDROP.x;M.tz=JDROP.z;return(V.inIt?'':CT('חזרו לניידת · ','Back to the police car · '))+CT('⛓ סעו לכלא ⭐ ומסרו את העצירים','⛓ Drive to the prison ⭐ and hand in the prisoners')+' ('+cg+')'+K}
+ // the call is over
+ M.k++;M.call=null;stat('pol',5);
+ if(M.k>=3){polLights(0);M.step='ret';M.t=null;const s=jobSpot('pol');M.jx=s.x;M.jz=s.z;toast(CT('🚓 3 קריאות! החזירו את הניידת ⭐','🚓 3 calls done! Bring the police car back ⭐'),1)}else popup(CT('👮 "כל הכבוד! הקריאה נסגרה"','👮 "Nice work! Call closed"'));
+ return ''}
+function pullOut(){const C=CITY,M=C.mis,c=M&&M.sus;if(!c||!M.call)return;const p=C.perpS.find(q=>q.m==='gone')||C.perpS[0],side=c.d.W/2+.8;
+ let x=c.rx-Math.cos(c.ry)*side,z=c.rz+Math.sin(c.ry)*side;if(pushOut(x,z,.35)){x=c.rx+Math.cos(c.ry)*side;z=c.rz-Math.sin(c.ry)*side}
+ perpGo(p,x,z,Math.random()<.45,'run');M.call.list=[p];M.sub=2;M.t=null;c.sus=0;c.vmax=c.vmax0||12;M.sus=null;C.polSus=null;pop();ding(600);
+ toast(p.armed?CT('⚠️ הוא חמוש ויורה! אזקו אותו או הפילו אותו 🔫','⚠️ He is armed and shooting! Cuff him or knock him down 🔫'):CT('🏃 הוא בורח! רוצו אחריו והישארו צמודים 3 שניות כדי לאזוק 🔗','🏃 He runs! Chase him and stay close for 3 seconds to cuff him 🔗'),1)}
+function loadCar(){const C=CITY,M=C.mis;if(!M)return;M.cargo=M.cargo||[];for(const p of C.peds)if(p.m==='cuffed'&&p.fol&&Math.hypot(p.x-C.x,p.z-C.z)<8){p.m='jail';p.fol=0;p.g.visible=false;p.vis=false;M.cargo.push(p)}pop();ding(880);
+ toast(CT('🚓 '+M.cargo.length+' עצירים בניידת — סעו לכלא ⛓ (מעבר לגשר, ברובע המזרחי)','🚓 '+M.cargo.length+' in the police car: drive to the prison ⛓ (over the bridge, east side)'),1)}
+function dropJail(){const C=CITY,M=C.mis;if(!M||M.type!=='pol'||!M.cargo||!M.cargo.length)return toast(CT('⛓ כאן מוסרים עצירים לכלא — אין לכם עצירים בניידת','⛓ Prisoners are handed in here: there is nobody in your car'));
+ const n=M.cargo.length;for(const p of M.cargo){p.x=JDROP.x;p.z=JDROP.z;perpAway(p)}M.cargo=[];const g=n*250;pay(g,'⛓');setTimeout(()=>popup(CT('👮 '+n+' עצירים בכלא! כל הכבוד','👮 '+n+' locked up! Nice work'),1),600);chord()}
+function v20Find(){const C=CITY,M=C.mis;if(!M||M.type!=='pol'||M.step!==1||!M.call)return null;
+ if(M.call.kind==='car'&&M.sub===1&&C.foot&&M.sus&&Math.hypot(M.sus.rx-C.x,M.sus.rz-C.z)<M.sus.d.L/2+2.4)return{t:'perp',lab:CT('🚪 הוציאו אותו מהרכב','🚪 Pull him out of the car')};
+ const near=C.peds.filter(p=>p.m==='cuffed'&&p.fol&&Math.hypot(p.x-C.x,p.z-C.z)<8);if(!near.length)return null;const V=findVeh('pol');if(!V)return null;
+ if(C.foot?Math.hypot(V.x-C.x,V.z-C.z)<5.5:(V.inIt&&Math.abs(C.v)<3))return{t:'pload',lab:CT('🚓 הכניסו לניידת ('+near.length+')','🚓 Put in the police car ('+near.length+')')};return null}
+function v20Act(a){if(a.t==='apt')buyApt();else if(a.t==='abed')useBed('apt');else if(a.t==='perp')pullOut();else if(a.t==='pload')loadCar();else if(a.t==='pdrop')dropJail()}
+/* glue */
+function v20Init(){const C=CITY;if(C.v20)return;C.v20=1;const G=C.g;
+ const mk=o=>{const h=pedObj(mkHuman(Object.assign({fem:false,dress:false,pack:null},o)),'perp');h.m='gone';h.g.visible=false;G.add(h.g);C.peds.push(h);return h};
+ C.perpS=[0,1].map(()=>mk({shirt:pick(['#2b2b2b','#5d4037','#8e1b1b','#2c3e50','#556b2f']),pants:pick(['#1d1d1d','#2d3f8a','#3b3b3b']),hat:pick(['beanie','cap']),hatC:pick(['#222222','#8e1b1b','#2c3e50'])}));
+ C.bankP=[0,1,2].map(i=>mk({shirt:['#1b1b1f','#3b3b3b','#2c3e50'][i],pants:'#1d1d1d',mask:'ski',maskC:'#1b1b1f',bag:i===1,shoe:'#111111'}));
+ {const g=new THREE.Group(),bg=new THREE.Mesh(new THREE.RingGeometry(.95,1.25,40),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false})),m=new THREE.Mesh(new THREE.RingGeometry(.95,1.25,40,1,Math.PI/2,-.01),new THREE.MeshBasicMaterial({color:0x4fc3f7,side:THREE.DoubleSide,depthWrite:false}));
+  bg.rotation.x=m.rotation.x=-Math.PI/2;m.position.y=.01;g.add(bg,m);g.visible=false;G.add(g);C.cufR={g,m,f:0}}
+ mkZone({k:'pdrop',e:'⛓',n:['מסירת עצירים','Hand in prisoners'],c:'#4fc3f7'},JDROP.x,JDROP.z)}
+function v20Step(dt,live){const C=CITY;v20Init();v20Meters(dt,live);if(state!=='city')return;v20Cuff(dt);
+ const M=C.mis,duty=!!(M&&M.type==='pol');
+ if(!duty){for(const p of C.peds)if((p.kind==='perp'&&(p.m==='perp'||p.m==='cuffed'))||(p.m==='cuffed'&&p.fol)||p.m==='jail')perpAway(p);if(C.polSus){const c=C.polSus;c.sus=0;c.vmax=c.vmax0||12;C.polSus=null}}
+ // a police pistol for the shift if you only have your fists
+ if(duty&&M.step===1&&!(S.gun>0)&&S.polGun==null){S.polGun=S.gun||0;S.gun=1;C.ammo[1]=WPN[1].mag;setGun(C.me,1);wpnLbl();setFootUI();toast(CT('🔫 קיבלתם אקדח משטרתי למשמרת','🔫 You got a police pistol for the shift'),1)}
+ if(!duty&&S.polGun!=null){if(S.gun===1&&!(S.guns||[]).includes(1)){S.gun=S.polGun;setGun(C.me,S.gun)}S.polGun=null;wpnLbl();setFootUI()}
+ for(const p of C.peds){if(p.gun&&!p.gun.visible&&p.m!=='cuffed'&&p.m!=='jail')p.gun.visible=true;
+  if(p.m==='cuffed'&&p.vis){p.shL.rotation.set(-.55,0,.3);p.shR.rotation.set(-.55,0,-.3);p.elL.rotation.x=p.elR.rotation.x=.25}}
+ if(C.aptDoor)C.aptDoor.off=!!S.apt;if(C.adm)C.adm.rotation.y+=((S.apt?1.5:0)-C.adm.rotation.y)*Math.min(1,dt*2)}
 
 /* ---------- loop ---------- */
 const look=new THREE.Vector3(),tgt=new THREE.Vector3();
