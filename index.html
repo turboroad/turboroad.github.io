@@ -3560,19 +3560,26 @@ function vrOv(root){const h=root.querySelector('h2,h3'),p=root.querySelector('p:
  let rows=it?vrRows(it.parentElement):[];if(!it)rows=[...root.querySelectorAll('.bar')].map(b=>[{t:vrTxt(b.querySelector('span')),bar:vrPct(b),info:1,w:1}]);
  return{t:vrTxt(h),s:[p&&!vrHid(p)?vrTxt(p):'',g?vrTxt(g):''].filter(Boolean).join(' · '),rows,foot:vrFoot(root)}}
 const vrCam=()=>({t:CT('📷 מצלמה: ','📷 Camera: ')+(XRV.view==='in'?CT('מבפנים','inside'):CT('מאחור','behind')),f:()=>vrView()});
-function vrMenuNow(){const C=CITY,rows=[];let t='',s='';
+function vrHelp(){const c=(a,b,e,f)=>({t:CT(a,b),d:CT(e,f),info:1,card:1,w:1});return{t:CT('🎮 איך משחקים ב-VR','🎮 How to play in VR'),s:CT('בתפריטים: מכוונים עם הלייזר ולוחצים על ההדק · אפשר לפתוח שוב מהתפריט (Y)','Menus: point the laser and pull the trigger · open again from the menu (Y)'),rows:[
+  [c('🔫 הדק ימני','🔫 Right trigger','גז · ברגל: ירייה','Gas · on foot: shoot'),c('🛑 הדק שמאלי','🛑 Left trigger','ברקס','Brake')],
+  [c('🕹️ סטיק שמאלי','🕹️ Left stick','היגוי · ברגל: הליכה לאן שמסתכלים','Steer · on foot: walk where you look'),c('↪️ סטיק ימני','↪️ Right stick','ברגל: להסתובב · לחיצה: החלפת נשק','On foot: turn · click: switch weapon')],
+  [c('🅰️ A','🅰️ A','בוסט','Boost'),c('🅱️ B','🅱️ B','מצלמה: מבפנים / מאחור','Camera: inside / behind')],
+  [c('❎ X','❎ X','פעולה בעיר (כספומט, חנות, משימה) · בכביש: צופר','City action (ATM, shop, mission) · highway: horn'),c('📋 Y','📋 Y','תפריט: מפה, תיק, אוכל, הישגים, יציאה','Menu: map, bag, food, achievements, exit')],
+  [c('✊ אחיזה ימנית','✊ Right grip','להיכנס לאוטו / לצאת ממנו','Get in / out of a car'),c('✊ אחיזה שמאלית','✊ Left grip','טעינת נשק · לחיצה על הסטיק השמאלי: ריצה','Reload · click left stick: run')]],
+ foot:[{t:CT('👍 הבנתי, יאללה!','👍 Got it, let\'s go!'),w:1,f:()=>{XRV.help=false}}]}}
+function vrMenuNow(){const C=CITY,rows=[];let t='',s='';if(XRV.help)return vrHelp();
  if(state==='garage'||state==='studio'){const gp=$('gpanel'),tb=$('tabs');
   return{t:vrTxt(gp.querySelector('h3')),s:'🪙 '+$('gcV').textContent,side:1,
    tabs:vrHid(tb)?null:[...tb.children].filter(b=>!b.hidden).map(b=>({t:vrTxt(b),sel:b.classList.contains('on'),w:1,f:()=>vrPress(b)})),
    rows:vrRows($('glist')),foot:[{t:vrTxt($('gclose'))||CT('חזרה','Back'),w:1,f:()=>vrPress($('gclose'))}]}}
- if(XRV.pause){t=CT('עצירה','Paused');rows.push([{t:CT('▶ המשך','▶ Continue'),f:()=>XRV.pause=false}],[vrCam()]);
+ if(XRV.pause){t=CT('עצירה','Paused');rows.push([{t:CT('▶ המשך','▶ Continue'),f:()=>XRV.pause=false}],[vrCam(),{t:CT('🎮 כפתורים','🎮 Controls'),f:()=>{XRV.help=true}}]);
   if(state==='city'&&!C.ui){const a=[],go=f=>()=>{XRV.pause=false;f()},add=(id,tx,f)=>{if(!$(id).hidden)a.push({t:tx,f:go(f)})};
    a.push({t:'🗺️ '+CT('מפה','Map'),f:go(openBig)});add('bagB','🎒 '+CT('התיק','Bag'),bagOpen);add('eatB','😋 '+CT('לאכול','Eat'),bagEat);add('achB','🏆 '+CT('הישגים','Achievements'),openAch);
    add('radB',vrTxt($('radB'))||'📻',radioNext);add('wpnB',CT('🔫 החלפת נשק · ','🔫 Switch weapon · ')+vrTxt($('wpnB')),nextGun);for(let i=0;i<a.length;i+=3)rows.push(a.slice(i,i+3))}
   rows.push([{t:CT('🏠 מסך הבית','🏠 Main menu'),f:()=>{XRV.pause=false;if(C.on){exitCity();toMenu()}else if(state==='drive')quitRun();else toMenu()}},{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows}}
  if(state==='menu'){t=CT('טורבו כביש VR','Turbo Road VR');s=Math.floor(S.coins)+CT(' מטבעות · כוונו עם הלייזר ולחצו על ההדק',' coins · point the laser and pull the trigger');
   rows.push([{t:CT('🚗 סע!','🚗 Drive!'),f:()=>startRun('free')}],[{t:CT('🏁 מרוץ קל','🏁 Race easy'),f:()=>startRun('race','easy')},{t:CT('רגיל','Normal'),f:()=>startRun('race','normal')},{t:CT('קשה','Hard'),f:()=>startRun('race','hard')}],
-   [{t:CT('🏙️ מעבר לעיר','🏙️ Go to the city'),f:()=>startRun('city')},{t:CT('🔧 מוסך','🔧 Garage'),f:()=>openGarage()}],[vrCam(),{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows,side:1}}
+   [{t:CT('🏙️ מעבר לעיר','🏙️ Go to the city'),f:()=>startRun('city')},{t:CT('🔧 מוסך','🔧 Garage'),f:()=>openGarage()}],[vrCam(),{t:CT('🎮 כפתורים','🎮 Controls'),f:()=>{XRV.help=true}},{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows,side:1}}
  if((state==='crash'&&crashT>1)||(state==='cityover'&&overShown)){t=$('overT').textContent;s=state==='crash'?(dist/1000).toFixed(2)+CT(' ק״מ · ',' km · ')+Math.floor(runCoins)+CT(' מטבעות',' coins'):'';
   rows.push([{t:CT('🔁 עוד פעם','🔁 Again'),f:()=>startRun(state==='cityover'?'city':mode)}],[{t:CT('🏠 מסך הבית','🏠 Main menu'),f:()=>{if(C.on)exitCity();toMenu()}}],[{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows}}
  if(state==='city'&&C.ui==='map'){if(!XRV.mapT||performance.now()-XRV.mapT>500){XRV.mapT=performance.now();drawBig()}
@@ -3582,7 +3589,7 @@ function vrMenuNow(){const C=CITY,rows=[];let t='',s='';
   if(ov)return vrOv(ov);return{t:'…',rows:[],foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:()=>{closeMis();closeGun();closeBuy();C.ui=null}}]}}
  if(state==='city'&&!$('bagP').hidden)return{t:vrTxt($('bagH')),s:CT('בחרו מה להחזיק ביד, ואז "לאכול" בתפריט (Y)','Pick what to hold, then "Eat" in the menu (Y)'),rows:vrRows($('bagL')),foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:()=>$('bagP').hidden=true}]};
  return null}
-function vrMenu(){const n=performance.now();if(XRV.mT&&n-XRV.mT<120&&XRV.mS===state+CITY.ui+XRV.pause)return XRV.mC;XRV.mC=vrMenuNow();XRV.mT=n;XRV.mS=state+CITY.ui+XRV.pause;return XRV.mC}
+function vrMenu(){const n=performance.now(),sg=state+CITY.ui+XRV.pause+XRV.help;if(XRV.mT&&n-XRV.mT<120&&XRV.mS===sg)return XRV.mC;XRV.mC=vrMenuNow();XRV.mT=n;XRV.mS=sg;return XRV.mC}
 function vrView(){XRV.view=XRV.view==='in'?'out':'in';XRV.mT=0;vrToast(XRV.view==='in'?CT('📷 מבפנים','📷 Inside'):CT('📷 מאחור','📷 Behind'))}
 function vrWrap(x,t,w){const ws=t.split(' '),L=[];let c='';for(const q of ws){const z=c?c+' '+q:q;if(x.measureText(z).width>w&&c){L.push(c);c=q}else c=z}if(c)L.push(c);return L}
 function vrDrawPanel(M){const p=XRV.panel,x=p.x,W=p.W,H=p.H,rtl=LANG!=='en';if(XRV.pgT!==M.t){XRV.pgT=M.t;XRV.pg=0}
@@ -3593,13 +3600,14 @@ function vrDrawPanel(M){const p=XRV.panel,x=p.x,W=p.W,H=p.H,rtl=LANG!=='en';if(X
  if(M.s){x.fillStyle='#cfd6e6';x.font='bold 27px sans-serif';x.fillText(M.s,W/2,114,W-70)}
  let k=0;const cell=(c,X,Y,w,h)=>{const hv=c.f&&XRV.hov===k;if(c.f){XRV.items.push({X,Y,w,h,f:c.f});k++}
   if(c.col&&!c.t){x.fillStyle=c.col;vrRR(x,X+4,Y+4,w-8,h-8,18);x.fill();if(hv||c.sel){x.strokeStyle=hv?'#ffd000':'#fff';x.lineWidth=hv?8:5;x.stroke()}return}
+  if(c.card){x.fillStyle='#222a45';vrRR(x,X,Y,w,h,22);x.fill();x.strokeStyle='#3d4a78';x.lineWidth=2;x.stroke()}
   if(!c.info||hv){x.fillStyle=hv?'#ffd000':c.sel?'#3f4f92':c.dim?'#23283a':'#2b3350';vrRR(x,X,Y,w,h,22);x.fill();if(c.sel&&!hv){x.strokeStyle='#ffd000';x.lineWidth=4;x.stroke()}}
   let tx=X+w/2,al='center',pad=18;if(c.w>=2||c.info){al='start';tx=rtl?X+w-pad:X+pad}
   if(c.col){const r=Math.min(h*.3,26),cx=rtl?X+w-pad-r:X+pad+r;x.fillStyle=c.col;x.beginPath();x.arc(cx,Y+h/2,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();tx+=rtl?-(2*r+14):2*r+14}
   if(c.bar!=null){const bw=w*.62,bx=rtl?X+pad:X+w-pad-bw,by=Y+h/2-14;x.fillStyle='#2a3048';vrRR(x,bx,by,bw,28,14);x.fill();x.fillStyle='#ffd000';vrRR(x,rtl?bx+bw-bw*c.bar/100:bx,by,Math.max(28,bw*c.bar/100),28,14);x.fill();
    x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText(c.bar+'%',bx+bw/2,Y+h/2+1);w=w-bw-pad}
   const mw=w-2*pad-(c.col?Math.min(h*.6,52)+14:0);x.textAlign=al;x.fillStyle=hv?'#141414':c.dim?'#8a90a8':c.info?'#e4e9f5':'#fff';
-  if(c.d){const f1=Math.min(38,h*.33),f2=Math.min(27,h*.22);x.font='bold '+f1+'px sans-serif';x.fillText(c.t,tx,Y+h*.33,mw);x.font=f2+'px sans-serif';x.fillStyle=hv?'#333':'#aab3cc';
+  if(c.d){if(c.card)x.fillStyle='#ffd000';const f1=Math.min(38,h*.33),f2=Math.min(27,h*.22);x.font='bold '+f1+'px sans-serif';x.fillText(c.t,tx,Y+h*.33,mw);x.font=f2+'px sans-serif';x.fillStyle=hv?'#333':'#aab3cc';
    const L=vrWrap(x,c.d,mw);if(L.length>1&&h>80){x.fillText(L[0],tx,Y+h*.62,mw);x.fillText(L.slice(1).join(' '),tx,Y+h*.85,mw)}else x.fillText(c.d,tx,Y+h*.7,mw)}
   else{let fs=Math.min(c.info?32:40,h*.42);x.font='bold '+fs+'px sans-serif';let L=vrWrap(x,c.t,mw);if(L.length>1){fs=Math.min(fs,h/(L.length+.6));x.font='bold '+fs+'px sans-serif';L=vrWrap(x,c.t,mw).slice(0,3)}
    L.forEach((l,i)=>x.fillText(l,tx,Y+h/2+(i-(L.length-1)/2)*fs*1.1,mw))}};
@@ -3634,16 +3642,19 @@ function vrStart(){
  if(!navigator.xr||!XRV.ok){toast(CT('מצב VR עובד רק בדפדפן של משקפי VR (למשל Meta Quest). פתחו שם את turboroad.github.io','VR mode works only in a VR headset browser (e.g. Meta Quest). Open turboroad.github.io there'));return}
  navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(vrBegin).catch(()=>{if(XRV.simOK)vrBegin(null);else toast(CT('לא הצלחנו לפתוח VR','Could not start VR'))})}
 async function vrBegin(s){audio();if(s){R3.xr.enabled=true;if(R3.xr.setFramebufferScaleFactor)R3.xr.setFramebufferScaleFactor(1);R3.xr.setReferenceSpaceType('local');await R3.xr.setSession(s);if(R3.xr.setFoveation)R3.xr.setFoveation(1);vrControllers();s.addEventListener('end',vrEnd)}
- XRV.on=true;XRV.sim=!s;document.body.classList.toggle('vrsim',!s);XRV.rig.add(cam);cam.position.set(0,0,0);cam.rotation.set(0,0,0);view='out';XRV.pause=false;XRV.pk='';vrPerf(true);if(state==='garage'||state==='studio')closeGarage();
- if(CITY.on){exitCity()}toMenu();ui();if(s)R3.setAnimationLoop(loop);vrToast(CT('ברוכים הבאים ל-VR! כוונו ולחצו על ההדק','Welcome to VR! Point and pull the trigger'))}
+ XRV.on=true;XRV.sim=!s;document.body.classList.toggle('vrsim',!s);XRV.rig.add(cam);cam.position.set(0,0,0);cam.rotation.set(0,0,0);view='out';XRV.pause=false;XRV.help=true;XRV.pk='';vrPerf(true);if(state==='garage'||state==='studio')closeGarage();
+ if(CITY.on){exitCity()}toMenu();ui();if(s)R3.setAnimationLoop(loop);0}
 function vrLeave(){const s=R3.xr.getSession&&R3.xr.getSession();if(s)s.end();else vrEnd()}
 function vrEnd(){if(!XRV.on)return;const wasSim=XRV.sim;XRV.on=XRV.sim=false;XRV.pause=false;document.body.classList.remove('vrsim');if(!wasSim){R3.setAnimationLoop(null);R3.xr.enabled=false}
  XRV.rig.remove(cam);if(XRV.rig.parent!==scene)scene.add(XRV.rig);[XRV.panel,XRV.hud,XRV.tst,XRV.ch2].forEach(p=>p.m.visible=false);XRV.arw.visible=false;if(XRV.cp&&XRV.cp.parent)XRV.cp.parent.remove(XRV.cp);XRV.cp=XRV.cpFor=null;vrPerf(false);
  T.active=false;T.wheel=0;T.gas=T.brk=0;T.jx=T.jy=0;cam.fov=baseFov;cam.updateProjectionMatrix();if(!wasSim){last=performance.now();requestAnimationFrame(loop)}resize();
  if(state==='drive'){quitRun()}else if(state==='crash')toMenu();else if(CITY.on){exitCity();toMenu()}else ui()}
 function vrBack(fx,fz,D){const C=CITY;if(C.roof||C.boat||C.para)return D;for(let i=1;i<=12;i++){const t=D*i/12;if(pushOut(C.x-fx*t,C.z-fz*t,.35))return Math.max(1.2,D*(i-1.5)/12)}return D}
-function vrHeadPitch(){if(XRV.sim)return XRV.simP;return new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ').x}
-function vrHeadYaw(){if(XRV.sim)return XRV.simY;const e=new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ');return e.y}
+/* where the head looks, relative to the body (rig): read from the camera's world matrix, which the headset updates every frame */
+const vrQh=new THREE.Quaternion(),vrQr=new THREE.Quaternion(),vrEh=new THREE.Euler(0,0,0,'YXZ'),vrS3=new THREE.Vector3(),vrP3=new THREE.Vector3();
+function vrHead(){if(XRV.sim){vrEh.set(XRV.simP,XRV.simY,0,'YXZ');return vrEh}cam.matrixWorld.decompose(vrP3,vrQh,vrS3);XRV.rig.getWorldQuaternion(vrQr);vrQr.invert().multiply(vrQh);return vrEh.setFromQuaternion(vrQr,'YXZ')}
+function vrHeadPitch(){return vrHead().x}
+function vrHeadYaw(){return vrHead().y}
 function vrPad(){const r={g:0,b:0,lx:0,ly:0,rx:0,ry:0,A:0,B:0,X:0,Y:0,gR:0,gL:0,sL:0,sR:0};const s=R3.xr.getSession&&R3.xr.getSession();if(!s)return r;
  for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const bt=gp.buttons,ax=gp.axes,v=i=>bt[i]?(bt[i].value||(bt[i].pressed?1:0)):0;const sx=ax.length>=4?ax[2]:(ax[0]||0),sy=ax.length>=4?ax[3]:(ax[1]||0);
   if(src.handedness==='left'){r.b=v(0);r.gL=v(1);r.lx=sx;r.ly=sy;r.X=v(4);r.Y=v(5);r.sL=v(3)}else{r.g=v(0);r.gR=v(1);r.rx=sx;r.ry=sy;r.A=v(4);r.B=v(5);r.sR=v(3)}}return r}
