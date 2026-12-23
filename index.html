@@ -143,7 +143,7 @@ h1,h2{font:400 clamp(40px,8vw,62px)/1.05 "Secular One",Rubik,sans-serif;margin:0
 body:not(.foot) #wpnB{display:none}
 #runB{right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 6px);width:clamp(84px,15vmin,104px);height:clamp(84px,15vmin,104px);font-size:17px;font-weight:800;color:#fff;background:#1fa35a;border-color:#0b4d2a;line-height:1.05}#runB.on{background:#ffb020;border-color:#7a4d00;transform:scale(1.08)}
 #carB{left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(84px,15vmin,104px) + 22px);width:auto;height:46px;border-radius:23px;padding:0 18px;font-size:16px;font-weight:800;color:#fff;background:#2a8cff;border-color:#0d3a6e;white-space:nowrap}
-#hpH{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}.hpb{display:block;width:76px;height:10px;border-radius:5px;background:#3a1b1e;overflow:hidden}#hpI,#hunI,#slpI{display:block;height:100%;width:100%;background:#2ecc71;transition:width .15s}#hunI{background:#ff9f43}#hunH,#slpH{white-space:nowrap;display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}#needs{position:fixed;right:max(12px,env(safe-area-inset-right));top:128px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;z-index:4}#needs [hidden]{display:none!important}#slpI{background:#8e7dff}
+#hpH{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}.hpb{display:block;width:76px;height:10px;border-radius:5px;background:#3a1b1e;overflow:hidden}#hpI,#hunI,#slpI{display:block;height:100%;width:100%;background:#2ecc71;transition:width .15s}#hunI{background:#ff9f43}body.vrsim #cmis,body.vrsim #navA,body.vrsim #pop,body.vrsim #toast,body.vrsim #bagP,body.vrsim #gar,body.vrsim .ov,body.vrsim #hud,body.vrsim #ctl,body.vrsim #needs,body.vrsim #mmap{display:none!important}#hunH,#slpH{white-space:nowrap;display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}#needs{position:fixed;right:max(12px,env(safe-area-inset-right));top:128px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;z-index:4}#needs [hidden]{display:none!important}#slpI{background:#8e7dff}
 #hurtFx{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#ff1a1acc 100%)}
 #atmOv,#gunOv,#buyOv,#misOv{z-index:6;background:linear-gradient(#0d111744,#0d111788)}
 #atmBar{position:relative;height:34px;border-radius:17px;background:linear-gradient(90deg,#c0392b,#e67e22 30%,#e67e22 70%,#c0392b);margin:16px 0 18px;box-shadow:inset 0 2px 6px #0008}
@@ -478,7 +478,7 @@ void main(){
  const pS=new THREE.Scene(),pC=new THREE.OrthographicCamera(-1,1,1,-1,0,1),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),M);q.frustumCulled=false;pS.add(q);
  const raw=R3.render.bind(R3),sz=new THREE.Vector2();let sv=0;let fT=performance.now(),fN=0,fA=0,slow=0;const ad=()=>{const n=performance.now(),d=n-fT;fT=n;if(d>200||document.hidden)return;fA+=d;fN++;if(fN<90)return;const m=fA/fN;fA=fN=0;const pr=R3.getPixelRatio();if(m>24&&pr>1){if(++slow>=2){R3.setPixelRatio(Math.max(1,pr-.25));slow=0}}else slow=0};
  const speed=()=>{try{if(typeof CITY!=='undefined'&&CITY.on)return 0;if(state!=='drive')return 0;return Math.min(1,Math.max(0,(P.v-34)/26))+(P.boost?.45:0)}catch(e){return 0}};
- R3.render=(s,c)=>{if(R3.getRenderTarget()){raw(s,c);return}
+ R3.render=(s,c)=>{if(R3.getRenderTarget()||R3.xr.isPresenting){raw(s,c);return}
   R3.getDrawingBufferSize(sz);{const k=Math.min(1,1.5/R3.getPixelRatio());sz.set(Math.max(2,Math.round(sz.x*k)),Math.max(2,Math.round(sz.y*k)))}if(rt.width!==sz.x||rt.height!==sz.y)rt.setSize(sz.x,sz.y);
   U.res.value.copy(sz);U.cn.value=c.near||.1;U.cf.value=c.far||1000;U.pr.value=R3.getPixelRatio();sv+=(speed()-sv)*.08;U.spd.value=sv;U.t.value=performance.now()/1000;
   R3.setRenderTarget(rt);raw(s,c);R3.setRenderTarget(null);raw(pS,pC);ad()};
@@ -1013,7 +1013,7 @@ function showOver(){overShown=true;$('oMore').hidden=mode==='city';$('oDist').te
  cntT=setInterval(()=>{k++;el.textContent='+'+Math.round(tot*Math.min(1,k/n));if(k%2&&tot)ding(1400+k*12);if(k>=n){clearInterval(cntT);el.classList.remove('cnt')}},40);ui()}
 function quitRun(){if(state!=='drive')return;const km=dist/1000;if(mode!=='race'&&km>S.best)S.best=km;if(COP.on)COP.on=false;P.boost=false;persist();toast(CT('חזרתם למסך הבית · המטבעות נשמרו','Back home · your coins are saved'));toMenu()}
 function toMenu(){state='menu';mode='free';Object.assign(P,{x:1.75,v:0,steer:0,yaw:0});resetWorld();buildPlayer();ui()}
-let popT=0;function popup(m,big){const el=$('pop');el.textContent=m;el.hidden=false;el.classList.toggle('big',!!big);el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>el.hidden=true,1100)}
+let popT=0;function popup(m,big){if(typeof vrToast==='function')vrToast(m);const el=$('pop');el.textContent=m;el.hidden=false;el.classList.toggle('big',!!big);el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>el.hidden=true,1100)}
 function raceEnd(){const pl=placeNow(),rw=Math.round([500,300,200,120,80,60,40,25,15,10,5][pl-1]*DIFF[raceDiff].rw);state='crash';crashKind='race';crashT=0;overShown=false;P.boost=false;
  $('overT').textContent=[L('מקום ראשון! ניצחתם!'),L('מקום שני!'),L('מקום שלישי!')][pl-1]||L('מקום ')+pl+L(' מתוך ')+(rivals.length+1);if(pl===1)life('race',1);S.coins+=rw;runCoins+=rw;
  const nb=$('nbest');nb.textContent=L('פרס: +')+rw;nb.hidden=!rw;if(pl===1){chord();setTimeout(chord,300)}else ding(660);persist();ui()}
@@ -1112,7 +1112,7 @@ function renderPanel(){$('gcV').textContent=Math.floor(S.coins);const cur=setupO
   return`<div class="it ${prev.k===i?'sel':''}" data-prev="k" data-i="${i}"><div class="sw stk" style="background:${bg}"></div><div class="n">${s.n}</div>${btn(S.stickers.includes(i),(cur.k||0)===i,s.p,'k',i)}</div>`}).join('')}
  if(gTab==='horn')h=HORNS.map((s,i)=>`<div class="it"><div class="n">${s.n}</div><div class="s">${s.d}</div><button class="b" data-act="play" data-i="${i}">▶ ${L('השמעה')}</button>${btn(S.horns.includes(i),S.horn===i,s.p,'h',i)}</div>`).join('');
  $('glist').innerHTML=h}
-let toastT=0;function toast(m,good){const t=$('toast');t.textContent=m;t.classList.toggle('good',!!good);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,good?2200:1600)}
+let toastT=0;function toast(m,good){if(typeof vrToast==='function')vrToast(m);const t=$('toast');t.textContent=m;t.classList.toggle('good',!!good);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,good?2200:1600)}
 const LIST={car:CARS,p:PAINTS,w:WHEELS,k:STICK,h:HORNS},OWN={car:'cars',p:'paints',w:'wheels',k:'stickers',h:'horns'};
 $('glist').onclick=e=>{if(state==='studio')return studioClick(e);const b=e.target.closest('[data-act]');
  if(b){const k=b.dataset.k,i=+b.dataset.i,a=b.dataset.act;
@@ -2294,7 +2294,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
   look.set(C.x+fx*5,1.2+C.y,C.z+fz*5);cam.lookAt(look);cam.rotateZ(-P.steer*.03*Math.min(1,av/15))}
  if(shake>.01){cam.position.x+=rnd(-1,1)*shake*.35;cam.position.y+=rnd(-1,1)*shake*.25;shake*=Math.pow(.05,dt)}
  const f=baseFov+(C.foot?0:Math.min(10,av*.12)+(P.boost?8:0));if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}
- sky.position.copy(cam.position);sun.position.set(C.x-30,60+C.y,C.z+10);sun.target.position.set(C.x,C.y,C.z-14);
+ if(XRV.on)vrStep(dt);sky.position.copy(XRV.on?XRV.rig.position:cam.position);sun.position.set(C.x-30,60+C.y,C.z+10);sun.target.position.set(C.x,C.y,C.z-14);
  // HUD
  if(live){const k=Math.round(av*3.6);$('spdV').textContent=k;$('cspd').textContent=k+' · '+P.gear;$('gearV').textContent=P.gear;$('dstV').textContent=(C.dist/1000).toFixed(2);$('coinsV').textContent=Math.floor(S.coins);
   $('wg').setAttribute('transform','rotate('+(clamp(T.wheel+K.steer,-1,1)*120).toFixed(1)+')');
@@ -3420,9 +3420,9 @@ function step(dt){
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(state==='garage'||state==='studio'){if(state==='studio'&&stH){stH.g.rotation.y+=dt*.6;animHuman(stH,0,dt,{aim:S.gun>0});disc.rotation.y=stH.g.rotation.y}else if(gCar){gCar.rotation.y+=dt*.5;animFace(gCar,dt,{});disc.rotation.y=gCar.rotation.y}engineSound(false);R3.render(gScene,gcam)}
- else{try{(state==='city'||state==='cityover'?cityStep:step)(dt)}catch(e){console.error(e);engineSound(false)}R3.render(scene,cam)}
- if(!XRV.on)requestAnimationFrame(loop)}
+ if(state==='garage'||state==='studio'){if(state==='studio'&&stH){stH.g.rotation.y+=dt*.6;animHuman(stH,0,dt,{aim:S.gun>0});disc.rotation.y=stH.g.rotation.y}else if(gCar){gCar.rotation.y+=dt*.5;animFace(gCar,dt,{});disc.rotation.y=gCar.rotation.y}engineSound(false);if(XRV.on)vrStep(dt);R3.render(gScene,XRV.on?cam:gcam)}
+ else{try{(state==='city'||state==='cityover'?cityStep:step)(XRV.on&&XRV.pause?0:dt)}catch(e){console.error(e);engineSound(false)}R3.render(scene,cam)}
+ if(!XRV.on||XRV.sim)requestAnimationFrame(loop)}
 // sound off when the game is hidden (another app, home screen, locked phone); back on when you return
 function quiet(){if(!AC)return;engineSound(false);try{AC.suspend()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else if(AC){try{AC.resume()}catch(e){}}});addEventListener('pagehide',quiet);
@@ -3469,38 +3469,238 @@ function checkBonus(){const today=dayOf(Date.now()),b=S.bonus||{d:'',s:0};if(b.d
  $('bonusOv').hidden=false;
  $('bonusB').onclick=()=>{S.bonus={d:today,s};S.coins+=amt;persist();$('bonusOv').hidden=true;chord();toast((LANG==='en'?'Daily bonus +':'בונוס יומי +')+amt,1);const gc=$('coinsV');if(gc)gc.textContent=Math.floor(S.coins)}}
 checkBonus();
-if(location.hostname==="localhost")window.__dbg={P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
-/* --- VR mode (WebXR): highway driving in a headset. Right trigger gas, left trigger brake, stick steers, A boost, B leaves VR --- */
-const XRV={on:false,ok:false,rig:new THREE.Group(),hud:null,hc:null,ht:0,rx:0,pv:{}};
+if(location.hostname==="localhost")window.__dbg={R3,scene,cam,P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
+/* --- VR mode (WebXR) v2: the whole game in a headset. A menu you point at with a laser, the highway, races and the city.
+   Driving: right trigger gas, left trigger brake, a stick steers, A boost, B camera (inside / behind), X action or horn, Y menu, right grip in/out of a car.
+   On foot: left stick walks where you look, right stick turns, right trigger shoots, left grip reloads.
+   ?vrsim=1 on localhost: a desktop stand-in for the headset (mouse drag = head, B = camera, Y = menu, click the panel). --- */
+const XRV={on:false,sim:false,ok:false,view:'in',rig:new THREE.Group(),yaw:0,ch:0,rx:0,pv:{},mats:new Map(),mt:0,cp:null,cpFor:null,frz:null,
+ simY:0,simP:0,ctr:[],panel:null,hud:null,tst:null,tstT:0,pk:'',hov:-1,items:[],pause:false,ft:0,sx:0};
 scene.add(XRV.rig);
-{const c=document.createElement('canvas');c.width=512;c.height=256;XRV.hc=c;const m=new THREE.Mesh(new THREE.PlaneGeometry(.56,.28),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=999;m.position.set(0,-.42,-.9);m.rotation.x=-.4;m.visible=false;XRV.hud=m;XRV.rig.add(m)}
-if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{XRV.ok=ok}).catch(()=>{});
+if(location.hostname==='localhost'&&/[?&]vrsim=1/.test(location.search)){XRV.ok=XRV.simOK=true;window.__xrv=XRV}
+if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)XRV.ok=true}).catch(()=>{});
+function vrMkPanel(w,h,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const t=new THREE.CanvasTexture(c);t.anisotropy=4;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));m.renderOrder=1000;m.visible=false;m.frustumCulled=false;XRV.rig.add(m);return{m,c,x:c.getContext('2d'),t,W,H}}
+XRV.panel=vrMkPanel(1.4,1.0945,1100,860);XRV.hud=vrMkPanel(.56,.28,512,256);XRV.tst=vrMkPanel(1.1,.16,1100,160);XRV.ch2=vrMkPanel(.62,.2,620,200);
+XRV.hud.m.position.set(.37,-.43,-.92);XRV.hud.m.rotation.set(-.4,-.35,0);XRV.tst.m.position.set(0,.62,-1.5);
+/* ATM / lock bar on the panel: a track, the green zone and the moving marker (3D, so it moves smoothly without redrawing the panel) */
+{const bm=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false});const G=new THREE.Group();G.position.set(0,-.02,.002);
+ const tr=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.11),bm(0x4a5578)),gz=new THREE.Mesh(new THREE.PlaneGeometry(1,.11),bm(0x2fd26a)),mk=new THREE.Mesh(new THREE.PlaneGeometry(.025,.17),bm(0xffffff));
+ gz.position.z=.001;mk.position.z=.002;[tr,gz,mk].forEach(q=>{q.renderOrder=1001;G.add(q)});G.visible=false;XRV.panel.m.add(G);XRV.bar={G,gz,mk}}
+/* a flat arrow in front of you that points at the mission target */
+{const s=new THREE.Shape();s.moveTo(0,-.09);s.lineTo(.06,.05);s.lineTo(0,.02);s.lineTo(-.06,.05);s.closePath();const a=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:0x4fc3f7,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide}));
+ a.rotation.x=-Math.PI/2;const g=new THREE.Group();g.add(a);a.renderOrder=1002;g.scale.setScalar(1.7);g.visible=false;XRV.rig.add(g);XRV.arw=g}
+XRV.ch2.m.position.set(0,-.36,-.95);XRV.ch2.m.rotation.x=-.45;
+function vrRR(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)}
+function vrToast(m){if(!XRV.on)return;const p=XRV.tst,x=p.x;x.clearRect(0,0,p.W,p.H);x.font='bold 46px sans-serif';const w=Math.min(p.W-10,x.measureText(m).width+70);
+ x.fillStyle='rgba(12,16,32,.86)';vrRR(x,(p.W-w)/2,20,w,120,40);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction=LANG==='en'?'ltr':'rtl';x.fillText(m,p.W/2,82,p.W-60);p.t.needsUpdate=true;p.m.visible=true;XRV.tstT=3.2}
+/* lighter materials while in VR: same colours (shared objects), much cheaper to draw for two eyes */
+function vrLam(m){if(!m||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return m;let l=XRV.mats.get(m);
+ if(!l){l=new THREE.MeshLambertMaterial({map:m.map,emissiveMap:m.emissiveMap,transparent:m.transparent,opacity:m.opacity,side:m.side,vertexColors:m.vertexColors,alphaTest:m.alphaTest,fog:m.fog,depthWrite:m.depthWrite});
+  l.color=m.color;l.emissive=m.emissive;l.emissiveIntensity=m.emissiveIntensity;l.userData.std=m;XRV.mats.set(m,l)}
+ l.opacity=m.opacity;l.visible=m.visible;l.emissiveIntensity=m.emissiveIntensity;return l}
+function vrMats(on){scene.traverse(o=>{if(!o.isMesh||o.material&&o.material.isMeshBasicMaterial)return;
+ if(on){if(Array.isArray(o.material)){if(o.material.some(q=>q&&(q.isMeshStandardMaterial||q.isMeshPhysicalMaterial))){o.userData.vrStd=o.material;o.material=o.material.map(vrLam)}}
+  else if(o.material&&(o.material.isMeshStandardMaterial||o.material.isMeshPhysicalMaterial)){o.userData.vrStd=o.material;o.material=vrLam(o.material)}
+  else if(o.userData.vrStd&&!Array.isArray(o.material)&&o.material.userData.std)vrLam(o.material.userData.std)}
+ else if(o.userData.vrStd){o.material=o.userData.vrStd;delete o.userData.vrStd}})}
+function vrPerf(on){R3.shadowMap.enabled=!on;cam.near=on?.04:.1;cam.far=on?190:800;cam.updateProjectionMatrix();sky.scale.setScalar(on?.26:1);vrMats(on);
+ if(!on){XRV.mats.forEach(l=>l.dispose());XRV.mats.clear();scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}}
+/* controllers: a laser for the menus and a small hand block */
+function vrControllers(){if(XRV.ctr.length)return;for(let i=0;i<2;i++){const c=R3.xr.getController(i);
+ const ln=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,1,6),new THREE.MeshBasicMaterial({color:0x7ae0ff,transparent:true,opacity:.75,fog:false,toneMapped:false}));ln.rotation.x=Math.PI/2;ln.position.z=-.5;ln.visible=false;
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,toneMapped:false}));dot.visible=false;
+ const hand=new THREE.Mesh(new THREE.BoxGeometry(.05,.035,.12),new THREE.MeshLambertMaterial({color:0x2a2f3a}));
+ c.add(ln);c.add(hand);XRV.rig.add(c);XRV.rig.add(dot);XRV.ctr.push({c,ln,dot,hand})}}
+/* the cockpit you sit in: dashboard, a wheel that turns, a speedometer, pillars and a roof edge */
+function vrCockpit(car){if(XRV.cp){XRV.cp.parent&&XRV.cp.parent.remove(XRV.cp)}const u=car.userData,W=u.W||1.9,e=u.eye||1.2,z0=-.15,dx=-W*.18,G=new THREE.Group();
+ const dk=new THREE.MeshLambertMaterial({color:0x1d2026}),tr=new THREE.MeshLambertMaterial({color:0x34383f}),bm=u.bodyMat?new THREE.MeshLambertMaterial({color:u.bodyMat.color}):tr;
+ const bx=(w,h,d,m,x,y,z,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;G.add(q);return q};
+ bx(W*.9,.1,.5,dk,0,e-.33,z0-.86);bx(W*.9,.04,.05,tr,0,e-.28,z0-.6);bx(.46,.1,.14,dk,dx,e-.25,z0-.8);
+ 
+ if(u.roofY&&u.roofY>e-.1)bx(.2,.06,.03,tr,0,Math.min(u.roofY-.08,e+.24),z0-.55);
+ const wh=new THREE.Group();wh.position.set(dx,e-.36,z0-.5);wh.rotation.x=.55;G.add(wh);const sp=new THREE.Group();wh.add(sp);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.16,.02,8,28),dk);sp.add(rim);for(let i=0;i<3;i++){const k=new THREE.Mesh(new THREE.BoxGeometry(.17,.025,.02),tr);k.rotation.z=i*2.094+Math.PI/2;k.position.set(Math.cos(i*2.094-Math.PI/2)*.075,Math.sin(i*2.094-Math.PI/2)*.075,0);k.scale.x=.9;sp.add(k)}
+ sp.add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.04,14).rotateX(Math.PI/2),tr));
+ const gc=document.createElement('canvas');gc.width=512;gc.height=256;const gt=new THREE.CanvasTexture(gc);const gm=new THREE.Mesh(new THREE.PlaneGeometry(.42,.21),new THREE.MeshBasicMaterial({map:gt,toneMapped:false}));gm.position.set(dx,e-.17,z0-.86);gm.rotation.x=-.2;G.add(gm);
+ G.userData={sp,gc,gt,gT:0};car.add(G);XRV.cp=G;XRV.cpFor=car;return G}
+function vrGauge(dt){const G=XRV.cp;if(!G)return;const U=G.userData;U.sp.rotation.z=-P.steer*1.6;U.gT-=dt;if(U.gT>0)return;U.gT=.1;
+ const x=U.gc.getContext('2d');x.fillStyle='#0b0e14';x.fillRect(0,0,512,256);x.strokeStyle='#3a4150';x.lineWidth=6;x.strokeRect(3,3,506,250);
+ const kmh=Math.round(P.v*3.6),a=Math.PI*.8+Math.min(1,kmh/320)*Math.PI*1.4;x.strokeStyle='#2a3140';x.lineWidth=14;x.beginPath();x.arc(150,140,95,Math.PI*.8,Math.PI*2.2);x.stroke();
+ x.strokeStyle=P.boost?'#3ad0ff':'#ffb020';x.beginPath();x.arc(150,140,95,Math.PI*.8,a);x.stroke();x.fillStyle='#fff';x.textAlign='center';x.font='bold 64px sans-serif';x.fillText(String(kmh),150,150);x.font='bold 22px sans-serif';x.fillText(CT('קמ״ש','km/h'),150,186);
+ x.textAlign='left';x.font='bold 30px sans-serif';x.fillText(CT('הילוך ','Gear ')+P.gear,290,70);x.fillText(Math.floor(S.coins)+CT(' מטבעות',' coins'),290,118);
+ x.fillStyle='#556';x.fillRect(290,150,190,22);x.fillStyle=P.nitro>=.15?'#3ad0ff':'#778';x.fillRect(290,150,190*clamp(P.nitro,0,1),22);x.fillStyle='#9ab';x.font='bold 20px sans-serif';x.fillText(CT('בוסט (A)','Boost (A)'),290,200);
+ if(CITY.on&&!CITY.foot){x.fillText('⛽ '+Math.round(CITY.fuel)+'%',290,236)}else x.fillText((dist/1000).toFixed(2)+CT(' ק״מ',' km'),290,236);U.gt.needsUpdate=true}
+/* every window of the game, shown as a panel in the headset: the game's own screens are read and turned into buttons you point at */
+const vrHid=e=>!e||e.hidden||!!e.closest('[hidden]');
+function vrTxt(el){if(!el)return'';const c=el.cloneNode(true);c.querySelectorAll('.coin').forEach(q=>q.replaceWith('🪙'));c.querySelectorAll('.bar,.pips,.swr,.sl,ol').forEach(q=>q.remove());return c.textContent.replace(/\s+/g,' ').trim()}
+const VR_PD=['robB','carB','eatB','atmGo'];
+function vrPress(el){if(!el)return;XRV.mT=0;if(VR_PD.includes(el.id))el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));else el.click()}
+const vrSkip=b=>b.id==='buyAd'||b.id==='codeB'||(b.dataset&&b.dataset.act==='ads');
+const vrBtns=r=>[...r.querySelectorAll('button')].filter(b=>!b.closest('.swr')&&!vrHid(b)&&!vrSkip(b));
+const vrPct=b=>{const i=b.querySelector('i');return Math.round(parseFloat(i&&i.style.getPropertyValue('--w'))||0)};
+function vrRows(list){const R=()=>[...list.children].filter(e=>!vrHid(e)),rows=[];
+ R().forEach((r,k)=>{
+  if(r.tagName==='BUTTON'){if(!vrSkip(r))rows.push([{t:vrTxt(r)||'•',sel:r.classList.contains('on'),w:1,f:()=>vrPress(R()[k])}]);return}
+  const lis=[...r.querySelectorAll('li')];lis.forEach(li=>rows.push([{t:li.textContent.replace(/\s+/g,' ').trim(),info:1,w:1}]));
+  const n=r.querySelector('.n'),s=r.querySelector('.s'),sw=r.querySelector('.sw,.rim'),bs=vrBtns(r),click=r.matches('[data-prev],[data-pc],[data-wp]');
+  const bars=[...r.querySelectorAll('.bar')].map(b=>vrTxt(b.querySelector('span'))+' '+vrPct(b)+'%').join(' · '),pips=r.querySelector('.pips'),
+   pp=pips?' '+'●'.repeat(pips.querySelectorAll('i.on').length)+'○'.repeat(pips.querySelectorAll('i:not(.on)').length):'';
+  const nt=n?vrTxt(n):'',dt=[s?vrTxt(s):'',bars].filter(Boolean).join(' · ')+pp,row=[];
+  if(!lis.length&&(nt||dt))row.push({t:nt||dt,d:nt?dt:'',col:sw?sw.style.background:'',sel:r.classList.contains('sel'),w:3,info:!click,f:click?()=>vrPress(R()[k]):null});
+  else if(!lis.length&&!bs.length&&vrTxt(r))row.push({t:vrTxt(r),info:1,w:1});
+  bs.forEach((b,j)=>row.push({t:vrTxt(b)||'•',dim:b.classList.contains('used')||b.classList.contains('poor'),sel:b.classList.contains('on'),w:1.3,f:()=>{const rr=R()[k];vrPress(rr&&vrBtns(rr)[j])}}));
+  if(row.length)rows.push(row);
+  r.querySelectorAll('.swr').forEach((q,si)=>{const sl=q.previousElementSibling,lab=sl&&sl.classList.contains('sl')?vrTxt(sl):'';
+   const cells=[...q.querySelectorAll('button')].map((b,bi)=>({t:'',col:b.style.background,sel:b.classList.contains('on'),w:.55,f:()=>{const rr=R()[k],z=rr&&rr.querySelectorAll('.swr')[si];vrPress(z&&z.querySelectorAll('button')[bi])}}));
+   for(let i=0;i<cells.length;i+=10)rows.push([...(i===0&&lab?[{t:lab,info:1,w:1.5}]:[]),...cells.slice(i,i+10)])})});
+ return rows}
+function vrFoot(root){const B=()=>[...root.querySelectorAll('.row button')].filter(b=>!vrHid(b)&&!vrSkip(b));return B().map((b,j)=>({t:vrTxt(b),w:1,f:()=>vrPress(B()[j])}))}
+function vrOv(root){const h=root.querySelector('h2,h3'),p=root.querySelector('p:not(.hint)'),g=root.querySelector('.gcn'),it=root.querySelector('.gi,.it');
+ let rows=it?vrRows(it.parentElement):[];if(!it)rows=[...root.querySelectorAll('.bar')].map(b=>[{t:vrTxt(b.querySelector('span')),bar:vrPct(b),info:1,w:1}]);
+ return{t:vrTxt(h),s:[p&&!vrHid(p)?vrTxt(p):'',g?vrTxt(g):''].filter(Boolean).join(' · '),rows,foot:vrFoot(root)}}
+const vrCam=()=>({t:CT('📷 מצלמה: ','📷 Camera: ')+(XRV.view==='in'?CT('מבפנים','inside'):CT('מאחור','behind')),f:()=>vrView()});
+function vrMenuNow(){const C=CITY,rows=[];let t='',s='';
+ if(state==='garage'||state==='studio'){const gp=$('gpanel'),tb=$('tabs');
+  return{t:vrTxt(gp.querySelector('h3')),s:'🪙 '+$('gcV').textContent,side:1,
+   tabs:vrHid(tb)?null:[...tb.children].filter(b=>!b.hidden).map(b=>({t:vrTxt(b),sel:b.classList.contains('on'),w:1,f:()=>vrPress(b)})),
+   rows:vrRows($('glist')),foot:[{t:vrTxt($('gclose'))||CT('חזרה','Back'),w:1,f:()=>vrPress($('gclose'))}]}}
+ if(XRV.pause){t=CT('עצירה','Paused');rows.push([{t:CT('▶ המשך','▶ Continue'),f:()=>XRV.pause=false}],[vrCam()]);
+  if(state==='city'&&!C.ui){const a=[],go=f=>()=>{XRV.pause=false;f()},add=(id,tx,f)=>{if(!$(id).hidden)a.push({t:tx,f:go(f)})};
+   a.push({t:'🗺️ '+CT('מפה','Map'),f:go(openBig)});add('bagB','🎒 '+CT('התיק','Bag'),bagOpen);add('eatB','😋 '+CT('לאכול','Eat'),bagEat);add('achB','🏆 '+CT('הישגים','Achievements'),openAch);
+   add('radB',vrTxt($('radB'))||'📻',radioNext);add('wpnB',CT('🔫 החלפת נשק · ','🔫 Switch weapon · ')+vrTxt($('wpnB')),nextGun);for(let i=0;i<a.length;i+=3)rows.push(a.slice(i,i+3))}
+  rows.push([{t:CT('🏠 מסך הבית','🏠 Main menu'),f:()=>{XRV.pause=false;if(C.on){exitCity();toMenu()}else if(state==='drive')quitRun();else toMenu()}},{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows}}
+ if(state==='menu'){t=CT('טורבו כביש VR','Turbo Road VR');s=Math.floor(S.coins)+CT(' מטבעות · כוונו עם הלייזר ולחצו על ההדק',' coins · point the laser and pull the trigger');
+  rows.push([{t:CT('🚗 סע!','🚗 Drive!'),f:()=>startRun('free')}],[{t:CT('🏁 מרוץ קל','🏁 Race easy'),f:()=>startRun('race','easy')},{t:CT('רגיל','Normal'),f:()=>startRun('race','normal')},{t:CT('קשה','Hard'),f:()=>startRun('race','hard')}],
+   [{t:CT('🏙️ מעבר לעיר','🏙️ Go to the city'),f:()=>startRun('city')},{t:CT('🔧 מוסך','🔧 Garage'),f:()=>openGarage()}],[vrCam(),{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows,side:1}}
+ if((state==='crash'&&crashT>1)||(state==='cityover'&&overShown)){t=$('overT').textContent;s=state==='crash'?(dist/1000).toFixed(2)+CT(' ק״מ · ',' km · ')+Math.floor(runCoins)+CT(' מטבעות',' coins'):'';
+  rows.push([{t:CT('🔁 עוד פעם','🔁 Again'),f:()=>startRun(state==='cityover'?'city':mode)}],[{t:CT('🏠 מסך הבית','🏠 Main menu'),f:()=>{if(C.on)exitCity();toMenu()}}],[{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows}}
+ if(state==='city'&&C.ui==='map'){if(!XRV.mapT||performance.now()-XRV.mapT>500){XRV.mapT=performance.now();drawBig()}
+  return{t:'🗺️ '+CT('מפת העיר','City map'),s:CT('⭐ המשימה · 🟦 הרכב שלכם · 🔴 משטרה','⭐ mission · 🟦 your car · 🔴 police'),img:$('bigC'),k:XRV.mapT,rows:[],foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:closeBig}]}}
+ if(state==='city'&&C.ui==='atm'){const M=vrOv($('atmOv'));M.atm=1;M.s=CT('לחצו על ההדק בדיוק כשהסמן הלבן על הירוק','Pull the trigger when the white marker is on green');return M}
+ if(state==='city'&&C.ui){const ov=[...document.querySelectorAll('.ov')].find(o=>!o.hidden&&o.id!=='bigOv'&&o.id!=='atmOv');
+  if(ov)return vrOv(ov);return{t:'…',rows:[],foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:()=>{closeMis();closeGun();closeBuy();C.ui=null}}]}}
+ if(state==='city'&&!$('bagP').hidden)return{t:vrTxt($('bagH')),s:CT('בחרו מה להחזיק ביד, ואז "לאכול" בתפריט (Y)','Pick what to hold, then "Eat" in the menu (Y)'),rows:vrRows($('bagL')),foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:()=>$('bagP').hidden=true}]};
+ return null}
+function vrMenu(){const n=performance.now();if(XRV.mT&&n-XRV.mT<120&&XRV.mS===state+CITY.ui+XRV.pause)return XRV.mC;XRV.mC=vrMenuNow();XRV.mT=n;XRV.mS=state+CITY.ui+XRV.pause;return XRV.mC}
+function vrView(){XRV.view=XRV.view==='in'?'out':'in';XRV.mT=0;vrToast(XRV.view==='in'?CT('📷 מבפנים','📷 Inside'):CT('📷 מאחור','📷 Behind'))}
+function vrWrap(x,t,w){const ws=t.split(' '),L=[];let c='';for(const q of ws){const z=c?c+' '+q:q;if(x.measureText(z).width>w&&c){L.push(c);c=q}else c=z}if(c)L.push(c);return L}
+function vrDrawPanel(M){const p=XRV.panel,x=p.x,W=p.W,H=p.H,rtl=LANG!=='en';if(XRV.pgT!==M.t){XRV.pgT=M.t;XRV.pg=0}
+ const tabsH=M.tabs?70:0,footY=H-104,top=(M.s?150:118)+tabsH,avail=footY-12-top,n=M.rows.length,per=Math.max(1,Math.floor(avail/112)),pages=Math.max(1,Math.ceil(n/per));XRV.pg=clamp(XRV.pg||0,0,pages-1);
+ const key=JSON.stringify([M.t,M.s,M.rows,M.foot,M.tabs,M.k,M.atm,XRV.hov,XRV.pg,LANG]);if(key===XRV.pk)return;XRV.pk=key;XRV.items=[];
+ x.clearRect(0,0,W,H);x.fillStyle='rgba(14,18,34,.94)';vrRR(x,4,4,W-8,H-8,46);x.fill();x.strokeStyle='#ffd000';x.lineWidth=6;x.stroke();
+ x.direction=rtl?'rtl':'ltr';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd000';x.font='bold 54px sans-serif';x.fillText(M.t,W/2,64,W-80);
+ if(M.s){x.fillStyle='#cfd6e6';x.font='bold 27px sans-serif';x.fillText(M.s,W/2,114,W-70)}
+ let k=0;const cell=(c,X,Y,w,h)=>{const hv=c.f&&XRV.hov===k;if(c.f){XRV.items.push({X,Y,w,h,f:c.f});k++}
+  if(c.col&&!c.t){x.fillStyle=c.col;vrRR(x,X+4,Y+4,w-8,h-8,18);x.fill();if(hv||c.sel){x.strokeStyle=hv?'#ffd000':'#fff';x.lineWidth=hv?8:5;x.stroke()}return}
+  if(!c.info||hv){x.fillStyle=hv?'#ffd000':c.sel?'#3f4f92':c.dim?'#23283a':'#2b3350';vrRR(x,X,Y,w,h,22);x.fill();if(c.sel&&!hv){x.strokeStyle='#ffd000';x.lineWidth=4;x.stroke()}}
+  let tx=X+w/2,al='center',pad=18;if(c.w>=2||c.info){al='start';tx=rtl?X+w-pad:X+pad}
+  if(c.col){const r=Math.min(h*.3,26),cx=rtl?X+w-pad-r:X+pad+r;x.fillStyle=c.col;x.beginPath();x.arc(cx,Y+h/2,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();tx+=rtl?-(2*r+14):2*r+14}
+  if(c.bar!=null){const bw=w*.62,bx=rtl?X+pad:X+w-pad-bw,by=Y+h/2-14;x.fillStyle='#2a3048';vrRR(x,bx,by,bw,28,14);x.fill();x.fillStyle='#ffd000';vrRR(x,rtl?bx+bw-bw*c.bar/100:bx,by,Math.max(28,bw*c.bar/100),28,14);x.fill();
+   x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText(c.bar+'%',bx+bw/2,Y+h/2+1);w=w-bw-pad}
+  const mw=w-2*pad-(c.col?Math.min(h*.6,52)+14:0);x.textAlign=al;x.fillStyle=hv?'#141414':c.dim?'#8a90a8':c.info?'#e4e9f5':'#fff';
+  if(c.d){const f1=Math.min(38,h*.33),f2=Math.min(27,h*.22);x.font='bold '+f1+'px sans-serif';x.fillText(c.t,tx,Y+h*.33,mw);x.font=f2+'px sans-serif';x.fillStyle=hv?'#333':'#aab3cc';
+   const L=vrWrap(x,c.d,mw);if(L.length>1&&h>80){x.fillText(L[0],tx,Y+h*.62,mw);x.fillText(L.slice(1).join(' '),tx,Y+h*.85,mw)}else x.fillText(c.d,tx,Y+h*.7,mw)}
+  else{let fs=Math.min(c.info?32:40,h*.42);x.font='bold '+fs+'px sans-serif';let L=vrWrap(x,c.t,mw);if(L.length>1){fs=Math.min(fs,h/(L.length+.6));x.font='bold '+fs+'px sans-serif';L=vrWrap(x,c.t,mw).slice(0,3)}
+   L.forEach((l,i)=>x.fillText(l,tx,Y+h/2+(i-(L.length-1)/2)*fs*1.1,mw))}};
+ const line=(row,Y,h)=>{const gap=14,tw=row.reduce((a,c)=>a+(c.w||1),0),fw=W-80-gap*(row.length-1);let X=rtl?W-40:40;
+  row.forEach(c=>{const w=fw*(c.w||1)/tw;cell(c,rtl?X-w:X,Y,w,h);X+=rtl?-(w+gap):w+gap})};
+ if(M.tabs)line(M.tabs,top-tabsH+4,58);
+ if(M.img){const im=M.img,sc=Math.min((W-80)/im.width,avail/im.height),iw=im.width*sc,ih=im.height*sc;try{x.drawImage(im,(W-iw)/2,top+(avail-ih)/2,iw,ih)}catch(e){}}
+ if(M.atm){x.fillStyle='#e4e9f5';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText(CT('👇 הסמן זז — הדק עכשיו!','👇 The marker moves: pull now!'),W/2,top+avail*.25,W-80)}
+ const R=M.rows.slice(XRV.pg*per,XRV.pg*per+per),rh=R.length?Math.min(120,avail/R.length):0;R.forEach((row,i)=>line(row,top+i*rh,rh-14));
+ const foot=[...(pages>1?[{t:rtl?'▶ '+CT('הקודם','Prev'):'◀ Prev',w:.8,dim:XRV.pg===0,f:()=>{XRV.pg=Math.max(0,XRV.pg-1);XRV.pk=''}},{t:(XRV.pg+1)+' / '+pages,info:1,w:.5},{t:rtl?CT('הבא','Next')+' ◀':'Next ▶',w:.8,dim:XRV.pg===pages-1,f:()=>{XRV.pg=Math.min(pages-1,XRV.pg+1);XRV.pk=''}}]:[]),...(M.foot||[])];
+ if(foot.length)line(foot,footY,78);
+ if(XRV.bar){XRV.bar.G.visible=!!M.atm;if(M.atm)XRV.bar.G.position.y=(.5-(top+avail*.62)/H)*1.0945}
+ p.t.needsUpdate=true}
+/* the strip under your view: money, health, food, sleep, fuel, police, mission; on the highway: race place and police */
+function vrStrip(){const C=CITY,p=XRV.ch2,x=p.x,L1=[],L2=[];
+ if(state==='city'){L1.push('🪙 '+Math.floor(S.coins));const pc2=(h,i,e)=>{if(!$(h).hidden)L1.push(e+' '+Math.round(parseFloat($(i).style.width)||0)+'%')};pc2('hpH','hpI','❤');pc2('hunH','hunI','🍔');pc2('slpH','slpI','😴');pc2('fuelH','fuelI','⛽');
+  if(C.wanted>0)L2.push('⭐'.repeat(Math.min(5,Math.ceil(C.wanted))));if(!$('hotH').hidden)L2.push($('hotH').textContent);if(!$('todH').hidden)L2.push($('todH').textContent);if(!$('wpnB').hidden)L2.push(vrTxt($('wpnB')));
+  if(!$('cmis').hidden)L2.unshift('📋 '+$('cmis').textContent+(!$('navA').hidden?'  📍 '+$('navA').textContent.trim():''));else{if(!$('robB').hidden)L2.unshift('X: '+vrTxt($('robB')));else if(C.act)L2.unshift(CT('X: פעולה','X: action'))}}
+ else{if(!$('raceP').hidden)L1.push($('raceP').textContent);if(!$('copP').hidden)L2.push('🚨 '+$('copP').textContent)}
+ const key=L1.join('|')+'#'+L2.join('|');if(key===XRV.sk)return!!(L1.length||L2.length);XRV.sk=key;x.clearRect(0,0,p.W,p.H);if(!L1.length&&!L2.length)return false;
+ x.fillStyle='rgba(10,14,30,.78)';vrRR(x,4,4,p.W-8,p.H-8,30);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction=LANG==='en'?'ltr':'rtl';
+ x.font='bold 40px sans-serif';x.fillText(L1.join('   '),p.W/2,L2.length?62:100,p.W-40);if(L2.length){x.font='bold 30px sans-serif';x.fillStyle='#ffe27a';x.fillText(L2.join('  ·  '),p.W/2,140,p.W-40)}p.t.needsUpdate=true;return true}
+const vrRC=new THREE.Raycaster(),vrM4=new THREE.Matrix4(),vrV=new THREE.Vector3(),vrV2=new THREE.Vector2();
+function vrPick(o,d){vrRC.set(o,d);const h=vrRC.intersectObject(XRV.panel.m,false)[0];if(!h||!h.uv)return{i:-1,h:null};const p=XRV.panel,cx=h.uv.x*p.W,cy=(1-h.uv.y)*p.H;
+ return{i:XRV.items.findIndex(b=>cx>=b.X&&cx<=b.X+b.w&&cy>=b.Y&&cy<=b.Y+b.h),h}}
+function vrSimMouse(e){if(!XRV.sim)return;const r=cv.getBoundingClientRect();vrV2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);XRV.mouse=vrV2.clone()}
+cv.addEventListener('pointermove',e=>{if(!XRV.sim)return;vrSimMouse(e);if(e.buttons&1&&!XRV.panel.m.visible){XRV.simY-=e.movementX*.005;XRV.simP=clamp(XRV.simP-e.movementY*.004,-1.2,1.2)}});
+cv.addEventListener('pointerdown',e=>{if(!XRV.sim||!XRV.panel.m.visible)return;vrSimMouse(e);XRV.click=true});
+addEventListener('keydown',e=>{if(!XRV.sim)return;if(e.code==='KeyB')vrView();if(e.code==='KeyY')XRV.pause=!XRV.pause});
 function vrStart(){
+ if(XRV.simOK&&!navigator.xr){vrBegin(null);return}
  if(!navigator.xr||!XRV.ok){toast(CT('מצב VR עובד רק בדפדפן של משקפי VR (למשל Meta Quest). פתחו שם את turboroad.github.io','VR mode works only in a VR headset browser (e.g. Meta Quest). Open turboroad.github.io there'));return}
- navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(async s=>{audio();R3.xr.enabled=true;R3.xr.setReferenceSpaceType('local');await R3.xr.setSession(s);
-  XRV.on=true;XRV.rig.add(cam);cam.position.set(0,0,0);cam.rotation.set(0,0,0);XRV.hud.visible=true;XRV.rx=0;view='out';s.addEventListener('end',vrEnd);startRun('free');R3.setAnimationLoop(loop)})
- .catch(()=>toast(CT('לא הצלחנו לפתוח VR','Could not start VR')))}
-function vrEnd(){if(!XRV.on)return;XRV.on=false;R3.setAnimationLoop(null);R3.xr.enabled=false;XRV.rig.remove(cam);XRV.hud.visible=false;T.active=false;T.wheel=0;T.gas=T.brk=0;last=performance.now();requestAnimationFrame(loop);resize();if(state==='drive'||state==='crash'){if(state==='drive')quitRun();else toMenu()}}
-function vrEdge(k,on){const was=XRV.pv[k];XRV.pv[k]=on;return on&&!was}
-function vrStep(dt){const s=R3.xr.getSession();if(!s)return;
- XRV.rx+=(P.x*.85-XRV.rx)*Math.min(1,dt*3);XRV.rig.position.set(XRV.rx,2.3+P.y*.5,5.4);
- let g=0,b=0,st=0,A=false,B=false;
- for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const bt=gp.buttons,ax=gp.axes,v=i=>bt[i]?bt[i].value||(bt[i].pressed?1:0):0;
-  const sx=ax.length>=4?ax[2]:(ax[0]||0);if(Math.abs(sx)>Math.abs(st))st=sx;
-  if(src.handedness==='left'){b=Math.max(b,v(0));B=B||v(5)>.5}else{g=Math.max(g,v(0));A=A||v(4)>.5;B=B||v(5)>.5}
-  if(src.handedness==='left'&&v(4)>.5)A=true}
- if(Math.abs(st)<.12)st=0;
- if(state==='drive'){T.active=true;T.wheel=clamp(st*1.1,-1,1);T.gas=g>.15;T.brk=b>.15;if(vrEdge('A',A))nitro()}
- else{T.gas=T.brk=0;if(state==='crash'&&crashT>1&&vrEdge('g',g>.5))startRun('free')}
- XRV.pv.g=g>.5;if(state==='drive')XRV.pv.A=A;
- if(vrEdge('B',B)){s.end();return}
- XRV.ht-=dt;if(XRV.ht<=0){XRV.ht=.15;vrHud()}}
-function vrHud(){const c=XRV.hc,x=c.getContext('2d');x.clearRect(0,0,512,256);x.fillStyle='rgba(10,14,30,.74)';x.beginPath();if(x.roundRect)x.roundRect(6,6,500,244,30);else x.rect(6,6,500,244);x.fill();
- x.fillStyle='#fff';x.textAlign='center';x.direction=LANG==='en'?'ltr':'rtl';
- if(state==='crash'){x.font='bold 58px sans-serif';x.fillText(crashKind==='cop'?CT('נתפסתם!','Caught!'):CT('בום!','Crash!'),256,82);x.font='bold 30px sans-serif';x.fillText(CT('הדק ימני: עוד נסיעה','Right trigger: drive again'),256,152);x.fillText(CT('כפתור B: יציאה מ-VR','B button: leave VR'),256,204)}
- else{x.font='bold 92px sans-serif';x.fillText(String(Math.round(P.v*3.6)),256,108);x.font='bold 28px sans-serif';x.fillText(CT('קמ״ש','km/h')+'  ·  '+Math.floor(S.coins)+CT(' מטבעות',' coins')+'  ·  '+(dist/1000).toFixed(2)+CT(' ק״מ',' km'),256,160);
-  x.fillStyle=P.nitro>=.15?'#3ad0ff':'#556';x.fillRect(106,196,300*clamp(P.nitro,0,1),24);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(106,196,300,24);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.fillText(CT('A: בוסט · B: יציאה','A: boost · B: exit'),256,244)}
- XRV.hud.material.map.needsUpdate=true}
+ navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(vrBegin).catch(()=>{if(XRV.simOK)vrBegin(null);else toast(CT('לא הצלחנו לפתוח VR','Could not start VR'))})}
+async function vrBegin(s){audio();if(s){R3.xr.enabled=true;if(R3.xr.setFramebufferScaleFactor)R3.xr.setFramebufferScaleFactor(1);R3.xr.setReferenceSpaceType('local');await R3.xr.setSession(s);if(R3.xr.setFoveation)R3.xr.setFoveation(1);vrControllers();s.addEventListener('end',vrEnd)}
+ XRV.on=true;XRV.sim=!s;document.body.classList.toggle('vrsim',!s);XRV.rig.add(cam);cam.position.set(0,0,0);cam.rotation.set(0,0,0);view='out';XRV.pause=false;XRV.pk='';vrPerf(true);if(state==='garage'||state==='studio')closeGarage();
+ if(CITY.on){exitCity()}toMenu();ui();if(s)R3.setAnimationLoop(loop);vrToast(CT('ברוכים הבאים ל-VR! כוונו ולחצו על ההדק','Welcome to VR! Point and pull the trigger'))}
+function vrLeave(){const s=R3.xr.getSession&&R3.xr.getSession();if(s)s.end();else vrEnd()}
+function vrEnd(){if(!XRV.on)return;const wasSim=XRV.sim;XRV.on=XRV.sim=false;XRV.pause=false;document.body.classList.remove('vrsim');if(!wasSim){R3.setAnimationLoop(null);R3.xr.enabled=false}
+ XRV.rig.remove(cam);if(XRV.rig.parent!==scene)scene.add(XRV.rig);[XRV.panel,XRV.hud,XRV.tst,XRV.ch2].forEach(p=>p.m.visible=false);XRV.arw.visible=false;if(XRV.cp&&XRV.cp.parent)XRV.cp.parent.remove(XRV.cp);XRV.cp=XRV.cpFor=null;vrPerf(false);
+ T.active=false;T.wheel=0;T.gas=T.brk=0;T.jx=T.jy=0;cam.fov=baseFov;cam.updateProjectionMatrix();if(!wasSim){last=performance.now();requestAnimationFrame(loop)}resize();
+ if(state==='drive'){quitRun()}else if(state==='crash')toMenu();else if(CITY.on){exitCity();toMenu()}else ui()}
+function vrBack(fx,fz,D){const C=CITY;if(C.roof||C.boat||C.para)return D;for(let i=1;i<=12;i++){const t=D*i/12;if(pushOut(C.x-fx*t,C.z-fz*t,.35))return Math.max(1.2,D*(i-1.5)/12)}return D}
+function vrHeadPitch(){if(XRV.sim)return XRV.simP;return new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ').x}
+function vrHeadYaw(){if(XRV.sim)return XRV.simY;const e=new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ');return e.y}
+function vrPad(){const r={g:0,b:0,lx:0,ly:0,rx:0,ry:0,A:0,B:0,X:0,Y:0,gR:0,gL:0,sL:0,sR:0};const s=R3.xr.getSession&&R3.xr.getSession();if(!s)return r;
+ for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const bt=gp.buttons,ax=gp.axes,v=i=>bt[i]?(bt[i].value||(bt[i].pressed?1:0)):0;const sx=ax.length>=4?ax[2]:(ax[0]||0),sy=ax.length>=4?ax[3]:(ax[1]||0);
+  if(src.handedness==='left'){r.b=v(0);r.gL=v(1);r.lx=sx;r.ly=sy;r.X=v(4);r.Y=v(5);r.sL=v(3)}else{r.g=v(0);r.gR=v(1);r.rx=sx;r.ry=sy;r.A=v(4);r.B=v(5);r.sR=v(3)}}return r}
+function vrBuzz(k){const s=R3.xr.getSession&&R3.xr.getSession();if(!s)return;for(const src of s.inputSources){const h=src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0];if(h&&h.pulse)try{h.pulse(k,120)}catch(e){}}}
+const vrE=(k,on)=>{const w=XRV.pv[k];XRV.pv[k]=on;return on&&!w};
+function vrStep(dt){XRV.rig.visible=true;{const gs=state==='garage'||state==='studio',par=gs?gScene:scene;if(XRV.rig.parent!==par)par.add(XRV.rig)}const C=CITY,R=XRV.rig,u=pc&&pc.userData,city=state==='city'||state==='cityover',p=XRV.sim?{g:K.gas?1:0,b:K.brk?1:0,lx:0,ly:0,rx:0,ry:0,A:0,B:0,X:0,Y:0,gR:0,gL:0,sL:0,sR:0}:vrPad();
+ if(XRV.sim){cam.position.set(0,0,0);cam.rotation.set(XRV.simP,XRV.simY,0,'YXZ');cam.fov=95;cam.updateProjectionMatrix();cam.updateMatrixWorld(true)}
+ // menu panel and lasers
+ const M=vrMenu(),pan=XRV.panel;pan.m.visible=!!M;
+ if(M){if(M.side){pan.m.position.set(.62,.1,-1.5);pan.m.rotation.set(0,-.38,0)}else{pan.m.position.set(0,-.02,-1.45);pan.m.rotation.set(0,0,0)}vrDrawPanel(M);let hov=-1,shot=false;
+  if(XRV.sim){if(XRV.mouse){vrRC.setFromCamera(XRV.mouse,cam);const h=vrRC.intersectObject(pan.m,false)[0];if(h&&h.uv){const cx=h.uv.x*pan.W,cy=(1-h.uv.y)*pan.H;hov=XRV.items.findIndex(b=>cx>=b.X&&cx<=b.X+b.w&&cy>=b.Y&&cy<=b.Y+b.h)}}if(XRV.click){shot=true;XRV.click=false}}
+  else{XRV.rig.updateMatrixWorld(true);XRV.ctr.forEach((q,i)=>{vrM4.identity().extractRotation(q.c.matrixWorld);const o=new THREE.Vector3().setFromMatrixPosition(q.c.matrixWorld),d=new THREE.Vector3(0,0,-1).applyMatrix4(vrM4);const r=vrPick(o,d);
+   q.ln.visible=true;q.ln.scale.y=r.h?r.h.distance:3;q.ln.position.z=-(r.h?r.h.distance:3)/2;q.dot.visible=!!r.h;if(r.h){q.dot.position.copy(XRV.rig.worldToLocal(r.h.point.clone()))}if(r.i>=0)hov=r.i;
+  })}
+  if(!XRV.sim){const pull=p.g>.6||p.b>.6;if(vrE('mt',pull))shot=true}
+  if(hov!==XRV.hov){XRV.hov=hov;if(hov>=0)vrBuzz(.15)}if(shot&&hov>=0&&XRV.items[hov]){const f=XRV.items[hov].f;XRV.pk='';XRV.mT=0;ding(1200);f();vrBuzz(.4)}else if(shot&&M.atm){atmPress();XRV.mT=0;vrBuzz(.5)}}
+ else{XRV.ctr.forEach(q=>{q.ln.visible=false;q.dot.visible=false});XRV.pv.mt=p.g>.6||p.b>.6}
+ const paused=XRV.pause||!!M;
+ // place the head
+ const foot=city&&C.foot,inCar=(state==='drive'||(city&&!C.foot))&&pc,bike=city&&C.cur&&C.cur.bike;
+ if(XRV.cpFor!==pc&&pc)vrCockpit(pc);if(XRV.cp)XRV.cp.visible=XRV.view==='in'&&inCar&&!bike&&state!=='crash';
+ if(state==='garage'||state==='studio'){const st=state==='studio';R.position.set(st?2.1:4.6,st?1.3:1.7,st?3.7:5.4);R.rotation.set(0,Math.atan2(R.position.x,R.position.z)-(st?.24:.38),0)}
+ else if(state==='menu'){R.position.set(P.x+2.6,1.45,5.4);R.rotation.set(0,.46,0);XRV.frz=null}
+ else if(state==='crash'||state==='cityover'){if(!XRV.frz)XRV.frz=R.position.clone();if(XRV.view==='in'&&state==='crash')R.position.set(P.x,2.6,7)}
+ else if(foot){XRV.frz=null;const fx=-Math.sin(XRV.yaw),fz=-Math.cos(XRV.yaw);if(XRV.view==='in'){R.position.set(C.x,C.y+1.62,C.z)}else{const d=vrBack(fx,fz,3.6);R.position.set(C.x-fx*d,C.y+1.7+d*.17,C.z-fz*d)}R.rotation.set(0,XRV.yaw,0);
+  if(C.me&&C.me.g)C.me.g.visible=XRV.view!=='in'}
+ else if(inCar){XRV.frz=null;const h=city?C.h:P.yaw;
+  if(XRV.view==='in'&&!bike){pc.updateMatrixWorld(true);R.position.copy(pc.localToWorld(vrV.set(-(u.W||1.9)*.18,u.eye||1.2,-.15)));R.rotation.set(0,h,0);pc.visible=true}
+  else if(city){XRV.ch+=wrapA(h-XRV.ch)*Math.min(1,dt*2.2);const fx=-Math.sin(XRV.ch),fz=-Math.cos(XRV.ch),d=vrBack(fx,fz,7.2);R.position.set(C.x-fx*d,C.y+1.6+d*.15,C.z-fz*d);R.rotation.set(0,XRV.ch,0);pc.visible=true}
+  else{XRV.rx+=(P.x*.85-XRV.rx)*Math.min(1,dt*3);R.position.set(XRV.rx,2.3+P.y*.5,5.6);R.rotation.set(0,0,0);pc.visible=true}
+  XRV.yaw=h}
+ // controls
+ if(!paused){
+  if(vrE('B',p.B>.5))vrView();if(vrE('Y',p.Y>.5)){XRV.pause=true}
+  if(state==='drive'||(state==='city'&&!C.foot&&!C.ui)){T.active=true;const st=Math.abs(p.lx)>Math.abs(p.rx)?p.lx:p.rx;T.wheel=clamp((Math.abs(st)<.1?0:st)*1.1,-1,1);T.gas=p.g>.12;T.brk=p.b>.12;
+   if(vrE('A',p.A>.5))nitro();if(vrE('X',p.X>.5)){if(state==='city')doAction();else honk()}if(state==='city'&&vrE('gR',p.gR>.6))toggleCar()}
+  else if(foot&&!C.ui){T.active=false;T.wheel=0;T.gas=T.brk=0;T.jx=Math.abs(p.lx)>.12?p.lx:0;T.jy=Math.abs(p.ly)>.12?p.ly:0;C.cy=XRV.yaw+vrHeadYaw();C.cp=clamp(-vrHeadPitch(),-.9,.9);
+   if(vrE('sx',Math.abs(p.rx)>.7)){XRV.yaw-=Math.sign(p.rx)*Math.PI/6}if(p.g>.6){C.aimS=null;C.fire=true}else C.fire=false;
+   if(vrE('X',p.X>.5))doAction();if(vrE('gR',p.gR>.6))toggleCar();if(vrE('gL',p.gL>.6))reload();if(vrE('sR',p.sR>.5))nextGun();C.run=p.sL>.5||Math.hypot(p.lx,p.ly)>.97}}
+ else{T.gas=T.brk=0;T.jx=T.jy=0;if(foot)C.fire=false}
+ if(XRV.pause&&state==='drive'){P.v=Math.max(0,P.v-30*dt)}
+ // the head itself in the simulator
+ if(XRV.sim){cam.position.set(0,0,0);cam.rotation.set(XRV.simP,XRV.simY,0,'YXZ');cam.fov=95;cam.updateProjectionMatrix()}
+ // comfort: no shake, short sight with haze, panels
+ if(scene.fog){scene.fog.near=Math.min(scene.fog.near,60);scene.fog.far=Math.min(scene.fog.far,185)}
+ XRV.hud.m.visible=XRV.view==='out'&&inCar&&!M&&state!=='crash';if(XRV.hud.m.visible){XRV.ht=(XRV.ht||0)-dt;if(XRV.ht<=0){XRV.ht=.15;vrHud()}}
+ if(XRV.cp&&XRV.cp.visible)vrGauge(dt);
+ if(XRV.bar.G.visible&&C.ui==='atm'){XRV.bar.gz.scale.x=1.1*(C.atmW||10)/100;XRV.bar.mk.position.x=(atmPos()-.5)*1.1}
+ {const sh=!M&&(state==='city'||state==='drive');XRV.st2=(XRV.st2||0)-dt;if(sh&&XRV.st2<=0){XRV.st2=.2;XRV.ch2v=vrStrip()}XRV.ch2.m.visible=sh&&!!XRV.ch2v;
+  if(inCar&&XRV.view==='in'){XRV.ch2.m.position.set(-.5,-.28,-.85);XRV.ch2.m.rotation.set(-.3,.45,0)}else if(inCar){XRV.ch2.m.position.set(-.37,-.43,-.92);XRV.ch2.m.rotation.set(-.4,.35,0)}else{XRV.ch2.m.position.set(0,-.36,-.95);XRV.ch2.m.rotation.set(-.45,0,0)}
+  const ms=C.mis,aw=XRV.arw;aw.visible=!M&&state==='city'&&!!ms&&ms.tx!=null;if(aw.visible){aw.position.set(0,inCar&&XRV.view==='in'?-.12:-.2,-1.05);aw.rotation.y=Math.atan2(ms.tx-C.x,ms.tz-C.z)-R.rotation.y}}
+ XRV.mt-=dt;if(XRV.mt<=0){XRV.mt=.5;vrMats(true)}
+ if(XRV.tstT>0){XRV.tstT-=dt;if(XRV.tstT<=0)XRV.tst.m.visible=false}
+ if(state==='crash'&&!XRV.bz){XRV.bz=1;vrBuzz(1)}if(state!=='crash')XRV.bz=0}
+function vrHud(){const p=XRV.hud,x=p.x;x.clearRect(0,0,512,256);x.fillStyle='rgba(10,14,30,.74)';vrRR(x,6,6,500,244,30);x.fill();x.fillStyle='#fff';x.textAlign='center';x.direction=LANG==='en'?'ltr':'rtl';
+ x.font='bold 92px sans-serif';x.fillText(String(Math.round(P.v*3.6)),256,108);x.font='bold 28px sans-serif';x.fillText(CT('קמ״ש','km/h')+'  ·  '+Math.floor(S.coins)+CT(' מטבעות',' coins'),256,160);
+ x.fillStyle=P.nitro>=.15?'#3ad0ff':'#556';x.fillRect(106,196,300*clamp(P.nitro,0,1),24);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(106,196,300,24);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.fillText(CT('A בוסט · B מצלמה · Y תפריט','A boost · B camera · Y menu'),256,244);p.t.needsUpdate=true}
 $('vrB').onclick=vrStart;
 requestAnimationFrame(loop);
 }
