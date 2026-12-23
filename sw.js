@@ -27,7 +27,7 @@ self.addEventListener('fetch', e => {
   // The visit counter must always reach the network, never a saved copy.
   if (/goatcounter\.com|gc\.zgo\.at/.test(e.request.url)) return;
   // The page itself: try the network first so updates arrive, fall back to the saved copy offline.
-  // Info pages (how-to-play.html, en/׳’ג‚¬ֲ¦) go straight to the network: only the game page is kept offline.
+  // Info pages (how-to-play.html, en/ג€¦) go straight to the network: only the game page is kept offline.
   const path = new URL(e.request.url).pathname;
   if (e.request.mode === 'navigate' && !/^\/(index\.html)?$/.test(path)) return;
   if (e.request.mode === 'navigate') {

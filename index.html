@@ -3039,7 +3039,7 @@ const SHOPS=[['קפה','CAFÉ','☕','#5b3a24','#efe1c6'],['פיצה','PIZZA','�
  ['מספרה','BARBER','💈','#9e1f2b','#ffffff'],['גלידה','ICE CREAM','🍦','#d96fa3','#fff0f6'],['סושי','SUSHI','🍣','#1b1b1f','#ff5a4f'],['צעצועים','TOYS','🧸','#d99a12','#173a8f'],['בית מרקחת','PHARMACY','💊','#1e9c5a','#ffffff'],['שווארמה','SHAWARMA','🥙','#b04d14','#ffe0b2'],['מכבסה','LAUNDROMAT','🧺','#2a6cb8','#ffffff']];
 /* ---------- REAL graphics: what makes a street a street ----------
    depth on the buildings, shop fronts that spill onto the pavement, kerbs, manholes, drains, arrows and patched asphalt */
-const rcC=(r,h,x,y,z,c,n,r2)=>gp(new THREE.CylinderGeometry(r2==null?r:r2,r,h,n||10),x,y+h/2,z,c),rcS=(r,x,y,z,c,sy)=>gp(new THREE.SphereGeometry(r,7,5),x,y,z,c,0,1,sy||1,1),rcMix=(c,a,b)=>'#'+new THREE.Color(c).lerp(new THREE.Color(a),b).getHexString();
+const rcC=(r,h,x,y,z,c,n,r2)=>gp(new THREE.CylinderGeometry(r2==null?r:r2,r,h,n||10),x,y+h/2,z,c),rcS=(r,x,y,z,c,sy)=>gp(new THREE.SphereGeometry(r,6,4),x,y,z,c,0,1,sy||1,1),rcMix=(c,a,b)=>'#'+new THREE.Color(c).lerp(new THREE.Color(a),b).getHexString();
 const RTINT=['#ffffff','#f7ead8','#e2e8ec','#efd8c6','#d8e0d6','#fbf4e6','#dccabb','#e9e2f0'];
 function rTint(g){const n=g.attributes.position.count,c=new THREE.Color(pick(RTINT)),k=rnd(.86,1.06),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r*k;a[i*3+1]=c.g*k;a[i*3+2]=c.b*k}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}
 // pictures of the real shop interiors, seen through the windows
@@ -3092,6 +3092,9 @@ function rStreets(G,addM){const K=[],F=[],mk=[];for(const b of CITY.blocks.conca
 // the big public buildings: a stone base, pillars, tall windows and a cornice on the plain walls
 function rHallSkin(civ,x0,x1,z0,z1,H,wc,front){const c=rcMix(wc,'#7a7469',.22),d=rcMix(wc,'#6a645a',.55),t=H+.16;for(const[ax,o,s,a,b]of[[0,z0,-1,x0,x1],[0,z1,1,x0,x1],[1,x0,-1,z0,z1],[1,x1,1,z0,z1]]){const L=b-a,B=(w,h,dp,u,y,off,col)=>civ.push(ax?gb(dp,h,w,o+s*off,y,a+u,col):gb(w,h,dp,a+u,y,o+s*off,col)),fr=!ax&&s===front;B(L+.5,.5,.34,L/2,t-.1,.17,c);B(L+.3,.22,.2,L/2,t-.62,.1,d);if(fr)continue;B(L+.2,.7,.22,L/2,.5,.1,d);
   const n=Math.max(2,Math.round(L/4.4)),w=L/n;for(let i=0;i<=n;i++)B(.5,H-.4,.24,clamp(i*w,.25,L-.25),H/2+.1,.12,c);for(let i=0;i<n;i++){const u=(i+.5)*w,h=Math.max(1.6,H-3.4),y=1.7+h/2;B(1.9,h+.3,.1,u,y,.05,c);B(1.6,h,.06,u,y,.1,'#26343f');B(.07,h,.05,u,y,.14,'#d5d2c8');for(let q=1;q<h-.3;q+=1.5)B(1.6,.06,.05,u,1.7+q,.14,'#d5d2c8');B(2.1,.14,.3,u,1.55,.15,d);B(2.1,.2,.22,u,1.8+h,.11,d)}}}
+// the small details are kept in 100 m tiles: only what is near and in view is drawn
+function rTile(G,gs,m,sh,far){const T={};for(const g of gs){const a=g.attributes.position.array,k=Math.floor(a[0]/100)+','+Math.floor(a[2]/100);(T[k]=T[k]||[]).push(g)}for(const k in T){const me=new THREE.Mesh(mergeG(T[k]),m),s=me.geometry.boundingSphere;me.receiveShadow=true;me.castShadow=!!sh;G.add(me);CITY.tiles.push({me,x:s.center.x,y:s.center.y,z:s.center.z,d:far+s.radius,sh,r:s.radius})}}
+function rTiles(){const p=cam.position;for(const t of CITY.tiles){const q=(p.x-t.x)**2+(p.y-t.y)**2+(p.z-t.z)**2;t.me.visible=q<t.d*t.d;if(t.sh)t.me.castShadow=q<(t.r+60)**2}}
 function cityDress(BLD,addM){const AW=HQ?1024:512,cw=AW/2,chh=AW/8;CITY.sdoors=[];
  const atl=canv(AW,AW,x=>{SHOPS.forEach(([he,en,em,c,a],i)=>{const X=(i%2)*cw,Y=Math.floor(i/2)*chh;x.fillStyle=c;x.fillRect(X,Y,cw,chh);x.strokeStyle=a;x.lineWidth=chh*.05;x.strokeRect(X+chh*.09,Y+chh*.09,cw-chh*.18,chh-chh*.18);
   x.textAlign='center';x.textBaseline='middle';x.font=`${chh*.52}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;x.fillText(em,X+chh*.62,Y+chh*.55);
@@ -3143,7 +3146,7 @@ function cityDress(BLD,addM){const AW=HQ?1024:512,cw=AW/2,chh=AW/8;CITY.sdoors=[
   for(let i=0,n=1+Math.floor(Math.random()*3);i<n;i++)top.push(gb(1.2,.75,.9,B.x+rnd(-B.w/3,B.w/3),top0+.38,B.z+rnd(-B.d/3,B.d/3),'#b9bec4'));
   if((B.st===2||B.st===3)&&Math.random()<.6){const x=B.x+rnd(-B.w/4,B.w/4),z=B.z+rnd(-B.d/4,B.d/4);top.push(gp(new THREE.CylinderGeometry(.9,.9,1.5,12),x,top0+1.75,z,'#7a6a58'));for(const[a,b]of[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])top.push(gb(.1,1,.1,x+a,top0+.5,z+b,'#4a4f56'))}
   if(Math.random()<.4)top.push(gp(new THREE.CylinderGeometry(.04,.05,3.4,5),B.x+rnd(-B.w/3,B.w/3),top0+1.7,B.z+rnd(-B.d/3,B.d/3),'#3a3f46'))}
- if(REAL)rStreets(CITY.g,addM);addM(fr,VCM,1);addM(aw,VCM,1);addM(bal,VCM,1);addM(sill,VCM);addM(top,VCM,1);addM(inr,INM);addM(gl,GLM);addM(sg,SGM);{const z=VZ-(VRW+3)-6,x=STRIPX+7.2;CITY.sdoors.push({x,z:z+1.1,ox:x,oz:z+2.1,k:14,h:0,cx:x,cz:z+.15,ry:0,y:1.56})}}
+ if(REAL){const G=CITY.g;CITY.tiles=[];rStreets(G,(g,m)=>rTile(G,g,m,0,110));rTile(G,fr,VCM,1,130);rTile(G,aw,VCM,1,190);rTile(G,bal,VCM,1,190);rTile(G,sill,VCM,0,260);rTile(G,top,VCM,1,320)}else{addM(fr,VCM,1);addM(aw,VCM,1);addM(bal,VCM,1);addM(sill,VCM);addM(top,VCM,1)}addM(inr,INM);addM(gl,GLM);addM(sg,SGM);{const z=VZ-(VRW+3)-6,x=STRIPX+7.2;CITY.sdoors.push({x,z:z+1.1,ox:x,oz:z+2.1,k:14,h:0,cx:x,cz:z+.15,ry:0,y:1.56})}}
 function facMat(f){if(REAL){const m=new THREE.MeshStandardMaterial({map:f[0],emissive:0xffffff,emissiveMap:f[1],emissiveIntensity:0,roughnessMap:f[2],metalnessMap:f[2],roughness:1,metalness:1,envMapIntensity:1.1,vertexColors:true});rFacadeMat(m);(CITY.facM=CITY.facM||[]).push(m);return m}const m=new THREE.MeshLambertMaterial({map:f[0],emissive:0xffffff,emissiveMap:f[1],emissiveIntensity:0});(CITY.facM=CITY.facM||[]).push(m);return m}
 /* --- walk-in shops: every shop front on the street has a door. The inside is built when you go in and thrown away when you leave --- */
 const SIN={x:0,y:-80,z:0,k:.86,ky:.9,W:13.76,D:10.32,H:3.96,dx:-4.3};
@@ -3511,7 +3514,7 @@ function buildShopIn(d){const k=d.k,[he,en,em,col,acc]=SHOPS[k],W=16,D=12,H=4.4,
  const gm=REAL?new THREE.MeshStandardMaterial({color:0xdfeef4,transparent:true,opacity:.13,roughness:.04,metalness:.2,depthWrite:false}):new THREE.MeshLambertMaterial({color:0xcfe6f2,transparent:true,opacity:.16,depthWrite:false});mats.push(gm);const gq=add(GL,gm);if(gq)gq.renderOrder=3;
  g.scale.set(KX,KY,KX);for(const b of obs)for(let i=0;i<4;i++)b[i]*=KX;for(const q of sl){q.x*=KX;q.z*=KX}for(const q of[I.till,I.chair])if(q){q[0]*=KX;q[1]*=KX}g.position.set(SIN.x,SIN.y,SIN.z);g.traverse(o=>{const v=REAL&&o.material===HVCM;o.castShadow=v;o.receiveShadow=v||o.material===fm});scene.add(g);return I}
 /* --- day and night in the city: one day takes 8 minutes --- */
-function cityEnv(dt){const C=CITY;C.tod=((C.tod||0)+dt/480)%1;const hr=C.tod*24,r=hr<4.5?1:hr<7?1-(hr-4.5)/2.5:hr<17.5?0:hr<20?(hr-17.5)/2.5:1,n=r*r*(3-2*r),du=Math.sin(Math.PI*r);C.night=n;
+function cityEnv(dt){const C=CITY;if(C.tiles)rTiles();C.tod=((C.tod||0)+dt/480)%1;const hr=C.tod*24,r=hr<4.5?1:hr<7?1-(hr-4.5)/2.5:hr<17.5?0:hr<20?(hr-17.5)/2.5:1,n=r*r*(3-2*r),du=Math.sin(Math.PI*r);C.night=n;
  cT.copy(C_DT).lerp(C_NT,n).lerp(C_KT,du*.6);cB.copy(C_DB).lerp(C_NB,n).lerp(C_KB,du*.75);
  const U=sky.material.uniforms;U.top.value.copy(cT);U.bot.value.copy(cB);scene.background.copy(cB);scene.fog.color.copy(cB);
  hemi.intensity=.8-.5*n;sun.intensity=1.05-.93*n;sun.color.copy(C_SUN).lerp(C_SUNK,du*.7);
