@@ -143,7 +143,7 @@ h1,h2{font:400 clamp(40px,8vw,62px)/1.05 "Secular One",Rubik,sans-serif;margin:0
 body:not(.foot) #wpnB{display:none}
 #runB{right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 6px);width:clamp(84px,15vmin,104px);height:clamp(84px,15vmin,104px);font-size:17px;font-weight:800;color:#fff;background:#1fa35a;border-color:#0b4d2a;line-height:1.05}#runB.on{background:#ffb020;border-color:#7a4d00;transform:scale(1.08)}
 #carB{left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(84px,15vmin,104px) + 22px);width:auto;height:46px;border-radius:23px;padding:0 18px;font-size:16px;font-weight:800;color:#fff;background:#2a8cff;border-color:#0d3a6e;white-space:nowrap}
-#hpH{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}.hpb{display:block;width:76px;height:10px;border-radius:5px;background:#3a1b1e;overflow:hidden}#hpI,#hunI,#slpI{display:block;height:100%;width:100%;background:#2ecc71;transition:width .15s}#hunI{background:#ff9f43}#hunH,#slpH{white-space:nowrap}#slpI{background:#8e7dff}
+#hpH{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}.hpb{display:block;width:76px;height:10px;border-radius:5px;background:#3a1b1e;overflow:hidden}#hpI,#hunI,#slpI{display:block;height:100%;width:100%;background:#2ecc71;transition:width .15s}#hunI{background:#ff9f43}#hunH,#slpH{white-space:nowrap;display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px}#needs{position:fixed;right:max(12px,env(safe-area-inset-right));top:128px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;z-index:4}#needs [hidden]{display:none!important}#slpI{background:#8e7dff}
 #hurtFx{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#ff1a1acc 100%)}
 #atmOv,#gunOv,#buyOv,#misOv{z-index:6;background:linear-gradient(#0d111744,#0d111788)}
 #atmBar{position:relative;height:34px;border-radius:17px;background:linear-gradient(90deg,#c0392b,#e67e22 30%,#e67e22 70%,#c0392b);margin:16px 0 18px;box-shadow:inset 0 2px 6px #0008}
@@ -213,12 +213,12 @@ body.foot.touch #joy{display:block}
 </div>
 
 <div id="hud" hidden>
- <div class="lcol"><div class="pill" id="coinsH"><span class="coin"></span><span id="coinsV">0</span></div><div class="pill" id="hotH" hidden title="כסף חם · Hot money"></div><div class="pill" id="todH" hidden></div><div class="pill" id="dmgH"><small>רכב</small><i></i><i></i><i></i><i></i><i></i></div><div class="pill" id="hpH" hidden>❤<span class="hpb"><i id="hpI"></i></span></div><div class="pill" id="hunH" hidden title="רעב · Hunger">🍔<span class="hpb"><i id="hunI"></i></span></div><div class="pill" id="slpH" hidden title="שינה · Sleep">😴<span class="hpb"><i id="slpI"></i></span></div><div class="pill" id="fuelH" hidden>⛽<span class="hpb"><i id="fuelI"></i></span></div></div>
+ <div id="needs"><div class="pill" id="hpH" hidden>❤<span class="hpb"><i id="hpI"></i></span></div><div class="pill" id="hunH" hidden title="רעב · Hunger">🍔<span class="hpb"><i id="hunI"></i></span></div><div class="pill" id="slpH" hidden title="שינה · Sleep">😴<span class="hpb"><i id="slpI"></i></span></div></div><div class="lcol"><div class="pill" id="coinsH"><span class="coin"></span><span id="coinsV">0</span></div><div class="pill" id="hotH" hidden title="כסף חם · Hot money"></div><div class="pill" id="todH" hidden></div><div class="pill" id="dmgH"><small>רכב</small><i></i><i></i><i></i><i></i><i></i></div><div class="pill" id="fuelH" hidden>⛽<span class="hpb"><i id="fuelI"></i></span></div></div>
  <div class="pill spd"><b id="spdV">0</b><small>קמ״ש · הילוך <span id="gearV">1</span> · <span id="dstV">0.00</span> ק״מ</small></div>
  <div class="tbtns">
   <button class="tbtn" id="muteB" aria-label="צליל">צליל</button>
   <button class="tbtn" id="viewB">מצלמה</button>
-  <button class="tbtn g" id="garB">מוסך</button><button class="tbtn" id="wpnB" hidden></button><button class="tbtn" id="achB" hidden>🏆</button><button class="tbtn" id="bagB" hidden>🎒</button><button class="tbtn" id="radB" hidden>📻</button><button class="tbtn" id="exitB" hidden style="background:#d92b2b;color:#fff">יציאה מהעיר</button>
+  <button class="tbtn g" id="garB">מוסך</button><button class="tbtn" id="quitB" hidden style="background:#d92b2b;color:#fff">🏠 יציאה</button><button class="tbtn" id="wpnB" hidden></button><button class="tbtn" id="achB" hidden>🏆</button><button class="tbtn" id="bagB" hidden>🎒</button><button class="tbtn" id="radB" hidden>📻</button><button class="tbtn" id="exitB" hidden style="background:#d92b2b;color:#fff">יציאה מהעיר</button>
  </div>
 </div>
 
@@ -265,7 +265,7 @@ body.foot.touch #joy{display:block}
   <h1>טורבו כביש</h1>
   <p>נוסעים בלי סוף, עוקפים צמוד, קופצים מרמפות ואוספים מטבעות. במרוץ מתחרים נגד 10 נהגים במרוץ של כ־3 דקות. במוסך קונים רכבים, צבעים, גלגלים, מדבקות וצופרים.</p>
   <div id="misS"></div>
-  <div class="row"><button class="big" id="goB">סע!</button><button class="big" id="raceB" style="background:#ffd000;box-shadow:0 5px 0 #a88900">מרוץ</button><button class="big" id="cityB" style="background:#8b5cf6;box-shadow:0 5px 0 #5b34b8;color:#fff">מעבר לעיר</button><button class="sec" id="gar2">מוסך</button></div>
+  <div class="row"><button class="big" id="goB">סע!</button><button class="big" id="raceB" style="background:#ffd000;box-shadow:0 5px 0 #a88900">מרוץ</button><button class="big" id="cityB" style="background:#8b5cf6;box-shadow:0 5px 0 #5b34b8;color:#fff">מעבר לעיר</button><button class="big" id="vrB" style="background:#14b8a6;box-shadow:0 5px 0 #0b7c70;color:#fff">🥽 מצב VR</button><button class="sec" id="gar2">מוסך</button></div>
   <div class="row diff" id="diffRow" hidden><button class="big e" data-d="easy">קל</button><button class="big n" data-d="normal">רגיל</button><button class="big h" data-d="hard">קשה</button></div>
   <div class="row" style="margin-top:12px"><button class="gfx" id="gfxB">גרפיקה: גבוהה</button><button class="gfx" id="jrnB">📖 יומן</button><button class="gfx" id="langB">English</button><button class="inst" id="instB" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>התקנה בטלפון</button></div>
   <p class="hint">מחשב: חיצים או WASD לנהיגה, N או Shift לבוסט, H לצופר, C למצלמה, G למוסך.<br>טלפון: גוררים את ההגה משמאל, גז וברקס מימין. הכי טוב לסובב את הטלפון לרוחב.</p>
@@ -997,7 +997,7 @@ const K={gas:0,brk:0,l:0,r:0,steer:0},T={gas:0,brk:0,wheel:0,active:false};
 let combo=0,lastNear=-9,coinCd=2,hornT=-9,crashKind='boom';
 function buildPlayer(){disposeCar(pc);const s=setupOf(S.car);pc=playerCar(S.car,s.p,s.w,s.k);scene.add(pc);pcV={y:0,vy:0,rx:0,rz:0}}
 function show(id,on){$(id).hidden=!on}
-function ui(){const d=state==='drive'||state==='city';show('garB',state==='drive');show('exitB',state==='city');show('mmap',state==='city');if(state!=='city')show('robB',false);show('hud',d);show('ctl',d);show('copFx',d);show('startOv',state==='menu');show('overOv',(state==='crash'||state==='cityover')&&overShown);show('gar',state==='garage'||state==='studio');show('wpnB',state==='city');show('hpH',state==='city');show('hunH',state==='city');show('slpH',state==='city');if(state!=='city')show('carB',false);show('cock',d&&view==='in');
+function ui(){const d=state==='drive'||state==='city';show('garB',state==='drive');$('vrB').textContent=CT('🥽 מצב VR','🥽 VR mode');show('quitB',state==='drive');$('quitB').textContent=CT('🏠 יציאה','🏠 Exit');show('exitB',state==='city');show('mmap',state==='city');if(state!=='city')show('robB',false);show('hud',d);show('ctl',d);show('copFx',d);show('startOv',state==='menu');show('overOv',(state==='crash'||state==='cityover')&&overShown);show('gar',state==='garage'||state==='studio');show('wpnB',state==='city');show('hpH',state==='city');show('hunH',state==='city');show('slpH',state==='city');if(state!=='city')show('carB',false);show('cock',d&&view==='in');
  show('raceP',d&&(mode==='race'||mode==='city'));if(!d){show('copP',false);show('pop',false)}
  if(state==='menu')$('misS').innerHTML=misHTML();if((state==='crash'||state==='cityover')&&overShown)$('misO').innerHTML=misHTML()}
 function resetWorld(){dist=0;night=0;wr=wf=tr=tf=0;wKind='clear';nextW=1200;biome=0;GRASS.color.setHex(BIOME[0].g);MTM.forEach((m,i)=>m.color.setHex(BIOME[0].m[i]));
@@ -1011,6 +1011,7 @@ function showOver(){overShown=true;$('oMore').hidden=mode==='city';$('oDist').te
  $('oOver').textContent=RS.over;$('oNear').textContent=RS.near;$('oJump').textContent=Math.round(RS.jump);$('oTop').textContent=Math.round(RS.top*3.6);
  const tot=Math.floor(runCoins),el=$('oCoins');el.classList.add('cnt');let k=0;const n=Math.min(30,Math.max(1,Math.ceil(tot/8)));clearInterval(cntT);el.textContent='+0';
  cntT=setInterval(()=>{k++;el.textContent='+'+Math.round(tot*Math.min(1,k/n));if(k%2&&tot)ding(1400+k*12);if(k>=n){clearInterval(cntT);el.classList.remove('cnt')}},40);ui()}
+function quitRun(){if(state!=='drive')return;const km=dist/1000;if(mode!=='race'&&km>S.best)S.best=km;if(COP.on)COP.on=false;P.boost=false;persist();toast(CT('חזרתם למסך הבית · המטבעות נשמרו','Back home · your coins are saved'));toMenu()}
 function toMenu(){state='menu';mode='free';Object.assign(P,{x:1.75,v:0,steer:0,yaw:0});resetWorld();buildPlayer();ui()}
 let popT=0;function popup(m,big){const el=$('pop');el.textContent=m;el.hidden=false;el.classList.toggle('big',!!big);el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>el.hidden=true,1100)}
 function raceEnd(){const pl=placeNow(),rw=Math.round([500,300,200,120,80,60,40,25,15,10,5][pl-1]*DIFF[raceDiff].rw);state='crash';crashKind='race';crashT=0;overShown=false;P.boost=false;
@@ -1075,7 +1076,7 @@ $('nitroB').addEventListener('pointerdown',e=>{e.preventDefault();nitro()});$('r
 document.addEventListener('contextmenu',e=>e.preventDefault());
 function toggleView(){view=view==='out'?'in':'out';ui()}
 $('viewB').onclick=toggleView;$('garB').onclick=openGarage;$('gar2').onclick=openGarage;$('gar3').onclick=openGarage;
-$('goB').onclick=()=>startRun('free');$('cityB').onclick=()=>startRun('city');$('exitB').onclick=()=>{exitCity();toMenu()};
+$('goB').onclick=()=>startRun('free');$('cityB').onclick=()=>startRun('city');$('exitB').onclick=()=>{exitCity();toMenu()};$('quitB').onclick=quitRun;
 $('robB').addEventListener('pointerdown',e=>{e.preventDefault();doAction()});$('carB').addEventListener('pointerdown',e=>{e.preventDefault();toggleCar()});$('wpnB').onclick=nextGun;
 $('atmGo').addEventListener('pointerdown',e=>{e.preventDefault();atmPress()});$('atmX').onclick=closeATM;$('gunX').onclick=closeGun;$('misX').onclick=closeMis;$('misL').onclick=misClick;$('buyX').onclick=closeBuy;$('buyAd').onclick=()=>{const i=CITY.buyI;watchAd(i,()=>{if(S.cars.includes(i))closeBuy();else $('buyAd').textContent='📺 '+CT('פרסומות','Ads')+' '+adsSeen(i)+'/3'})};$('buyGo').onclick=buyGo;$('gunL').onclick=gunClick;
 $('raceB').onclick=()=>{$('diffRow').hidden=!$('diffRow').hidden};$('diffRow').onclick=e=>{const b=e.target.closest('[data-d]');if(b)startRun('race',b.dataset.d)};$('againB').onclick=()=>startRun(mode);
@@ -3406,7 +3407,7 @@ function step(dt){
  if(drive&&v>45){const k=Math.min(1,(v-45)/120)*(P.boost?.06:.03);cam.position.x+=rnd(-k,k);cam.position.y+=rnd(-k,k)}
  if(shake>.01){cam.position.x+=rnd(-1,1)*shake*.35;cam.position.y+=rnd(-1,1)*shake*.25;shake*=Math.pow(.05,dt)}
  const f=baseFov+(state==='menu'?0:Math.min(13,v*.1)+(P.boost?8:0));if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}
- sky.position.copy(cam.position);sun.position.set(P.x-30,60,10);sun.target.position.set(P.x,0,-14);
+ if(XRV.on)vrStep(dt);sky.position.copy(XRV.on?XRV.rig.position:cam.position);sun.position.set(P.x-30,60,10);sun.target.position.set(P.x,0,-14);
  stepRain(dt,v);
  // HUD
  if(drive){const k=Math.round(v*3.6);$('spdV').textContent=k;$('cspd').textContent=k+' · '+P.gear;$('gearV').textContent=P.gear;$('dstV').textContent=(dist/1000).toFixed(2);$('coinsV').textContent=Math.floor(S.coins);
@@ -3421,7 +3422,7 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='garage'||state==='studio'){if(state==='studio'&&stH){stH.g.rotation.y+=dt*.6;animHuman(stH,0,dt,{aim:S.gun>0});disc.rotation.y=stH.g.rotation.y}else if(gCar){gCar.rotation.y+=dt*.5;animFace(gCar,dt,{});disc.rotation.y=gCar.rotation.y}engineSound(false);R3.render(gScene,gcam)}
  else{try{(state==='city'||state==='cityover'?cityStep:step)(dt)}catch(e){console.error(e);engineSound(false)}R3.render(scene,cam)}
- requestAnimationFrame(loop)}
+ if(!XRV.on)requestAnimationFrame(loop)}
 // sound off when the game is hidden (another app, home screen, locked phone); back on when you return
 function quiet(){if(!AC)return;engineSound(false);try{AC.suspend()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else if(AC){try{AC.resume()}catch(e){}}});addEventListener('pagehide',quiet);
@@ -3469,6 +3470,38 @@ function checkBonus(){const today=dayOf(Date.now()),b=S.bonus||{d:'',s:0};if(b.d
  $('bonusB').onclick=()=>{S.bonus={d:today,s};S.coins+=amt;persist();$('bonusOv').hidden=true;chord();toast((LANG==='en'?'Daily bonus +':'בונוס יומי +')+amt,1);const gc=$('coinsV');if(gc)gc.textContent=Math.floor(S.coins)}}
 checkBonus();
 if(location.hostname==="localhost")window.__dbg={P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
+/* --- VR mode (WebXR): highway driving in a headset. Right trigger gas, left trigger brake, stick steers, A boost, B leaves VR --- */
+const XRV={on:false,ok:false,rig:new THREE.Group(),hud:null,hc:null,ht:0,rx:0,pv:{}};
+scene.add(XRV.rig);
+{const c=document.createElement('canvas');c.width=512;c.height=256;XRV.hc=c;const m=new THREE.Mesh(new THREE.PlaneGeometry(.56,.28),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=999;m.position.set(0,-.42,-.9);m.rotation.x=-.4;m.visible=false;XRV.hud=m;XRV.rig.add(m)}
+if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{XRV.ok=ok}).catch(()=>{});
+function vrStart(){
+ if(!navigator.xr||!XRV.ok){toast(CT('מצב VR עובד רק בדפדפן של משקפי VR (למשל Meta Quest). פתחו שם את turboroad.github.io','VR mode works only in a VR headset browser (e.g. Meta Quest). Open turboroad.github.io there'));return}
+ navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(async s=>{audio();R3.xr.enabled=true;R3.xr.setReferenceSpaceType('local');await R3.xr.setSession(s);
+  XRV.on=true;XRV.rig.add(cam);cam.position.set(0,0,0);cam.rotation.set(0,0,0);XRV.hud.visible=true;XRV.rx=0;view='out';s.addEventListener('end',vrEnd);startRun('free');R3.setAnimationLoop(loop)})
+ .catch(()=>toast(CT('לא הצלחנו לפתוח VR','Could not start VR')))}
+function vrEnd(){if(!XRV.on)return;XRV.on=false;R3.setAnimationLoop(null);R3.xr.enabled=false;XRV.rig.remove(cam);XRV.hud.visible=false;T.active=false;T.wheel=0;T.gas=T.brk=0;last=performance.now();requestAnimationFrame(loop);resize();if(state==='drive'||state==='crash'){if(state==='drive')quitRun();else toMenu()}}
+function vrEdge(k,on){const was=XRV.pv[k];XRV.pv[k]=on;return on&&!was}
+function vrStep(dt){const s=R3.xr.getSession();if(!s)return;
+ XRV.rx+=(P.x*.85-XRV.rx)*Math.min(1,dt*3);XRV.rig.position.set(XRV.rx,2.3+P.y*.5,5.4);
+ let g=0,b=0,st=0,A=false,B=false;
+ for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const bt=gp.buttons,ax=gp.axes,v=i=>bt[i]?bt[i].value||(bt[i].pressed?1:0):0;
+  const sx=ax.length>=4?ax[2]:(ax[0]||0);if(Math.abs(sx)>Math.abs(st))st=sx;
+  if(src.handedness==='left'){b=Math.max(b,v(0));B=B||v(5)>.5}else{g=Math.max(g,v(0));A=A||v(4)>.5;B=B||v(5)>.5}
+  if(src.handedness==='left'&&v(4)>.5)A=true}
+ if(Math.abs(st)<.12)st=0;
+ if(state==='drive'){T.active=true;T.wheel=clamp(st*1.1,-1,1);T.gas=g>.15;T.brk=b>.15;if(vrEdge('A',A))nitro()}
+ else{T.gas=T.brk=0;if(state==='crash'&&crashT>1&&vrEdge('g',g>.5))startRun('free')}
+ XRV.pv.g=g>.5;if(state==='drive')XRV.pv.A=A;
+ if(vrEdge('B',B)){s.end();return}
+ XRV.ht-=dt;if(XRV.ht<=0){XRV.ht=.15;vrHud()}}
+function vrHud(){const c=XRV.hc,x=c.getContext('2d');x.clearRect(0,0,512,256);x.fillStyle='rgba(10,14,30,.74)';x.beginPath();if(x.roundRect)x.roundRect(6,6,500,244,30);else x.rect(6,6,500,244);x.fill();
+ x.fillStyle='#fff';x.textAlign='center';x.direction=LANG==='en'?'ltr':'rtl';
+ if(state==='crash'){x.font='bold 58px sans-serif';x.fillText(crashKind==='cop'?CT('נתפסתם!','Caught!'):CT('בום!','Crash!'),256,82);x.font='bold 30px sans-serif';x.fillText(CT('הדק ימני: עוד נסיעה','Right trigger: drive again'),256,152);x.fillText(CT('כפתור B: יציאה מ-VR','B button: leave VR'),256,204)}
+ else{x.font='bold 92px sans-serif';x.fillText(String(Math.round(P.v*3.6)),256,108);x.font='bold 28px sans-serif';x.fillText(CT('קמ״ש','km/h')+'  ·  '+Math.floor(S.coins)+CT(' מטבעות',' coins')+'  ·  '+(dist/1000).toFixed(2)+CT(' ק״מ',' km'),256,160);
+  x.fillStyle=P.nitro>=.15?'#3ad0ff':'#556';x.fillRect(106,196,300*clamp(P.nitro,0,1),24);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(106,196,300,24);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.fillText(CT('A: בוסט · B: יציאה','A: boost · B: exit'),256,244)}
+ XRV.hud.material.map.needsUpdate=true}
+$('vrB').onclick=vrStart;
 requestAnimationFrame(loop);
 }
 </script>
