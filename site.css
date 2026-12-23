@@ -25,3 +25,4 @@ th{color:#9aa6b4;font-weight:600}td small{color:#9aa6b4}
 footer{border-top:1px solid #232a34;color:#9aa6b4;font-size:14px}
 footer .fw{max-width:920px;margin:auto;padding:20px 16px;display:flex;flex-wrap:wrap;gap:6px 16px}
 footer a{color:#9aa6b4}
+figure{margin:20px 0}figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #232a34}figcaption{color:#9aa6b4;font-size:14px;margin-top:6px}

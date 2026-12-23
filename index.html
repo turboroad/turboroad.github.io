@@ -7,8 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turbo Road · טורבו כביש: free 3D driving game</title>
 <meta name="description" content="Turbo Road is a free 3D driving game in your browser: an endless highway, races against 10 drivers, police chases and an open city with jobs, a bank and a boat. No download.">
-<link rel="alternate" hreflang="he" href="https://turboroad.github.io/how-to-play.html">
-<link rel="alternate" hreflang="en" href="https://turboroad.github.io/en/how-to-play.html">
+<link rel="canonical" href="https://turboroad.github.io/">
+<meta property="og:title" content="Turbo Road: free 3D driving game">
+<meta property="og:description" content="An endless highway, races against 10 drivers and an open city with jobs, a bank and a boat. Free in the browser, no download.">
+<meta property="og:image" content="https://turboroad.github.io/img/highway.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d1117">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -193,6 +195,20 @@ body.foot.touch #joy{display:block}
 }
 @media(max-height:500px) and (min-width:761px){#gpanel{width:360px}}
 @media(prefers-reduced-motion:reduce){.big:active{transform:none}}
+
+/* v25 layout: thumbs bottom, info top, needs beside the map */
+.tbtn.ic{padding:0 12px;font-size:19px;min-width:44px}
+.lcol{display:grid;grid-template-columns:auto auto;gap:6px;align-items:start;flex:none}.lcol>.pill{white-space:nowrap}
+.lcol>[hidden]{display:none!important}
+body.foot .spd,body.foot #dmgH{display:none}
+#needs{right:auto!important;left:max(12px,env(safe-area-inset-left));top:62px;gap:3px;align-items:stretch!important;z-index:2}
+#needs .pill{padding:3px 8px;font-size:12px;line-height:1;gap:6px;border-radius:9px;background:#14171cd0;justify-content:flex-start}
+#needs .hpb{width:62px;height:7px}
+#carB{bottom:max(14px,env(safe-area-inset-bottom));height:42px}
+#robB:not([hidden])~#carB{bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(84px,15vmin,104px) + 14px)}
+@media(max-width:640px){.lcol{grid-template-columns:auto}.tbtns{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:6px}.tbtns .tbtn{height:40px}.spd small{display:none}#carB,#robB:not([hidden])~#carB{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px)}}
+.sAbout{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff1f;text-align:start;font-size:14px;line-height:1.55;color:#c9d3de;user-select:text;-webkit-user-select:text}.sAbout h2{font:800 19px/1.3 Rubik,system-ui,sans-serif;margin:4px 0 6px;color:#fff;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0}.sAbout h3{text-shadow:none}.sAbout h3{font-size:15px;margin:12px 0 2px;color:#ffb347}.sAbout p{margin:4px 0}.sAbout a{color:#9ecbff}
+html[lang=en] .ab-he,html:not([lang=en]) .ab-en{display:none}
 </style>
 </head>
 <body>
@@ -216,8 +232,8 @@ body.foot.touch #joy{display:block}
  <div id="needs"><div class="pill" id="hpH" hidden>❤<span class="hpb"><i id="hpI"></i></span></div><div class="pill" id="hunH" hidden title="רעב · Hunger">🍔<span class="hpb"><i id="hunI"></i></span></div><div class="pill" id="slpH" hidden title="שינה · Sleep">😴<span class="hpb"><i id="slpI"></i></span></div></div><div class="lcol"><div class="pill" id="coinsH"><span class="coin"></span><span id="coinsV">0</span></div><div class="pill" id="hotH" hidden title="כסף חם · Hot money"></div><div class="pill" id="todH" hidden></div><div class="pill" id="dmgH"><small>רכב</small><i></i><i></i><i></i><i></i><i></i></div><div class="pill" id="fuelH" hidden>⛽<span class="hpb"><i id="fuelI"></i></span></div></div>
  <div class="pill spd"><b id="spdV">0</b><small>קמ״ש · הילוך <span id="gearV">1</span> · <span id="dstV">0.00</span> ק״מ</small></div>
  <div class="tbtns">
-  <button class="tbtn" id="muteB" aria-label="צליל">צליל</button>
-  <button class="tbtn" id="viewB">מצלמה</button>
+  <button class="tbtn ic" id="muteB" aria-label="Sound" title="Sound">🔊</button>
+  <button class="tbtn ic" id="viewB" aria-label="Camera" title="Camera">🎥</button>
   <button class="tbtn g" id="garB">מוסך</button><button class="tbtn" id="quitB" hidden style="background:#d92b2b;color:#fff">🏠 יציאה</button><button class="tbtn" id="wpnB" hidden></button><button class="tbtn" id="achB" hidden>🏆</button><button class="tbtn" id="bagB" hidden>🎒</button><button class="tbtn" id="radB" hidden>📻</button><button class="tbtn" id="exitB" hidden style="background:#d92b2b;color:#fff">יציאה מהעיר</button>
  </div>
 </div>
@@ -270,6 +286,36 @@ body.foot.touch #joy{display:block}
   <div class="row" style="margin-top:12px"><button class="gfx" id="gfxB">גרפיקה: גבוהה</button><button class="gfx" id="jrnB">📖 יומן</button><button class="gfx" id="langB">English</button><button class="inst" id="instB" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>התקנה בטלפון</button></div>
   <p class="hint">מחשב: חיצים או WASD לנהיגה, N או Shift לבוסט, H לצופר, C למצלמה, G למוסך.<br>טלפון: גוררים את ההגה משמאל, גז וברקס מימין. הכי טוב לסובב את הטלפון לרוחב.</p>
   <nav class="slinks" id="sLinks"><a href="how-to-play.html">📘 איך משחקים</a> <a href="cars.html">🚗 כל המכוניות</a> <a href="characters.html">👤 דמויות</a> <a href="city.html">🏙️ מדריך העיר</a> <a href="tips.html">💡 טיפים</a> <a href="devlog.html">📝 יומן פיתוח</a> <a href="about.html">ℹ️ אודות</a> <a href="privacy.html">🔒 פרטיות</a></nav>
+  <article class="sAbout ab-en" lang="en" dir="ltr">
+   <h2>About Turbo Road</h2>
+   <p>Turbo Road is a free 3D driving game that runs right here in your browser, on phones, tablets, computers and VR headsets. There is nothing to download and no sign-up: press a button and you are driving.</p>
+   <h3>🛣️ The endless highway</h3>
+   <p>Drive as far as you can on a highway that never ends. Pass other cars as close as you dare to fill your boost, jump off ramps, collect coins and dodge falling crates, roadworks, rain, fog and night. Fast cars get the attention of the police.</p>
+   <h3>🏁 Races</h3>
+   <p>About three minutes against 10 drivers, on easy, normal or hard. The higher you finish, the bigger the prize.</p>
+   <h3>🏙️ An open city</h3>
+   <p>Walk, drive and sail around a whole city with a sea, a bridge and a beach. Work as a taxi driver, pizza rider, firefighter, paramedic, bus driver or police officer. Keep your money in the bank, buy a villa with a pool, jump off the tower with a parachute, and keep an eye on your health, hunger and sleep. Cause trouble and up to three police stars, cars and a helicopter come after you.</p>
+   <h3>🔧 The garage</h3>
+   <p>Spend your coins on 13 cars, 13 paints, 7 wheel sets, stickers, horns and engine, turbo and grip upgrades. In the city there are also 17 characters and 8 weapons.</p>
+   <h3>📖 Every day something new</h3>
+   <p>Three daily missions, a daily bonus that grows to 500 coins, and 31 achievements worth 9,600 coins in total. Your progress is saved on your own device, and after the first visit the game also works offline.</p>
+   <p>Guides: <a href="en/how-to-play.html">how to play</a> · <a href="en/cars.html">all cars</a> · <a href="en/city.html">city guide</a> · <a href="en/weapons.html">weapons</a> · <a href="en/garage.html">garage</a> · <a href="en/achievements.html">achievements</a> · <a href="en/vr.html">VR mode</a> · <a href="en/faq.html">FAQ</a></p>
+  </article>
+  <article class="sAbout ab-he" lang="he" dir="rtl">
+   <h2>על טורבו כביש</h2>
+   <p>טורבו כביש הוא משחק נהיגה תלת־ממדי בחינם שרץ ישר כאן בדפדפן, בטלפון, בטאבלט, במחשב ובמשקפי VR. אין מה להוריד ואין הרשמה: לוחצים על כפתור ונוסעים.</p>
+   <h3>🛣️ הכביש המהיר בלי סוף</h3>
+   <p>נוסעים הכי רחוק שאפשר על כביש שלא נגמר. עוקפים מכוניות הכי צמוד שמעזים כדי למלא בוסט, קופצים מרמפות, אוספים מטבעות ומתחמקים מארגזים נופלים, עבודות בכביש, גשם, ערפל ולילה. רכבים מהירים מושכים את תשומת הלב של המשטרה.</p>
+   <h3>🏁 מרוצים</h3>
+   <p>בערך שלוש דקות נגד 10 נהגים, ברמה קלה, רגילה או קשה. ככל שמסיימים גבוה יותר, הפרס גדול יותר.</p>
+   <h3>🏙️ עיר פתוחה</h3>
+   <p>הולכים, נוסעים ומפליגים בעיר שלמה עם ים, גשר וחוף. עובדים כנהגי מונית, שליחי פיצה, כבאים, פרמדיקים, נהגי אוטובוס או שוטרים. שומרים כסף בבנק, קונים וילה עם בריכה, קופצים במצנח מהמגדל, ושומרים על חיים, רעב ושינה. עושים בלגן, ועד שלושה כוכבי משטרה, ניידות ומסוק באים אחריכם.</p>
+   <h3>🔧 המוסך</h3>
+   <p>מבזבזים מטבעות על 13 רכבים, 13 צבעים, 7 סוגי גלגלים, מדבקות, צופרים ושדרוגי מנוע, טורבו ואחיזה. בעיר יש גם 17 דמויות ו־8 נשקים.</p>
+   <h3>📖 כל יום משהו חדש</h3>
+   <p>שלוש משימות יומיות, בונוס יומי שגדל עד 500 מטבעות, ו־31 הישגים ששווים 9,600 מטבעות בסך הכול. ההתקדמות נשמרת במכשיר שלכם, ואחרי הביקור הראשון המשחק עובד גם בלי אינטרנט.</p>
+   <p>מדריכים: <a href="how-to-play.html">איך משחקים</a> · <a href="cars.html">כל המכוניות</a> · <a href="city.html">מדריך העיר</a> · <a href="weapons.html">נשקים</a> · <a href="garage.html">מוסך</a> · <a href="achievements.html">הישגים</a> · <a href="vr.html">מצב VR</a> · <a href="faq.html">שאלות נפוצות</a></p>
+  </article>
   <div class="ver">v2.0</div>
  </div>
 </div>
@@ -342,7 +388,7 @@ if(LANG==='en'){
  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const t=n.nodeValue.trim();if(t&&EN[t])n.nodeValue=n.nodeValue.replace(t,EN[t])}
  document.querySelectorAll('[aria-label],[placeholder]').forEach(e=>{for(const a of['aria-label','placeholder']){const v=e.getAttribute(a);if(v&&EN[v])e.setAttribute(a,EN[v])}})}
 $('jrnB').textContent=LANG==='en'?'📖 Journal':'📖 יומן';$('jrnB').onclick=()=>openJrn();$('jrnX').onclick=()=>{$('jrnOv').hidden=true};
-{const P=LANG==='en'?'en/':'',T=LANG==='en'?[['how-to-play','📘 How to play'],['cars','🚗 All cars'],['characters','👤 Characters'],['city','🏙️ City guide'],['tips','💡 Tips'],['devlog','📝 Dev log'],['about','ℹ️ About'],['privacy','🔒 Privacy']]:[['how-to-play','📘 איך משחקים'],['cars','🚗 כל המכוניות'],['characters','👤 דמויות'],['city','🏙️ מדריך העיר'],['tips','💡 טיפים'],['devlog','📝 יומן פיתוח'],['about','ℹ️ אודות'],['privacy','🔒 פרטיות']];
+{const P=LANG==='en'?'en/':'',T=LANG==='en'?[['how-to-play','📘 How to play'],['cars','🚗 All cars'],['characters','👤 Characters'],['city','🏙️ City guide'],['weapons','🔫 Weapons'],['garage','🔧 Garage'],['achievements','🏆 Achievements'],['vr','🥽 VR'],['faq','❓ FAQ'],['tips','💡 Tips'],['devlog','📝 Dev log'],['about','ℹ️ About'],['contact','✉️ Contact'],['privacy','🔒 Privacy']]:[['how-to-play','📘 איך משחקים'],['cars','🚗 כל המכוניות'],['characters','👤 דמויות'],['city','🏙️ מדריך העיר'],['tips','💡 טיפים'],['weapons','🔫 נשקים'],['garage','🔧 מוסך'],['achievements','🏆 הישגים'],['vr','🥽 VR'],['faq','❓ שאלות נפוצות'],['devlog','📝 יומן פיתוח'],['about','ℹ️ אודות'],['contact','✉️ צור קשר'],['privacy','🔒 פרטיות']];
  $('sLinks').innerHTML=T.map(q=>`<a href="${P}${q[0]}.html">${q[1]}</a>`).join(' ')}
 $('langB').textContent=LANG==='en'?'עברית':'English';$('langB').onclick=()=>{try{localStorage.setItem('turbo-road-lang',LANG==='en'?'he':'en')}catch(e){}location.reload()};
 if(!window.THREE){$('loading').textContent=L('לא הצלחתי לטעון את המשחק. נסו לרענן.');throw new Error('no three')}
@@ -1084,7 +1130,7 @@ $('raceB').onclick=()=>{$('diffRow').hidden=!$('diffRow').hidden};$('diffRow').o
 $('gfxB').textContent=L('גרפיקה: ')+(COMIC?L('קומיקס 🎨'):HQ?L('גבוהה'):L('רגילה'));$('gfxB').onclick=()=>{try{localStorage.setItem(GFXK,COMIC?'low':HQ?'comic':'high')}catch(e){}location.reload()};
 $('achB').onclick=()=>openAch();$('bagB').onclick=()=>{if(state==='city')bagOpen()};$('eatB').addEventListener('pointerdown',e=>{e.preventDefault();bagEat()});$('radB').onclick=()=>{if(state==='city')radioNext()};{const b=$('dbB'),up=()=>{CITY.fire=false};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='city'&&!CITY.foot){try{b.setPointerCapture(e.pointerId)}catch(_){};CITY.fire=true}});b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
 $('cv').addEventListener('pointerdown',e=>{const C=CITY;if(state==='city'&&!C.foot&&!C.boat&&!C.ui&&e.pointerType==='mouse'&&e.button===0&&(S.gun||0)>0)C.fire=true});
-$('muteB').onclick=()=>{muted=!muted;$('muteB').textContent=muted?L('שקט'):L('צליל')};
+$('muteB').onclick=()=>{muted=!muted;$('muteB').textContent=muted?'🔇':'🔊'};
 
 /* ---------- garage ---------- */
 let gCar=null,gTab='cars',prev={car:0,p:0,w:0,k:0},gFrom='menu';
@@ -2002,7 +2048,13 @@ function drawMM(){const cv=$('mmap'),x=cv.getContext('2d'),C=CITY,VH=170,s=300/(
  {const H=C.heli;if(H&&H.on){x.fillStyle='rgba(255,240,170,.45)';x.beginPath();x.arc(M(H.sx),N(H.sz),7*s,0,7);x.fill();x.font='18px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🚁',clamp(M(H.x),10,290),clamp(N(H.z),10,290))}}x.save();x.translate(150,150);x.rotate(Math.atan2(-Math.cos(C.h),-Math.sin(C.h)));x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(11,0);x.lineTo(-7,-7);x.lineTo(-3,0);x.lineTo(-7,7);x.closePath();x.stroke();x.fill();x.restore()}
 
 /* --- enter, leave, crash --- */
-function setFootUI(){const f=CITY.on&&CITY.foot;$('runB').hidden=!f;$('rlB').hidden=!f||!WPN[S.gun||0].mag;$('fuelH').hidden=!(CITY.on&&!CITY.foot&&!CITY.boat);if(!f)CITY.run=false;$('runB').textContent=CT('🏃 ריצה','🏃 Run');document.body.classList.toggle('foot',f);document.body.classList.toggle('touch',TOUCH);$('hornB').textContent=f?CT('יריה','Shoot'):L('צופר');$('nitroB').textContent=f?CT('ריצה','Sprint'):L('בוסט');wpnLbl()}
+function hudLay(){const mm=$('mmap'),nd=$('needs');if(!mm||mm.hidden)return;const W=innerWidth;let top=0;
+ for(const s of ['.lcol','.tbtns','.spd']){const el=$('hud').querySelector(s);if(!el)continue;const r=el.getBoundingClientRect();if(r.height&&r.left<170)top=Math.max(top,r.bottom)}
+ top=Math.round((top||50)+8);let lim=innerHeight-20;for(const id of ['joy','wheel']){const el=$(id);if(el){const r=el.getBoundingClientRect();if(r.height&&getComputedStyle(el).display!=='none')lim=Math.min(lim,r.top)}}
+ const sz=Math.round(clamp(lim-top-10,70,120)),lf=Math.round(mm.getBoundingClientRect().left)||12;
+ const st=mm.style;if(st.top!==top+'px'){st.top=top+'px'}if(st.width!==sz+'px'){st.width=st.height=sz+'px'}
+ const tall=innerHeight>innerWidth;nd.style.top=(tall?top+sz+6:top)+'px';nd.style.left=(tall?lf:lf+sz+8)+'px'}
+function setFootUI(){const f=CITY.on&&CITY.foot;$('runB').hidden=!f;$('rlB').hidden=!f||!WPN[S.gun||0].mag;$('fuelH').hidden=!(CITY.on&&!CITY.foot&&!CITY.boat);if(!f)CITY.run=false;$('runB').textContent=CT('🏃 ריצה','🏃 Run');document.body.classList.toggle('foot',f);CITY.hint0=CITY.t||0;setTimeout(hudLay,60);document.body.classList.toggle('touch',TOUCH);$('hornB').textContent=f?CT('יריה','Shoot'):L('צופר');$('nitroB').textContent=f?CT('ריצה','Sprint'):L('בוסט');wpnLbl()}
 function wpnLbl(){const C=CITY,w=WPN[S.gun||0],t=(S.gun?'🔫 ':'👊 ')+CT(w.n[0],w.n[1])+(w.mag?(C.rlT>0?CT(' · טוען…',' · reloading…'):' · '+ammoOf(S.gun)+'/'+w.mag):'');if($('wpnB').textContent!==t)$('wpnB').textContent=t}
 function enterCity(){audio();if(!CITY.g)buildCity();mode='city';K.steer=0;T.wheel=0;T.active=false;$('diffRow').hidden=true;T.gas=T.brk=0;$('gas').classList.remove('on');$('brake').classList.remove('on');daily();
  copEnd();clearTraffic();buildPlayer();const C=CITY;
@@ -2308,7 +2360,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
    :act?(act.t==='atm'?CT('לחצו E או "שוד!" — ואז בדיוק על הירוק','Press E or "Rob!", then hit the green'):CT('לחצו E או על הכפתור: ','Press E or the button: ')+(act.z?CT(act.z.n[0],act.z.n[1]):act.lab||CT('פריצת מנעול','pick the lock')))
    :atmNear?CT('צאו מהרכב (F) כדי לשדוד את הכספומט','Get out of the car (F) to rob the ATM')
    :C.evOn?CT('🚨 שוד בנק! עצרו את השודדים (נקודות אדומות במפה)','🚨 Bank robbery! Stop the robbers (red dots on the map)')
-   :C.foot?CT(wn[0],wn[1])+' · '+(TOUCH?CT('ג׳ויסטיק: הליכה · גרירה: סיבוב · נגיעה: יריה','Joystick: walk · drag: look · tap: shoot'):CT('W/S/A/D הליכה · קליק ימני וגרירה: סיבוב · קליק: יריה · Shift: ריצה · R: טעינה','WASD: walk · right-drag: look · click: shoot · Shift: run · R: reload'))+(C.park?'':CT(' · קחו רכב במוסך 🔧',' · get a car at the garage 🔧'))
+   :C.foot?(TOUCH&&C.t>(C.hint0||0)+9?'':CT(wn[0],wn[1])+' · '+(TOUCH?CT('ג׳ויסטיק: הליכה · גרירה: סיבוב · נגיעה: יריה','Joystick: walk · drag: look · tap: shoot'):CT('W/S/A/D הליכה · קליק ימני וגרירה: סיבוב · קליק: יריה · Shift: ריצה · R: טעינה','WASD: walk · right-drag: look · click: shoot · Shift: run · R: reload'))+(C.park?'':CT(' · קחו רכב במוסך 🔧',' · get a car at the garage 🔧')))
    :CT('העיר · '+(onRing?'כביש מהיר':'מהירות מרבית 150'),'City · '+(onRing?'Highway':'Speed limit 150'))+((S.gun||0)>0&&!TOUCH?CT(' · J: ירי מהחלון · T: רדיו',' · J: shoot from the window · T: radio'):!TOUCH?CT(' · T: רדיו',' · T: radio'):'');
   const fxe=$('copFx');fxe.style.opacity=C.wanted?clamp(1-dmin/140,.15,.5).toFixed(2):0;fxe.classList.toggle('b',Math.floor(P.t*6)%2===1);
   C.mmT-=dt;if(C.mmT<=0){C.mmT=.1;drawMM();if(C.ui==='map')drawBig()}
@@ -3094,7 +3146,7 @@ function v19Step(dt,live){const C=CITY;v20Step(dt,live);cityWx(dt);if(C.para)par
  radioRun(live&&!C.foot&&!C.boat);
  C.gpsT=(C.gpsT||0)-dt;if(C.gpsT<=0){C.gpsT=.5;const M=C.mis;C.gps=M&&M.tx!=null&&!C.boat&&!C.roof?gpsRoute(C.x,C.z,M.tx,M.tz):null}
  navArrow();
- C.v19T=(C.v19T||0)-dt;if(C.v19T<=0){C.v19T=.3;const sh=live&&!C.ui,ab=$('achB'),rb=$('radB'),db=$('dbB'),car=sh&&!C.foot&&!C.boat;if(ab.hidden!==!sh)ab.hidden=!sh;if(rb.hidden!==!car)rb.hidden=!car;const dbs=car&&(S.gun||0)>0;if(db.hidden!==!dbs)db.hidden=!dbs;
+ C.v19T=(C.v19T||0)-dt;if(C.v19T<=0){C.v19T=.3;hudLay();const sh=live&&!C.ui,ab=$('achB'),rb=$('radB'),db=$('dbB'),car=sh&&!C.foot&&!C.boat;if(ab.hidden!==!sh)ab.hidden=!sh;if(rb.hidden!==!car)rb.hidden=!car;const dbs=car&&(S.gun||0)>0;if(db.hidden!==!dbs)db.hidden=!dbs;
   if(live&&S.coins+(S.bank||0)>=10000)ach('rich')}}
 function v19Post(dt){const C=CITY,H=C.me;if(!H)return;bagPose(H,dt);
  if(C.carryM){if(C.carryM.parent!==H.g)H.g.add(C.carryM);C.carryM.visible=!!C.carry&&C.foot;if(C.carry&&C.foot&&state==='city'){H.shL.rotation.set(1.3,0,-.12);H.shR.rotation.set(1.3,0,.12);H.elL.rotation.x=H.elR.rotation.x=.55}}
