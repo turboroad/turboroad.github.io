@@ -532,7 +532,7 @@ void main(){
  const pS=new THREE.Scene(),pC=new THREE.OrthographicCamera(-1,1,1,-1,0,1),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),M);q.frustumCulled=false;pS.add(q);
  const raw=R3.render.bind(R3),sz=new THREE.Vector2();let sv=0;let fT=performance.now(),fN=0,fA=0,slow=0;const ad=()=>{const n=performance.now(),d=n-fT;fT=n;if(d>200||document.hidden)return;fA+=d;fN++;if(fN<90)return;const m=fA/fN;fA=fN=0;const pr=R3.getPixelRatio();if(m>24&&pr>1){if(++slow>=2){R3.setPixelRatio(Math.max(1,pr-.25));slow=0}}else slow=0};
  const speed=()=>{try{if(typeof CITY!=='undefined'&&CITY.on)return 0;if(state!=='drive')return 0;return Math.min(1,Math.max(0,(P.v-34)/26))+(P.boost?.45:0)}catch(e){return 0}};
- R3.render=(s,c)=>{if(R3.getRenderTarget()||R3.xr.isPresenting){raw(s,c);return}
+ R3.render=(s,c)=>{if(R3.getRenderTarget()||R3.xr.isPresenting||(window.__xrv&&__xrv.sim)){raw(s,c);return}
   R3.getDrawingBufferSize(sz);{const k=Math.min(1,1.5/R3.getPixelRatio());sz.set(Math.max(2,Math.round(sz.x*k)),Math.max(2,Math.round(sz.y*k)))}if(rt.width!==sz.x||rt.height!==sz.y)rt.setSize(sz.x,sz.y);
   U.res.value.copy(sz);U.cn.value=c.near||.1;U.cf.value=c.far||1000;U.pr.value=R3.getPixelRatio();sv+=(speed()-sv)*.08;U.spd.value=sv;U.t.value=performance.now()/1000;
   R3.setRenderTarget(rt);raw(s,c);R3.setRenderTarget(null);raw(pS,pC);ad()};
@@ -579,7 +579,7 @@ if(REAL)(function(){
  const lights=[];
  R3.render=(s,c)=>{if(R3.getRenderTarget()){raw(s,c);return}
   const main=typeof scene!=='undefined'&&s===scene;let L=null;if(main)L=realLights(c);
-  if(R3.xr.isPresenting){raw(s,c);if(L)L();return}
+  if(R3.xr.isPresenting||(window.__xrv&&__xrv.sim)){raw(s,c);if(L)L();return}
   R3.getDrawingBufferSize(sz);const w=Math.max(2,Math.round(sz.x*RPX.k)),h=Math.max(2,Math.round(sz.y*RPX.k));
   if(rt.width!==w||rt.height!==h){rt.setSize(w,h);let a=w,b=h;for(const l of lv){a=Math.max(2,a>>1);b=Math.max(2,b>>1);l[0].setSize(a,b);l[1].setSize(a,b)}}
   const sm=R3.toneMapping,ac=R3.autoClear;R3.toneMapping=THREE.NoToneMapping;R3.setRenderTarget(rt);raw(s,c);if(L)L();
@@ -2383,7 +2383,7 @@ function netOpen(){if(!NETURL||S.netOff||NET.ws||!CITY.on||document.hidden)retur
  w.onclose=()=>{if(NET.ws!==w)return;NET.ws=null;NET.id=0;netClear();NET.try=Math.min(7,NET.try+1);NET.rt=Math.min(120,2*Math.pow(2,NET.try))*(1+RND()*.5)}}
 function netClear(){for(const p of NET.ps.values())netDrop(p);NET.ps.clear();NET.inv=NET.ask=null;netBtn()}
 function netClose(){const w=NET.ws;NET.ws=null;NET.id=0;netClear();if(w)try{w.close()}catch(e){}}
-function netFree(p){pvFree(p);for(const k of['h','car','boat','pet','tag','em']){const o=p[k];if(!o)continue;const g=o.g||o;if(g.parent)g.parent.remove(g);if(k==='tag'||k==='em'){g.material.map.dispose();g.material.dispose()}else if(k==='car')disposeCar(g);else if(k!=='boat')g.traverse(q=>{if(q.geometry&&!q.geometry.userData.keep&&(!CATG||!CATG.includes(q.geometry)))q.geometry.dispose()});p[k]=null}}
+function netFree(p){pvFree(p);p.stK='';for(const k of['h','car','boat','pet','tag','em','st']){const o=p[k];if(!o)continue;const g=o.g||o;if(g.parent)g.parent.remove(g);if(k==='tag'||k==='em'||k==='st'){g.material.map.dispose();g.material.dispose()}else if(k==='car')disposeCar(g);else if(k!=='boat')g.traverse(q=>{if(q.geometry&&!q.geometry.userData.keep&&(!CATG||!CATG.includes(q.geometry)))q.geometry.dispose()});p[k]=null}}
 function netDrop(p){netFree(p);const M=CITY.mis;if(M&&M.type==='nr'&&M.op===p.id&&!M.of)misFail(CT('היריב יצא מהעיר','the other player left'))}
 function netTag(t,em){const c=document.createElement('canvas');c.width=em?128:384;c.height=em?128:80;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';if(em){x.font='92px sans-serif';x.fillText(t,64,70)}else{x.font='700 40px Rubik,Arial,sans-serif';const w=Math.min(370,x.measureText(t).width+44);x.fillStyle='rgba(12,16,24,.72)';x.beginPath();if(x.roundRect)x.roundRect(192-w/2,8,w,64,32);else x.rect(192-w/2,8,w,64);x.fill();x.fillStyle='#fff';x.fillText(t,192,42,350)}
  const m=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:m,transparent:true,depthWrite:false,fog:false}));s.scale.set(em?1:2.5,em?1:.52,1);s.renderOrder=9;CITY.g.add(s);return s}
@@ -2420,14 +2420,14 @@ function netStep(dt,live){const C=CITY;if(!NETURL)return;if(!NET.ws){if(S.netOff
   if(vis&&p.m===1){const u=p.car.userData,f=-(p.vx*Math.sin(p.ry)+p.vz*Math.cos(p.ry));p.car.position.set(p.x,p.y,p.z);p.car.rotation.y=p.ry;if(p.bike){p.wa=(p.wa||0)+((p.wh||0)-(p.wa||0))*Math.min(1,dt*8);p.car.rotation.x=0;whPose(p.car,p.wa,p.ry)}for(const w of u.spin||[])w.rotation.x-=f*dt/(u.R||.34);top=(u.roofY||1.4)+.9;
    if(p.bike){const wq=whPt(p.wa||0,.05,.2);H.g.position.set(p.x+Math.sin(p.ry)*wq[1],p.y+wq[0],p.z+Math.cos(p.ry)*wq[1]);H.g.rotation.order='YXZ';H.g.rotation.set(p.wa||0,p.ry,0);animHuman(H,0,dt,{});H.hipL.rotation.x=H.hipR.rotation.x=1.35;H.kneeL.rotation.x=H.kneeR.rotation.x=-1.25;H.tor.rotation.set(-.35,0,0);H.shL.rotation.set(1.15,0,-.12);H.shR.rotation.set(1.15,0,.12);top=2.4}}
   if(p.pet&&p.pet.g.visible){const q=p.pet,s=Math.sin(p.ry),c=Math.cos(p.ry);q.ph+=dt*clamp(p.sp*3.4,0,22);q.t+=dt;if(foot){const a=p.x+s*.7+c*1.25,b=p.z+c*.7-s*1.25;q.x+=(a-q.x)*k*.6;q.z+=(b-q.z)*k*.6;if(Math.hypot(a-q.x,b-q.z)>12){q.x=a;q.z=b}q.g.position.set(q.x,p.y+(q.wings?.55+Math.sin(q.t*3)*.09:0),q.z);const w=Math.sin(q.ph)*Math.min(.75,p.sp*.2);q.legs.forEach((l,i)=>l.rotation.x=i===0||i===3?w:-w)}else{const u=p.car.userData,z=p.m===2?1.9:u.roofZ||0;q.g.position.set(p.x+s*z,p.m===2?-.4:p.y+(p.bike?.92:(u.roofY||1.4)+.02),p.z+c*z);q.legs.forEach(l=>l.rotation.x=0);top+=p.m===1&&!p.bike?.6:0}q.g.rotation.y=p.ry;if(q.wings){const f=Math.sin(q.t*12)*.7+.15;q.wings[0].rotation.z=-f;q.wings[1].rotation.z=f}}
-  const by=p.m===2?0:p.y,sc=clamp(d/16,1,3.2);p.tag.scale.set(2.5*sc,.52*sc,1);p.tag.position.set(p.x,by+top+.26*sc,p.z);pvDraw(p,dt,vis,d,by+top+.6*sc,sc);if(p.em){p.emt-=dt;p.em.visible=vis;p.em.scale.set(1.1*sc,1.1*sc,1);p.em.position.set(p.x,by+top+1.1*sc,p.z);if(p.emt<=0){CITY.g.remove(p.em);p.em.material.map.dispose();p.em.material.dispose();p.em=null}}}}
-function netMap(x,M,N){x.textAlign='center';x.textBaseline='middle';for(const p of NET.ps.values())if(p.pt&&p.m!==3&&p.m!==5){x.beginPath();x.arc(M(p.x),N(p.z),6,0,7);x.fillStyle='#35e0ff';x.fill();x.lineWidth=2;x.strokeStyle='#04222b';x.stroke()}}
+  const by=p.m===2?0:p.y,sc=clamp(d/16,1,3.2);p.tag.scale.set(2.5*sc,.52*sc,1);p.tag.position.set(p.x,by+top+.26*sc,p.z);pvDraw(p,dt,vis,d,by+top+.6*sc,sc);cpDraw(p,vis,d,by+top+1.02*sc,sc);if(p.em){p.emt-=dt;p.em.visible=vis;p.em.scale.set(1.1*sc,1.1*sc,1);p.em.position.set(p.x,by+top+1.1*sc,p.z);if(p.emt<=0){CITY.g.remove(p.em);p.em.material.map.dispose();p.em.material.dispose();p.em=null}}}}
+function netMap(x,M,N){const C=CITY;x.textAlign='center';x.textBaseline='middle';for(const p of NET.ps.values())if(p.pt&&p.m!==3&&p.m!==5){x.beginPath();x.arc(M(p.x),N(p.z),6,0,7);const fl=Math.floor(C.t*5)%2,w=p.wt>0;x.fillStyle=p.cop?(fl?'#ff3030':'#3a6bff'):w?(fl?'#ff2020':'#ffd000'):'#35e0ff';x.fill();x.lineWidth=2;x.strokeStyle=w||p.cop?'#fff':'#04222b';x.stroke()}}
 const NETB=document.createElement('button');NETB.className='tbtn';NETB.id='netB';NETB.hidden=true;$('bagB').after(NETB);const NETI=document.createElement('button');NETI.id='netI';NETI.hidden=true;document.body.appendChild(NETI);
 {const s=document.createElement('style');s.textContent='#netI{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:6;background:#16a34a;color:#fff;border:0;border-radius:16px;padding:14px 20px;font:700 18px Rubik,Arial,sans-serif;max-width:88vw;box-shadow:0 6px 24px #0007}#netI[hidden]{display:none}.nemo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}.nemo button{font-size:24px;min-width:48px;height:48px;border:0;border-radius:12px;background:#ffffff1c;padding:0}';document.head.appendChild(s)}
 function netBtn(){const on=!!NETURL&&CITY.on&&state==='city',I=NET.inv,p=I&&NET.ps.get(I.id);NETB.hidden=!on;NETB.textContent='👥'+(NET.id?' '+(NET.ps.size+1):'');NETI.hidden=!(on&&p);if(p)NETI.textContent='🏁 '+p.name+CT(' מזמין אתכם למירוץ! לחצו כאן (או Y)',' invites you to a race! Tap here (or Y)')}
 function netYes(){const I=NET.inv,p=I&&NET.ps.get(I.id);if(!p)return;NET.inv=null;const ok=netRace(p,I.tr);netSend([4,p.id,ok?1:0,I.tr]);if(!ok)toast(CT('סיימו קודם את מה שאתם עושים','Finish what you are doing first'));netBtn()}
 function netMenu(){const C=CITY;if(C.ui)return;if(!S.nick)netHello();const it=[],code=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(RND()*a.length)];return s};
- if(!S.netOff){for(const p of NET.ps.values())if(p.name)it.push({n:'🧑 '+p.name,d:Math.round(Math.hypot(p.x-C.x,p.z-C.z))+CT(' מטר מכם',' m from you')+(p.hp!=null?' · ❤️ '+p.hp:''),b:CT('🏁 מירוץ','🏁 Race'),f:()=>{if(C.mis)return toast(CT('סיימו קודם את המשימה','Finish your mission first'));if(NET.ask)return;NET.ask={id:p.id,tr:Math.floor(RND()*3),t:18};netSend([3,p.id,NET.ask.tr]);toast(CT('📨 הזמנה נשלחה ל','📨 Invitation sent to ')+p.name,1)}});
+ if(!S.netOff){for(const p of NET.ps.values())if(p.name)it.push({n:'🧑 '+p.name,d:Math.round(Math.hypot(p.x-C.x,p.z-C.z))+CT(' מטר מכם',' m from you')+(p.hp!=null?' · ❤️ '+p.hp:'')+(p.cop?CT(' · 👮 שוטר בתפקיד',' · 👮 police on duty'):p.wt>0?CT(' · 🚨 מבוקש ',' · 🚨 wanted ')+cpStars(p):''),b:CT('🏁 מירוץ','🏁 Race'),f:()=>{if(C.mis)return toast(CT('סיימו קודם את המשימה','Finish your mission first'));if(NET.ask)return;NET.ask={id:p.id,tr:Math.floor(RND()*3),t:18};netSend([3,p.id,NET.ask.tr]);toast(CT('📨 הזמנה נשלחה ל','📨 Invitation sent to ')+p.name,1)}});
   it.push({n:CT('🔗 לשחק עם חבר','🔗 Play with a friend'),d:NET.room?CT('אתם בחדר ','You are in room ')+NET.room:CT('נפתח חדר שלכם ותקבלו קישור לשלוח לחבר','Opens your own room and gives you a link for your friend'),b:CT('קישור','Link'),f:()=>{if(!NET.room){NET.room=code();netClose();NET.try=0;NET.rt=0}const u=location.origin+location.pathname+'?room='+NET.room;if(navigator.share&&TOUCH)navigator.share({title:'Turbo Road',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast(CT('✅ הקישור הועתק! שלחו אותו לחבר','✅ Link copied! Send it to your friend'),1)).catch(()=>prompt(CT('העתיקו את הקישור','Copy the link'),u));else prompt(CT('העתיקו את הקישור','Copy the link'),u)}});
   if(NET.room)it.push({n:CT('🌍 חזרה לשרת של כולם','🌍 Back to everybody’s server'),b:CT('מעבר','Switch'),f:()=>{NET.room='';netClose();NET.try=0;NET.rt=0}})}
  it.push({n:CT('👻 מירוץ רפאים','👻 Ghost race'),d:CT('מקליטים נסיעה, והחבר מתחרה נגדה מתי שנוח לו','Record a drive and your friend races it whenever they like'),b:CT('פתחו','Open'),f:ghMenu});
@@ -2608,23 +2608,55 @@ function whStep(dt,live){const C=CITY,B=$('whB'),on=live&&!C.ui&&!C.foot&&!C.boa
 const PV={q:new Map(),t:0,fx:0,safe:0,car:0,by:null,got:0,dead:false,paid:new Map()};
 const pvDmg=(wi,d)=>{const w=WPN[wi]||WPN[0];return w.rg<3?14:Math.max(3,Math.min(60,w.r*46))*(d/w.d)};
 function pvSafe(){const C=CITY,M=C.mis;return PV.safe>0||!!C.shopIn||!!C.inJail||!!(M&&(M.type==='nr'||M.type==='gh'||M.type==='lg'))}
-function pvPack(){const C=CITY,g=C.foot?S.gun||0:0;return Math.max(0,Math.min(100,Math.ceil(C.hp==null?100:C.hp)))+(pvSafe()?128:0)+(C.foot&&C.aimT>0?256:0)+g*512+(state==='cityover'?8192:0)}
-function pvRead(p,v){if(v==null)return;v|=0;p.hp=v&127;p.safe=!!(v&128);p.aim=!!(v&256);p.gun=v>>9&15;p.dead=!!(v&8192)}
+function pvPack(){const C=CITY,g=C.foot?S.gun||0:0;return Math.max(0,Math.min(100,Math.ceil(C.hp==null?100:C.hp)))+(pvSafe()?128:0)+(C.foot&&C.aimT>0?256:0)+g*512+(state==='cityover'?8192:0)+Math.min(3,Math.max(0,C.wanted|0))*16384+(cpDuty()?65536:0)}
+function pvRead(p,v){if(v==null)return;v|=0;p.hp=v&127;p.safe=!!(v&128);p.aim=!!(v&256);p.gun=v>>9&15;p.dead=!!(v&8192);p.wt=v>>14&3;p.cop=!!(v&65536)}
 // everybody a shot can hit: the people of the city and the other players
 function pvT(melee){const L=[...CITY.peds];for(const p of NET.ps.values())if(p.pt&&p.hp!=null&&!p.dead&&(p.m===0||p.m===4||p.m===2||p.m===1&&!melee)&&!CITY.shopIn)L.push({x:p.x,y:p.m===2?-.6:p.y,z:p.z,vis:true,m:'pl',kind:'player',np:p,rr:p.m===1&&!p.bike?1.5:p.m===2?1.3:.6});return L}
 function pvHit(p,n,wi){PV.safe=0;for(let i=0;i<7;i++)emit(p.x,p.y+1.3,p.z,{l:.35,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.17,s1:.04,c:p.safe?'#7fd4ff':pick(['#ffffff','#ff5a4f'])});
  if(p.safe){if(!(p.sfT>CITY.t)){p.sfT=CITY.t+4;toast('🛡 '+p.name+CT(' מוגן כרגע',' is protected right now'))}return}p.barT=5;const q=PV.q.get(p.id)||{n:0,wi};q.n+=n;q.wi=wi;PV.q.set(p.id,q);if(!(PV.tick>CITY.t)){PV.tick=CITY.t+.09;ding(1500)}}
 function pvFx(x,y,z,wi){if(!NET.id||!NET.ps.size||PV.fx>0)return;const C=CITY;let near=false;for(const p of NET.ps.values())if(p.pt&&Math.hypot(p.x-C.x,p.z-C.z)<130)near=true;if(!near)return;PV.fx=.25;netSend([6,3,Math.round(x*10),Math.round(y*10),Math.round(z*10),wi])}
-function pvGot(p,m){const C=CITY,s=m[2];
+function pvGot(p,m){const C=CITY,s=m[2];if(s===4||s===5)return cpGot(p,m);
  if(s===1){if(m[3]!==NET.id||state!=='city'||pvSafe()||C.ui)return;if(Math.hypot(p.x-C.x,p.z-C.z)>140)return;const n=clamp(+m[4]||0,0,100);if(!n||(PV.got+=n)>220)return;PV.by={id:p.id,wi:m[5]|0,t:C.t};
   if(C.foot)damagePlayer(n);else{PV.car+=n;while(PV.car>=11&&state==='city'){PV.car-=11;damagePlayer(1)}}
   if(!(PV.warn>C.t)){PV.warn=C.t+5;toast('⚔️ '+p.name+CT(' תוקף אתכם!',' is attacking you!'))}}
  else if(s===2){const me=m[3]===NET.id,k=NET.ps.get(m[3]);p.dead=true;p.hp=0;if(p.m===1&&Math.hypot(p.x-C.x,p.z-C.z)<200){boom(p.x,p.z);sndBoom()}
-  if(me){S.pvk=(S.pvk||0)+1;const now=Date.now(),ok=!(now-(PV.paid.get(p.id)||0)<60000);if(ok)PV.paid.set(p.id,now);chord();if(ok)reward(30,'💀 '+CT('הפלתם את ','You took down ')+p.name+' +30');else popup('💀 '+CT('הפלתם את ','You took down ')+p.name,1);ach('pvp1');if(S.pvk>=10)ach('pvp10');persist()}
+  if(me){S.pvk=(S.pvk||0)+1;const now=Date.now(),ok=!(now-(PV.paid.get(p.id)||0)<60000);if(ok)PV.paid.set(p.id,now);chord();if(ok)reward(30,'💀 '+CT('הפלתם את ','You took down ')+p.name+' +30');else popup('💀 '+CT('הפלתם את ','You took down ')+p.name,1);ach('pvp1');if(S.pvk>=10)ach('pvp10');persist();cpKill(p)}
   else if(k)toast('💀 '+k.name+CT(' הפיל את ',' took down ')+p.name)}
  else if(s===3){const d=Math.hypot(p.x-C.x,p.z-C.z),x=m[3]/10,y=m[4]/10,z=m[5]/10,wi=clamp(m[6]|0,1,WPN.length-1);if(d>150||C.shopIn||p.m===3||p.m===5)return;const h=Math.atan2(-(x-p.x),-(z-p.z));if(p.m===0){p.ry=p.th=h;p.aimT=1.2;if(p.h)p.h.kick=1}
   for(let k=0;k<(WPN[wi].sg?4:1);k++)shotFx(p.x-Math.sin(h)*.8,p.y+1.45,p.z-Math.cos(h)*.8,x+rnd(-.2,.2),y+rnd(-.2,.2),z+rnd(-.2,.2),'#ffb08a');if(d<90)sndShot(.75*(1-d/95),wi)}}
-function pvStep(dt,live){const C=CITY;PV.t-=dt;PV.fx-=dt;PV.got=Math.max(0,PV.got-dt*130);if(live&&PV.safe>0)PV.safe-=dt;if(!NET.id){PV.q.clear();PV.dead=state==='cityover';return}
+/* ---- v59: the police job works on real players too. Everybody sends his stars and "I am a police officer on duty" with his place.
+   message 6: [6,4,who,1] an officer is holding on to you · [6,4,who,2] cuffed · [6,5,officer] yes, I am in jail. The suspect's own game decides, so nobody innocent can be jailed ---- */
+const CPL={id:0,f:0,s:0,w:0,paid:new Map(),near:0};
+const cpDuty=()=>{const M=CITY.mis;return!!(M&&M.type==='pol'&&M.step===1&&state==='city')};
+const cpOut=p=>!!p&&!!p.pt&&p.wt>0&&!p.dead&&p.m!==3&&p.m!==5;
+const cpStars=p=>'⭐'.repeat(p.wt);
+function cpRadio(){if(!cpDuty())return;for(const p of NET.ps.values()){if(!(p.wt>0)||!p.name){if(!(p.wt>0))p.rad=0;continue}if(p.rad||!cpOut(p))continue;p.rad=1;ding(700);setTimeout(()=>ding(700),200);toast(CT('📻 "לכל הניידות: השחקן '+p.name+' ביצע פשע! עצרו אותו '+cpStars(p)+'"','📻 "All units: the player '+p.name+' committed a crime! Arrest them '+cpStars(p)+'"'),1)}}
+// the officer: a real player with stars comes before the calls of the city
+function cpJob(M,dt){const C=CITY;let t=null,bd=1e9;for(const p of NET.ps.values())if(cpOut(p)){const d=Math.hypot(p.x-C.x,p.z-C.z)-(p.id===CPL.id?25:0);if(d<bd){bd=d;t=p}}
+ if(!t){CPL.id=0;CPL.f=0;return''}if(t.id!==CPL.id){CPL.id=t.id;CPL.f=0}if(M.t!=null)M.t+=dt;M.tx=t.x;M.tz=t.z;CPL.s-=dt;CPL.w-=dt;
+ const d=Math.hypot(t.x-C.x,t.z-C.z),v=Math.hypot(t.vx,t.vz),ride=t.m===1||t.m===2,lv=Math.abs(t.y-C.y)<3||t.m===2,ok=lv&&!C.ui&&(ride?d<8.5:C.foot&&d<2.8),sp=!ride?1/3:v<3?1/2.5:1/5;
+ if(CPL.w>0)return CT('🔗 '+t.name+' נאזק…','🔗 '+t.name+' is being cuffed…');
+ if(ok){if(!CPL.f)popup(CT('🔗 הישארו צמודים!','🔗 Stay close!'));CPL.f=Math.min(1,CPL.f+dt*sp);if(CPL.s<=0){CPL.s=1;netSend([6,4,t.id,1])}if(CPL.f>=1){CPL.f=0;CPL.w=2;netSend([6,4,t.id,2]);ding(990);setTimeout(()=>ding(1320),120)}}else CPL.f=Math.max(0,CPL.f-dt*.35);
+ return'🚨 '+t.name+' '+cpStars(t)+' · '+Math.round(d)+CT(' מ׳ · ',' m · ')+(CPL.f>0?CT('עוצרים אותו ','arresting ')+Math.round(CPL.f*100)+'%':ride?CT('רדפו אחריו והיצמדו לרכב שלו','chase and stay close to the vehicle'):C.foot?CT('רוצו אליו והישארו צמודים 3 שניות','run up and stay close for 3 seconds'):d<18?CT('צאו מהניידת ועצרו אותו!','get out and arrest them!'):CT('רדפו אחריו!','chase them!'))}
+function cpGot(p,m){const C=CITY,s=m[2];if(m[3]!==NET.id&&s===4)return;
+ if(s===4){if(!p.cop||!(C.wanted>0)||state!=='city'||C.shopIn||C.inJail||Math.hypot(p.x-C.x,p.z-C.z)>25)return;
+  if(m[4]===1){CPL.near=2;C.calm=0;if(!(CPL.wn>C.t)){CPL.wn=C.t+4;ding(520);toast('👮 '+p.name+CT(' עוצר אתכם! ברחו מהר!',' is arresting you! Run!'))}}
+  else if(m[4]===2){const now=C.t;if(now-(CPL.hold||-9)>12||!CPL.hold)return;CPL.hold=0;netSend([6,5,p.id]);NET.at=9;goJail();toast('🚔 '+CT('השוטר '+p.name+' עצר אתכם! פרצו את דלת התא (E) כדי לברוח','Officer '+p.name+' arrested you! Pick the cell door lock (E) to escape'))}
+  if(m[4]===1)CPL.hold=C.t+.001}
+ else{if(m[3]!==NET.id){const k=NET.ps.get(m[3]);if(k&&k.name)toast('👮 '+k.name+CT(' עצר את ',' arrested ')+p.name,1);return}
+  p.wt=0;p.rad=0;CPL.w=0;CPL.f=0;const now=Date.now(),ok=now-(CPL.paid.get(p.id)||0)>60000;for(let i=0;i<14;i++)emit(p.x,1.5,p.z,{l:.7,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.22,s1:.05,c:pick(['#c9d6e3','#ffffff','#9fd8ff'])});chord();
+  if(ok){CPL.paid.set(p.id,now);reward(250,'👮 '+CT('עצרתם את ','You arrested ')+p.name+' +250');stat('pol',5);persist()}else popup('👮 '+CT('עצרתם את ','You arrested ')+p.name,1)}}
+// taking down a player is a crime, unless you are an officer and he is wanted
+function cpKill(p){if(cpDuty()&&p.wt>0)return;copsCome(1);setTimeout(()=>{if(CITY.wanted>0)toast('🚨 '+CT('להפיל שחקן זה פשע! המשטרה מחפשת אתכם','Taking down a player is a crime! The police are after you'))},1500)}
+function cpStep(dt,live){const C=CITY;if(!NET.id)return;cpRadio();if(!cpDuty()){CPL.id=0;CPL.f=0}if(!live||!(C.wanted>0))return;
+ // an officer who is close keeps the chase alive
+ for(const p of NET.ps.values())if(p.cop&&p.pt){const d=Math.hypot(p.x-C.x,p.z-C.z);if(d<70){C.calm=0;if(!(p.cpT>C.t)){p.cpT=C.t+25;toast('👮 '+CT('השוטר '+p.name+' רודף אחריכם!','Officer '+p.name+' is chasing you!'))}}}}
+function cpTag(t,bg){const c=document.createElement('canvas');c.width=256;c.height=80;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.font='700 44px Rubik,Arial,sans-serif';const w=Math.min(250,x.measureText(t).width+40);x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(128-w/2,6,w,68,34);else x.rect(128-w/2,6,w,68);x.fill();x.fillStyle='#fff';x.fillText(t,128,43,236);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));s.renderOrder=12;CITY.g.add(s);return s}
+function cpDraw(p,vis,d,y,sc){const du=cpDuty(),k=p.cop?'c':p.wt>0?'w'+p.wt:'';if(p.stK!==k){p.stK=k;if(p.st){CITY.g.remove(p.st);p.st.material.map.dispose();p.st.material.dispose();p.st=null}if(k)p.st=p.cop?cpTag('👮','rgba(30,90,220,.92)'):cpTag('🚨'+cpStars(p),'rgba(200,24,24,.92)')}
+ if(!p.st)return;p.st.visible=vis&&(d<110||du)&&!p.em;p.st.material.depthTest=!(du&&p.wt>0);const b=sc*(p.wt>0&&!p.cop?1+.08*Math.sin(CITY.t*7):1);p.st.scale.set(1.75*b,.55*b,1);p.st.position.set(p.x,y,p.z)}
+function cpRing(){const p=CPL.f>0&&cpDuty()?NET.ps.get(CPL.id):null;return p?{x:p.x,y:p.m===2?.3:p.y+(p.m===1?.1:0),z:p.z,cuf:CPL.f*3,big:p.m===1||p.m===2?2.6:1}:null}
+function pvStep(dt,live){cpStep(dt,live);const C=CITY;PV.t-=dt;PV.fx-=dt;PV.got=Math.max(0,PV.got-dt*130);if(live&&PV.safe>0)PV.safe-=dt;if(!NET.id){PV.q.clear();PV.dead=state==='cityover';return}
  if(PV.t<=0&&PV.q.size){PV.t=.25;for(const[id,q]of PV.q)netSend([6,1,id,Math.max(1,Math.min(100,Math.round(q.n))),q.wi]);PV.q.clear()}
  // going down, and coming back with a few safe seconds
  const over=state==='cityover';if(over&&!PV.dead){PV.dead=true;const b=PV.by,k=b&&C.t-b.t<8?NET.ps.get(b.id):null;NET.at=9;if(k){netSend([6,2,k.id,b.wi]);$('overT').textContent='💀 '+k.name+CT(' הפיל אתכם!',' took you down!');toast('💀 '+k.name+CT(' הפיל אתכם!',' took you down!'))}}
@@ -3386,7 +3418,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
   const hw=Math.round(C.hp)+'%',hi=$('hpI');if(hi.style.width!==hw){hi.style.width=hw;hi.style.background=C.hp>50?'#2ecc71':C.hp>25?'#f1c40f':'#e74c3c'}
   $('hurtFx').style.opacity=Math.max(C.hurtT*1.6,C.foot&&C.hp<30?.25+.15*Math.sin(C.t*6):0).toFixed(2);
   const stars='★'.repeat(C.wanted)+'☆'.repeat(3-C.wanted),wn=WPN[S.gun||0].n;
-  $('raceP').textContent=C.wanted?heliTxt()+stars+' · '+CT('משטרה! ','Police! ')+Math.round(dmin)+CT(' מ׳',' m')+' · '+CT('תברחו רחוק כדי להיעלם','Get far away to lose them')
+  $('raceP').textContent=C.wanted?heliTxt()+stars+' · '+CT('משטרה! ','Police! ')+(dmin<9e4?Math.round(dmin)+CT(' מ׳',' m'):'')+' · '+CT('תברחו רחוק כדי להיעלם','Get far away to lose them')
    :act?(act.t==='atm'?CT('לחצו E או "שוד!" — ואז בדיוק על הירוק','Press E or "Rob!", then hit the green'):CT('לחצו E או על הכפתור: ','Press E or the button: ')+(act.z?CT(act.z.n[0],act.z.n[1]):act.lab||CT('פריצת מנעול','pick the lock')))
    :atmNear?CT('צאו מהרכב (F) כדי לשדוד את הכספומט','Get out of the car (F) to rob the ATM')
    :C.evOn?CT('🚨 שוד בנק! עצרו את השודדים (נקודות אדומות במפה)','🚨 Bank robbery! Stop the robbers (red dots on the map)')
@@ -4305,7 +4337,7 @@ const TUT={taxi:[['🚕 איך עובדים במונית','🚕 How the taxi job
  pizza:[['🍕 איך עובדים בפיצרייה','🍕 How the pizza job works'],[['היכנסו לפיצרייה ודברו עם מוטי ליד הדלפק (E)','Walk into the pizzeria and talk to Moti at the counter (E)'],['קחו את הפיצות מהדוכן ליד הכניסה (E)','Take the pizzas from the stand by the entrance (E)'],['לכו עם הפיצות לקטנוע הפיצה 🛵 שבחוץ ועלו עליו','Carry them to the pizza scooter 🛵 outside and get on'],['סעו ללקוח ⭐ ועצרו לידו — 3 משלוחים לפני שמתקרר','Ride to the customer ⭐ and stop: 3 deliveries before they get cold'],['החזירו את הקטנוע לפיצרייה ⭐ וקבלו בונוס','Bring the scooter back ⭐ for a bonus']]],
  fire:[['🚒 איך עובדים ככבאים','🚒 How the firefighter job works'],[['היכנסו לכבאית ⭐','Get in the fire truck ⭐'],['סעו לשריפה ⭐ ועצרו קרוב','Drive to the fire ⭐ and stop close to it'],['לחצו E (או על הכפתור) כדי לרסס בתותח המים','Press E (or the button) to use the water cannon'],['כבו 3 שריפות והחזירו את הכבאית ⭐','Put out 3 fires, then bring the truck back ⭐']]],
  amb:[['🚑 איך עובדים באמבולנס','🚑 How the ambulance job works'],[['היכנסו לאמבולנס ⭐','Get in the ambulance ⭐'],['סעו לפצוע ⭐ ועצרו לידו עד שהוא עולה','Drive to the hurt person ⭐ and stop until they are loaded'],['הביאו אותו מהר לבית החולים 🏥 ⭐','Rush them to the hospital 🏥 ⭐'],['3 פצועים, ואז החזירו את האמבולנס ⭐','3 patients, then bring the ambulance back ⭐']]],
- pol:[['🚓 איך עובדים כשוטרים','🚓 How the police job works'],[['היכנסו לניידת ⭐ — בקשר מגיעות קריאות: רכב חשוד, שוד בנק או פשיטה על המאפיה','Get in the police car ⭐: the radio sends calls: a suspect car, a bank robbery or a mafia raid'],['רכב חשוד: היצמדו אליו עד שהוא עוצר, צאו ולחצו "הוציאו אותו מהרכב"','Suspect car: stay close until it stops, get out and press "Pull him out"'],['🔗 הישארו צמודים לפושע 3 שניות והוא נאזק. מי שיורה — מותר להפיל 🔫 (פחות כסף)','🔗 Stay close to a criminal for 3 seconds to cuff him. Shooters may be knocked down 🔫 (less money)'],['🚓 הכניסו את העצורים לניידת ומסרו אותם בכלא ⛓ (+250 לכל אחד). 3 קריאות, ואז החזירו את הניידת','🚓 Put them in the police car and hand them in at the prison ⛓ (+250 each). 3 calls, then bring the car back']]],
+ pol:[['🚓 איך עובדים כשוטרים','🚓 How the police job works'],[['היכנסו לניידת ⭐ — בקשר מגיעות קריאות: רכב חשוד, שוד בנק או פשיטה על המאפיה','Get in the police car ⭐: the radio sends calls: a suspect car, a bank robbery or a mafia raid'],['רכב חשוד: היצמדו אליו עד שהוא עוצר, צאו ולחצו "הוציאו אותו מהרכב"','Suspect car: stay close until it stops, get out and press "Pull him out"'],['🔗 הישארו צמודים לפושע 3 שניות והוא נאזק. מי שיורה — מותר להפיל 🔫 (פחות כסף)','🔗 Stay close to a criminal for 3 seconds to cuff him. Shooters may be knocked down 🔫 (less money)'],['🚓 הכניסו את העצורים לניידת ומסרו אותם בכלא ⛓ (+250 לכל אחד). 3 קריאות, ואז החזירו את הניידת','🚓 Put them in the police car and hand them in at the prison ⛓ (+250 each). 3 calls, then bring the car back'],['👥 שחקן אמיתי ביצע פשע? הוא מסומן 🚨 במפה ומעל הראש. ברגל: היצמדו אליו 3 שניות. ברכב: היצמדו לרכב שלו. +250','👥 A real player committed a crime? They are marked 🚨 on the map and over their head. On foot: stay close for 3 seconds. In a vehicle: stick to it. +250']]],
  bus:[['🚌 איך עובדים באוטובוס','🚌 How the bus job works'],[['היכנסו לאוטובוס ⭐','Get in the bus ⭐'],['סעו לתחנה 🚏 ⭐ ועצרו לגמרי','Drive to the stop 🚏 ⭐ and stop completely'],['חכו שהנוסעים יעלו','Wait for the passengers to get on'],['5 תחנות, ואז החזירו את האוטובוס ⭐','5 stops, then bring the bus back ⭐']]]};
 function help(t,force){S.tut=S.tut||{};if(!force&&(S.tut[t]||0)>=2)return;S.tut[t]=(S.tut[t]||0)+1;const T0=TUT[t];
  openMenu(CT(T0[0][0],T0[0][1]),[{n:'<ol style="margin:0;padding-inline-start:20px;line-height:1.55;font-weight:600">'+T0[1].map(s=>'<li>'+CT(s[0],s[1])+'</li>').join('')+'</ol>',d:'',b:CT('👍 הבנתי!','👍 Got it!'),f:()=>{}}])}
@@ -4646,7 +4678,7 @@ function v20Cuff(dt){const C=CITY,ok=state==='city'&&C.foot&&!C.ui&&!C.boat&&!C.
  for(const p of C.peds){if(!canCuff(p)){p.cuf=0;continue}const d=Math.hypot(p.x-C.x,p.z-C.z);
   if(ok&&d<2.4){p.cuf=(p.cuf||0)+dt;if(!p.cufMsg){p.cufMsg=1;popup(CT('🔗 הישארו צמודים!','🔗 Stay close!'))}if(p.cuf>=3){cuffPed(p);continue}}else p.cuf=Math.max(0,(p.cuf||0)-dt*.8);
   if(p.cuf>0&&(!best||p.cuf>best.cuf))best=p}
- const R=C.cufR;if(!R)return;R.g.visible=!!best;if(best){R.g.position.set(best.x,best.y+.22,best.z);const f=Math.min(1,best.cuf/3);if(Math.abs(f-R.f)>.02){R.f=f;R.m.geometry.dispose();R.m.geometry=new THREE.RingGeometry(.95,1.25,40,1,Math.PI/2,-Math.max(.01,f)*Math.PI*2)}}}
+ const R=C.cufR;if(!R)return;if(!best)best=cpRing();R.g.visible=!!best;if(best){R.g.scale.setScalar(best.big||1);R.g.position.set(best.x,best.y+.22,best.z);const f=Math.min(1,best.cuf/3);if(Math.abs(f-R.f)>.02){R.f=f;R.m.geometry.dispose();R.m.geometry=new THREE.RingGeometry(.95,1.25,40,1,Math.PI/2,-Math.max(.01,f)*Math.PI*2)}}}
 function cuffPed(p){const C=CITY,M=C.mis,duty=M&&M.type==='pol'&&M.step===1;Object.assign(p,{m:'cuffed',cuf:0,aim:0,pt:0,st:0,cuffT:0});if(p.gun)p.gun.visible=false;
  ding(990);setTimeout(()=>ding(1320),120);for(let i=0;i<12;i++)emit(p.x,1.5,p.z,{l:.7,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.22,s1:.05,c:pick(['#c9d6e3','#ffffff','#9fd8ff'])});
  if(duty){p.fol=1;p.auto=0;toast(CT('🔗 נאזק! הוא הולך אחריכם — קחו אותו לניידת 🚓','🔗 Cuffed! He follows you: take him to the police car 🚓'),1)}
@@ -4674,7 +4706,7 @@ function polNext(M){const C=CITY;M.cargo=M.cargo||[];M.call=null;M.sub=0;M.ch=0;
  else{const H=pick(Hs);M.call={kind,H,list:H.guards.slice(),x:H.x,z:H.z};M.t=null;
   toast(CT('📻 "פשיטה על המאפיה! השומרים חמושים — אזקו אותם או הפילו אותם ☠"','📻 "Mafia raid! The guards are armed: cuff them or knock them down ☠"'),1)}
  ding(700);setTimeout(()=>ding(700),220)}
-function polStep(M,dt,V){const C=CITY,L=M.call;M.cargo=M.cargo||[];const fol=C.peds.filter(p=>p.m==='cuffed'&&p.fol),cg=M.cargo.length,K=' ('+(M.k+1)+'/3)';
+function polStep(M,dt,V){const pl=cpJob(M,dt);if(pl)return pl;const C=CITY,L=M.call;M.cargo=M.cargo||[];const fol=C.peds.filter(p=>p.m==='cuffed'&&p.fol),cg=M.cargo.length,K=' ('+(M.k+1)+'/3)';
  if(!L){M.tx=null;if(!M.wait){M.wait=1;setTimeout(()=>{M.wait=0;if(C.mis===M&&M.step===1&&!M.call)polNext(M)},1500)}return CT('📻 מחכים לקריאה הבאה…','📻 Waiting for the next call…')}
  // a suspect car: chase it and stay close until it pulls over, then walk to it and pull him out
  if(L.kind==='car'&&M.sub<2){const c=M.sus;if(!c){M.call=null;return ''}M.jx=M.tx=c.rx;M.jz=M.tz=c.rz;const d=Math.hypot(c.rx-C.x,c.rz-C.z);
@@ -4953,7 +4985,7 @@ function checkBonus(){const today=dayOf(Date.now()),b=S.bonus||{d:'',s:0};if(b.d
  $('bonusOv').hidden=false;
  $('bonusB').onclick=()=>{S.bonus={d:today,s};S.coins+=amt;persist();$('bonusOv').hidden=true;chord();toast((LANG==='en'?'Daily bonus +':'בונוס יומי +')+amt,1);const gc=$('coinsV');if(gc)gc.textContent=Math.floor(S.coins)}}
 checkBonus();
-if(location.hostname==="localhost")window.__dbg={PV,pvT,nextGun,pvDmg,WPN,fire:()=>CITY.foot?playerFire():carFire(),PETS,PETORD,petTake,whStep,ACH,flGo,flDeco,FDOOR,FIT,ghMenu,ghStart,ghParse,ghLink,ghEnc,ghDec,get GHIN(){return GHIN},NET,netMenu,netYes,netHello,netEmo,stepOnly:dt=>cityStep(dt),petMenu,petSet,bizMenu,raidStart,lgMenu,lgStart,LGR,LGT,trkMk,trkAt,BIZ,bizHas,WEEKS,weekI,pushOut,stepCars,carTouch,startJob,chBuild,chestDo,chestAct,carLogical,LINE,get S2(){return S},ACH,buildShopIn,shopDo,shopAct,shopLeave,shopMenu,bagBuy,bagOpen,bagEat,bagCnt,hairMenu,SPL,SPROD,FOOD,prodGeo,prodMesh,SIN,SHOPS,closeMis,get MENU(){return MENU},RHALL,mkHuman,makeBig,makeBike,animHuman,rMirror,rMats,RPX,gScene,gcam,disc,makeCar,CARS,PAINTS,WHEELS,STICK,sun,hemi,sky,R3,scene,cam,P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
+if(location.hostname==="localhost")window.__dbg={CPL,cpDuty,copsCome,PV,pvT,nextGun,pvDmg,WPN,fire:()=>CITY.foot?playerFire():carFire(),PETS,PETORD,petTake,whStep,ACH,flGo,flDeco,FDOOR,FIT,ghMenu,ghStart,ghParse,ghLink,ghEnc,ghDec,get GHIN(){return GHIN},NET,netMenu,netYes,netHello,netEmo,stepOnly:dt=>cityStep(dt),petMenu,petSet,bizMenu,raidStart,lgMenu,lgStart,LGR,LGT,trkMk,trkAt,BIZ,bizHas,WEEKS,weekI,pushOut,stepCars,carTouch,startJob,chBuild,chestDo,chestAct,carLogical,LINE,get S2(){return S},ACH,buildShopIn,shopDo,shopAct,shopLeave,shopMenu,bagBuy,bagOpen,bagEat,bagCnt,hairMenu,SPL,SPROD,FOOD,prodGeo,prodMesh,SIN,SHOPS,closeMis,get MENU(){return MENU},RHALL,mkHuman,makeBig,makeBike,animHuman,rMirror,rMats,RPX,gScene,gcam,disc,makeCar,CARS,PAINTS,WHEELS,STICK,sun,hemi,sky,R3,scene,cam,P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
 /* --- VR mode (WebXR) v2: the whole game in a headset. A menu you point at with a laser, the highway, races and the city.
    Driving: right trigger gas, left trigger brake, a stick steers, A boost, B camera (inside / behind), X action or horn, Y menu, right grip in/out of a car.
    On foot: left stick walks where you look, right stick turns, right trigger shoots, left grip reloads.
@@ -4997,17 +5029,83 @@ function vrControllers(){if(XRV.ctr.length)return;for(let i=0;i<2;i++){const c=R
  const hand=new THREE.Mesh(new THREE.BoxGeometry(.05,.035,.12),new THREE.MeshLambertMaterial({color:0x2a2f3a}));
  c.add(ln);c.add(hand);XRV.rig.add(c);XRV.rig.add(dot);XRV.ctr.push({c,ln,dot,hand})}}
 /* the cockpit you sit in: dashboard, a wheel that turns, a speedometer, pillars and a roof edge */
-function vrCockpit(car){if(XRV.cp){XRV.cp.parent&&XRV.cp.parent.remove(XRV.cp)}const u=car.userData,W=u.W||1.9,e=u.eye||1.2,z0=-.15,dx=-W*.18,G=new THREE.Group();
- const dk=new THREE.MeshLambertMaterial({color:0x1d2026}),tr=new THREE.MeshLambertMaterial({color:0x34383f}),bm=u.bodyMat?new THREE.MeshLambertMaterial({color:u.bodyMat.color}):tr;
- const bx=(w,h,d,m,x,y,z,rx)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;G.add(q);return q};
- bx(W*.9,.1,.5,dk,0,e-.33,z0-.86);bx(W*.9,.04,.05,tr,0,e-.28,z0-.6);bx(.46,.1,.14,dk,dx,e-.25,z0-.8);
- 
- if(u.roofY&&u.roofY>e-.1)bx(.2,.06,.03,tr,0,Math.min(u.roofY-.08,e+.24),z0-.55);
- const wh=new THREE.Group();wh.position.set(dx,e-.36,z0-.5);wh.rotation.x=.55;G.add(wh);const sp=new THREE.Group();wh.add(sp);
- const rim=new THREE.Mesh(new THREE.TorusGeometry(.16,.02,8,28),dk);sp.add(rim);for(let i=0;i<3;i++){const k=new THREE.Mesh(new THREE.BoxGeometry(.17,.025,.02),tr);k.rotation.z=i*2.094+Math.PI/2;k.position.set(Math.cos(i*2.094-Math.PI/2)*.075,Math.sin(i*2.094-Math.PI/2)*.075,0);k.scale.x=.9;sp.add(k)}
- sp.add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.04,14).rotateX(Math.PI/2),tr));
- const gc=document.createElement('canvas');gc.width=512;gc.height=256;const gt=new THREE.CanvasTexture(gc);const gm=new THREE.Mesh(new THREE.PlaneGeometry(.42,.21),new THREE.MeshBasicMaterial({map:gt,toneMapped:false}));gm.position.set(dx,e-.17,z0-.86);gm.rotation.x=-.2;G.add(gm);
- G.userData={sp,gc,gt,gT:0};car.add(G);XRV.cp=G;XRV.cpFor=car;return G}
+/* ---- v59: the inside of the car in VR. The outside body is hidden while you sit in it and a whole cabin is built round your head:
+   floor, doors, dashboard, wheel, seats, windscreen frame, roof, mirrors and the bonnet in the colour of the car. Everything is measured from the eyes. ---- */
+function vrGrid(nu,nv,f){const P=[],I=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)P.push(...f(i/nu,j/nv));for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;I.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);g.computeVertexNormals();return g}
+// a box with round edges
+function vrRb(w,h,d,r){const g=new THREE.BoxGeometry(w,h,d,5,5,5),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3(),c=new THREE.Vector3();r=Math.min(r,w/2,h/2,d/2);
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(clamp(v.x,r-w/2,w/2-r),clamp(v.y,r-h/2,h/2-r),clamp(v.z,r-d/2,d/2-r));v.sub(c);if(v.lengthSq()>1e-9){v.normalize();n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);p.setXYZ(i,v.x,v.y,v.z)}}return g}
+const vrRot=(g,x,y,z)=>{if(z)g.rotateZ(z);if(x)g.rotateX(x);if(y)g.rotateY(y);return g};
+// a bar between two points
+function vrBar(a,b,w,d){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B),g=vrRb(w,L+.03,d,.018),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));A.add(B).multiplyScalar(.5);g.translate(A.x,A.y,A.z);return g}
+/* light is painted into the colours, so the cabin looks the same in every graphics mode and costs almost nothing in the headset */
+function vrBake(list,out){const g=mergeG(list),p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,lin=R3.outputEncoding===THREE.sRGBEncoding,q=new THREE.Color();
+ for(let i=0;i<p.count;i++){let nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);if(nx*p.getX(i)+ny*p.getY(i)+nz*p.getZ(i)>0){nx=-nx;ny=-ny;nz=-nz}
+  let k=.66+.3*ny+.1*nx-.1*nz;if(!out)k*=clamp(1.02+p.getY(i)*.34,.55,1.05);else k+=Math.pow(Math.max(0,ny*.86-nz*.5),9)*.22;if(lin)k=Math.pow(k,2.2);q.setRGB(Math.min(1,c.getX(i)*k),Math.min(1,c.getY(i)*k),Math.min(1,c.getZ(i)*k));c.setXYZ(i,q.r,q.g,q.b)}
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,fog:false}));m.frustumCulled=false;return m}
+function vrScreen(G,w,h,x,y,z,rx,ry,tex){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,fog:false}));m.position.set(x,y,z);m.rotation.order='YXZ';m.rotation.set(rx,ry||0,0);G.add(m);return m}
+function vrCpFree(){const G=XRV.cp;if(!G)return;if(G.parent)G.parent.remove(G);G.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}});XRV.cp=null}
+function vrCockpit(car){vrSeat(false);vrCpFree();const u=car.userData,C=CITY,def=C.on?cityCarDef():CARS[S.car],bike=!!u.bike,kind=C.on&&C.cur&&C.cur.big,tall=!!kind&&kind!=='pol',G=new THREE.Group(),IN=[],OUT=[];
+ const gc=document.createElement('canvas');gc.width=512;gc.height=256;const gt=new THREE.CanvasTexture(gc);const sp=new THREE.Group();let mt=null;
+ if(bike){// a speedometer on the handlebars
+  IN.push(vrRot(gp(vrRb(.25,.15,.03,.02),0,0,0,'#1c1f26'),-.85));for(const g of IN)g.translate(0,1.265,-.625);const m=vrBake(IN);G.add(m);vrScreen(G,.22,.11,0,1.279,-.61,-.85,0,gt);
+ }else{
+  const W=u.W||1.9,L=u.L||4.5,ex=-W*.18,cx=W*.18,z0=tall?-L/2+1.35:-.15,e=u.eye||1.2,hw=W*.465,open=def.kind==='roadster'||!!(u.rs&&u.rs.open),
+   dark='#3a404c',mid='#59616f',soft='#8a7a68',lite='#c3cad6',bc=u.bodyMat?u.bodyMat.color.clone():null,col='#'+(bc?bc.getHexString():'4a78c8'),fl=-Math.min(1.08,e-.12),yS=tall?-.42:-.32,yR=tall?.52:.27,zT=tall?-.8:-.36,zB=-1,zE=tall?.75:1.35,add=(g,x,y,z,c)=>IN.push(gp(g,x,y,z,c));
+  G.position.set(ex,e,z0);
+  // floor, the wall in front of the feet, door sills
+  add(new THREE.BoxGeometry(hw*2,.03,zE-zB),cx,fl,(zE+zB)/2,'#24272e');add(new THREE.BoxGeometry(hw*2,-fl-.3,.03),cx,(fl-.3)/2,zB,'#24272e');add(vrRb(.5,.02,.55,.01),0,fl+.025,-.55,'#343943');add(vrRb(.5,.02,.55,.01),cx*2,fl+.025,-.55,'#343943');
+  for(const[x,w,h]of[[-.09,.07,.1],[.1,.06,.16]])IN.push(vrRot(gp(vrRb(w,h,.02,.01),0,0,0,lite),-.5).translate(x,fl+.2,-.82));
+  // doors: a dark top, a coloured panel, an arm rest, a handle and a speaker
+  for(const s of[-1,1]){const x=cx+s*hw,h=yS-fl;add(vrRb(.07,.09,zE-zB,.03),x,yS-.03,(zE+zB)/2,mid);add(new THREE.BoxGeometry(.03,h,zE-zB),x+s*.012,(yS+fl)/2,(zE+zB)/2,dark);
+   add(vrRb(.03,.2,1.02,.014),x-s*.018,yS-.2,-.28,col);add(vrRb(.1,.06,.52,.028),x-s*.05,yS-.33,-.2,soft);add(vrRb(.02,.03,.13,.01),x-s*.04,yS-.13,-.5,lite);IN.push(vrRot(gp(new THREE.CylinderGeometry(.085,.085,.02,20),0,0,0,'#1d2026'),0,0,Math.PI/2).translate(x-s*.02,fl+.24,-.62));
+   if(zE>1){add(vrRb(.03,.2,.62,.014),x-s*.018,yS-.2,.72,col)}}
+  // the dashboard: one rounded piece from door to door
+  const D=[[yS-.03,zB-.02],[yS+.005,-.9],[yS+.01,-.8],[yS-.005,-.72],[yS-.05,-.665],[yS-.13,-.65],[yS-.2,-.68],[yS-.26,-.74],[yS-.36,-.8],[yS-.4,-.9]];
+  IN.push(gp(vrGrid(14,D.length*3-3,(a,b)=>{const q=b*(D.length-1),i=Math.min(D.length-2,Math.floor(q)),t=q-i,k=(1-Math.cos(t*Math.PI))/2*.35+t*.65,s=a*2-1;return[cx+s*hw,D[i][0]+(D[i+1][0]-D[i][0])*k,D[i][1]+(D[i+1][1]-D[i][1])*k-Math.pow(Math.abs(s),6)*.05]}),0,0,0,mid));
+  add(vrRb(hw*1.96,.022,.02,.009),cx,yS-.135,-.65,col);
+  // air vents
+  for(const x of[cx-hw+.13,cx+hw-.13]){add(vrRb(.15,.075,.03,.015),x,yS-.08,-.66,'#15171c');for(let i=-1;i<2;i++)add(new THREE.BoxGeometry(.13,.006,.012),x,yS-.08+i*.02,-.643,soft)}
+  // the hood over the instruments
+  add(vrRb(.4,.026,.1,.012),0,yS+.142,-.77,dark);for(const s of[-1,1])add(vrRb(.028,.15,.15,.012),s*.187,yS+.065,-.76,dark);add(vrRb(.36,.17,.02,.01),0,yS+.06,-.8,'#14161b');vrScreen(G,.3,.135,0,yS+.056,-.782,-.1,0,gt);
+  // the screen in the middle: money and health on top, a live map under it
+  const tx=cx+.06,TB=new THREE.Group();TB.position.set(tx,yS-.02,-.575);TB.rotation.order='YXZ';TB.rotation.set(-.2,-.3,0);G.add(TB);{const b=vrBake([gp(vrRb(.36,.36,.024,.02),0,-.035,-.016,'#14161b')]);TB.add(b);const mc=document.createElement('canvas');mc.width=300;mc.height=190;mt={c:mc,t:new THREE.CanvasTexture(mc)};vrScreen(TB,.33,.209,0,-.1,.001,0,0,mt.t)}
+  // console between the seats and the gear lever
+  add(vrRb(.2,.24,1,.04),cx,fl+.2,-.12,dark);add(vrRb(.15,.02,.3,.01),cx,fl+.325,-.38,'#15171c');IN.push(vrRot(gp(new THREE.CylinderGeometry(.011,.014,.17,10),0,0,0,lite),-.2).translate(cx,fl+.41,-.36));add(new THREE.SphereGeometry(.032,16,12),cx,fl+.5,-.378,dark);add(vrRb(.19,.09,.34,.04),cx,fl+.37,.16,soft);
+  // seats
+  const seat=(x,z)=>{const y=fl+.3;add(vrRb(.5,.17,.52,.07),x,y,z-.13,soft);add(vrRb(.32,.03,.4,.015),x,y+.085,z-.13,mid);for(const s of[-1,1]){add(vrRb(.09,.13,.5,.045),x+s*.22,y+.07,z-.13,mid);IN.push(vrRot(gp(vrRb(.09,.5,.13,.045),0,0,0,mid),.14).translate(x+s*.2,y+.36,z+.16))}
+   IN.push(vrRot(gp(vrRb(.44,.62,.13,.06),0,0,0,soft),.14).translate(x,y+.37,z+.2),vrRot(gp(vrRb(.27,.17,.09,.045),0,0,0,soft),.14).translate(x,y+.81,z+.27));add(vrRb(.3,.03,.02,.01),x,y+.56,z+.15,col)};
+  seat(0,.12);if(!tall||W>2)seat(cx*2,.12);
+  if(zE>1&&!open){add(vrRb(hw*1.8,.2,.45,.07),cx,fl+.3,.95,soft);IN.push(vrRot(gp(vrRb(hw*1.8,.52,.13,.06),0,0,0,soft),.2).translate(cx,fl+.62,1.2))}
+  add(new THREE.BoxGeometry(hw*2,yS-fl+.04,.04),cx,(yS+fl)/2,zE,dark);if(zE>1)add(vrRb(hw*2,.03,.34,.012),cx,yS,zE-.12,dark);
+  // the frame round the windscreen, the roof and the back
+  const xb=hw-.01,xt=hw*(tall?.97:.83);for(const s of[-1,1])IN.push(gp(vrBar([cx+s*xb,yS-.01,zB+.02],[cx+s*xt,yR-.02,zT],.055,.06),0,0,0,dark));IN.push(gp(vrBar([cx-xt,yR-.02,zT],[cx+xt,yR-.02,zT],.05,.06).rotateX(0),0,0,0,dark));
+  if(!open){const rz=tall?zE:1.02;IN.push(gp(vrGrid(10,8,(a,b)=>{const s=a*2-1;return[cx+s*xt,yR+.03*(1-s*s)-(b>.85?(b-.85)*.25:0),zT+(rz-zT)*b]}),0,0,0,'#c3c8d2'));
+   for(const s of[-1,1]){IN.push(gp(vrBar([cx+s*xt,yR-.02,zT],[cx+s*xt,yR-.03,rz],.05,.05),0,0,0,'#9aa1ae'),gp(vrBar([cx+s*xb,yS,.3],[cx+s*xt,yR-.03,.33],.05,.12),0,0,0,'#9aa1ae'));if(!tall)IN.push(gp(vrBar([cx+s*xb,yS,zE],[cx+s*xt,yR-.04,rz],.06,.16),0,0,0,'#9aa1ae'))}
+   if(tall)add(new THREE.BoxGeometry(xt*2,yR-yS+.05,.04),cx,(yR+yS)/2,zE,'#8b92a0');else IN.push(gp(vrBar([cx-xt,yR-.05,rz],[cx+xt,yR-.05,rz],.05,.06),0,0,0,'#9aa1ae'));
+   for(const x of[0,cx*2])IN.push(vrRot(gp(vrRb(.36,.015,.13,.007),0,0,0,'#aeb4c0'),.06).translate(x,yR-.028,zT+.13))}
+  // mirrors
+  add(vrRb(.2,.06,.03,.015),cx,yR-.075,zT-.05,'#15171c');add(new THREE.BoxGeometry(.18,.026,.002),cx,yR-.062,zT-.034,'#b9dcf5');add(new THREE.BoxGeometry(.18,.022,.002),cx,yR-.086,zT-.034,'#7f8793');
+  for(const s of[-1,1]){const x=cx+s*(hw+.17);OUT.push(gp(vrRb(.22,.15,.1,.045),x,yS+.08,-.72,col),gp(vrRb(.12,.03,.04,.012),x-s*.13,yS+.03,-.71,dark));IN.push(gp(new THREE.BoxGeometry(.18,.06,.003),x,yS+.105,-.668,'#b9dcf5'),gp(new THREE.BoxGeometry(.18,.05,.003),x,yS+.05,-.668,'#7f8793'))}
+  // the bonnet
+  if(!tall){const zF=-L/2+.2,yF=Math.min(yS-.1,.82-e),bw=W*.47;OUT.push(gp(vrGrid(18,12,(a,b)=>{const s=a*2-1,z=-1.02+(zF+1.02)*b,k=Math.pow(b,1.9);return[cx+s*bw*(1-.1*k),yS-.05+(yF-yS+.05)*k-.09*Math.pow(Math.abs(s),3)+.022*Math.exp(-Math.pow((Math.abs(s)-.55)*7,2)),z]}),0,0,0,col));
+   if(def.st||def.num){const wc=def.stc?'#20242b':'#f4f6fa';for(const s of[-1,1])OUT.push(gp(vrGrid(2,12,(a,b)=>{const k=Math.pow(b,1.9);return[cx+s*(.09+a*.22),yS-.041+(yF-yS+.05)*k,-1.02+(zF+1.02)*b]}),0,0,0,wc))}
+   add(new THREE.BoxGeometry(W*.9,.02,.1),cx,yS-.05,-1.04,'#15171c')}
+  G.add(vrBake(IN));if(OUT.length)G.add(vrBake(OUT,1));
+  // the wheel turns with you
+  const wh=new THREE.Group();wh.position.set(0,yS-.09,-.475);wh.rotation.x=-.42;G.add(wh);wh.add(sp);const P2=[gp(new THREE.TorusGeometry(.172,.0165,12,40),0,0,0,'#1a1d23'),vrRot(gp(new THREE.SphereGeometry(.058,18,12),0,0,0,'#2b2f38',0,1,1,.45),0)];
+  for(const a of[0,Math.PI,-Math.PI/2])P2.push(gp(vrRb(.13,.03,.016,.007),.1,0,0,'#4a5160').rotateZ(a));P2.push(gp(vrRb(.03,.012,.036,.005),0,.172,0,col),gp(vrRb(.03,.03,.01,.004),0,0,.024,lite));sp.add(vrBake(P2));const st=vrBake([vrRot(gp(new THREE.CylinderGeometry(.03,.045,.24,14),0,0,0,'#1d2026'),Math.PI/2).translate(0,0,-.13)]);wh.add(st)}
+ G.userData={tb:bike?null:G.children.find(o=>o.type==='Group'&&o.rotation.y<-.1),sp,gc,gt,gT:0,mt,mT:0,bike,eye:G.position.clone(),tab:!bike};car.add(G);XRV.cp=G;XRV.cpFor=car;return G}
+/* sit in: the outside of the car disappears for you only; get out: it is back */
+function vrSeat(on){const G=XRV.cp,car=XRV.cpFor;if(!G||!car)return;G.visible=on;if(G.userData.bike)return;const hide=on;if(XRV.sat===hide&&XRV.satC===car)return;XRV.sat=hide;XRV.satC=car;
+ for(const o of car.children)if(o!==G){if(hide){o.userData.vv=o.visible;o.visible=false}else if(o.userData.vv!=null){o.visible=o.userData.vv;o.userData.vv=null}}}
+/* on the motorbike you look through the eyes of the rider: only the head is hidden, so you see your own arms and the handlebars */
+function vrRider(on){const H=CITY.me;if(!H||!H.hd)return;if(H.hd.visible===!on)return;H.hd.visible=!on;const t=H.tor.children.find(o=>o.isMesh);if(t)t.position.set(0,on?-.16:0,on?.07:0)}
+const vrEye=new THREE.Vector3();
+function vrRiderEye(){const H=CITY.me;H.g.updateMatrixWorld(true);return H.hd.localToWorld(vrEye.set(0,.19,-.1))}
+function vrCabin(dt){const U=XRV.cp.userData;U.mT-=dt;if(U.mT>0)return;U.mT=.25;const n=CITY.on?(CITY.night||0):typeof night==='number'?night:0,k=1-.5*clamp(n,0,1);XRV.cp.traverse(o=>{if(o.isMesh&&!o.material.map)o.material.color.setScalar(k)});if(!U.mt)return;
+ const x=U.mt.c.getContext('2d');if(CITY.on){try{x.drawImage($('mmap'),0,55,300,190,0,0,300,190)}catch(e){}}else{x.fillStyle='#10141c';x.fillRect(0,0,300,190);x.fillStyle='#ffd000';x.textAlign='center';x.font='bold 34px sans-serif';x.fillText('TURBO ROAD',150,84);x.fillStyle='#cfd6e6';x.font='bold 26px sans-serif';x.fillText((dist/1000).toFixed(2)+' km',150,130)}U.mt.t.needsUpdate=true}
 function vrGauge(dt){const G=XRV.cp;if(!G)return;const U=G.userData;U.sp.rotation.z=-P.steer*1.6;U.gT-=dt;if(U.gT>0)return;U.gT=.1;
  const x=U.gc.getContext('2d');x.fillStyle='#0b0e14';x.fillRect(0,0,512,256);x.strokeStyle='#3a4150';x.lineWidth=6;x.strokeRect(3,3,506,250);
  const kmh=Math.round(P.v*3.6),a=Math.PI*.8+Math.min(1,kmh/320)*Math.PI*1.4;x.strokeStyle='#2a3140';x.lineWidth=14;x.beginPath();x.arc(150,140,95,Math.PI*.8,Math.PI*2.2);x.stroke();
@@ -5113,7 +5211,7 @@ function vrStrip(){const C=CITY,p=XRV.ch2,x=p.x,L1=[],L2=[];
  else{if(!$('raceP').hidden)L1.push($('raceP').textContent);if(!$('copP').hidden)L2.push('🚨 '+$('copP').textContent)}
  const key=L1.join('|')+'#'+L2.join('|');if(key===XRV.sk)return!!(L1.length||L2.length);XRV.sk=key;x.clearRect(0,0,p.W,p.H);if(!L1.length&&!L2.length)return false;
  x.fillStyle='rgba(10,14,30,.78)';vrRR(x,4,4,p.W-8,p.H-8,30);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction=LANG==='en'?'ltr':'rtl';
- x.font='bold 40px sans-serif';x.fillText(L1.join('   '),p.W/2,L2.length?62:100,p.W-40);if(L2.length){x.font='bold 30px sans-serif';x.fillStyle='#ffe27a';x.fillText(L2.join('  ·  '),p.W/2,140,p.W-40)}p.t.needsUpdate=true;return true}
+ x.font='bold 40px sans-serif';{const t=L2.join(' · ');x.font='bold 34px sans-serif';const two=x.measureText(t).width>p.W-40;x.font='bold 38px sans-serif';x.fillText(L1.join('   '),p.W/2,two?46:L2.length?62:100,p.W-40);if(L2.length){x.font='bold 34px sans-serif';x.fillStyle='#ffe27a';if(!two)x.fillText(t,p.W/2,140,p.W-40);else{const w=t.split(' ');let a='',k=0,h=x.measureText(t).width/2;while(k<w.length-1&&x.measureText(a+w[k]).width<h)a+=w[k++]+' ';x.fillText(a.trim(),p.W/2,102,p.W-40);x.fillText(w.slice(k).join(' ').replace(/^· /,''),p.W/2,152,p.W-40)}}}p.t.needsUpdate=true;return true}
 const vrRC=new THREE.Raycaster(),vrM4=new THREE.Matrix4(),vrV=new THREE.Vector3(),vrV2=new THREE.Vector2();
 function vrPick(o,d){vrRC.set(o,d);const h=vrRC.intersectObject(XRV.panel.m,false)[0];if(!h||!h.uv)return{i:-1,h:null};const p=XRV.panel,cx=h.uv.x*p.W,cy=(1-h.uv.y)*p.H;
  return{i:XRV.items.findIndex(b=>cx>=b.X&&cx<=b.X+b.w&&cy>=b.Y&&cy<=b.Y+b.h),h}}
@@ -5130,7 +5228,7 @@ async function vrBegin(s){audio();if(s){R3.xr.enabled=true;if(R3.xr.setFramebuff
  if(CITY.on){exitCity()}toMenu();ui();if(s)R3.setAnimationLoop(loop);0}
 function vrLeave(){const s=R3.xr.getSession&&R3.xr.getSession();if(s)s.end();else vrEnd()}
 function vrEnd(){if(!XRV.on)return;const wasSim=XRV.sim;XRV.on=XRV.sim=false;XRV.pause=false;document.body.classList.remove('vrsim');if(!wasSim){R3.setAnimationLoop(null);R3.xr.enabled=false}
- XRV.rig.remove(cam);if(XRV.rig.parent!==scene)scene.add(XRV.rig);[XRV.panel,XRV.hud,XRV.tst,XRV.ch2].forEach(p=>p.m.visible=false);XRV.arw.visible=false;if(XRV.cp&&XRV.cp.parent)XRV.cp.parent.remove(XRV.cp);XRV.cp=XRV.cpFor=null;vrPerf(false);
+ XRV.rig.remove(cam);if(XRV.rig.parent!==scene)scene.add(XRV.rig);[XRV.panel,XRV.hud,XRV.tst,XRV.ch2].forEach(p=>p.m.visible=false);XRV.arw.visible=false;vrSeat(false);vrRider(false);vrCpFree();XRV.cpFor=null;vrPerf(false);
  T.active=false;T.wheel=0;T.gas=T.brk=0;T.jx=T.jy=0;cam.fov=baseFov;cam.updateProjectionMatrix();if(!wasSim){last=performance.now();requestAnimationFrame(loop)}resize();
  if(state==='drive'){quitRun()}else if(state==='crash')toMenu();else if(CITY.on){exitCity();toMenu()}else ui()}
 function vrBack(fx,fz,D){const C=CITY;if(C.roof||C.boat||C.para)return D;for(let i=1;i<=12;i++){const t=D*i/12;if(pushOut(C.x-fx*t,C.z-fz*t,.35))return Math.max(1.2,D*(i-1.5)/12)}return D}
@@ -5159,14 +5257,14 @@ function vrStep(dt){XRV.rig.visible=true;{const gs=state==='garage'||state==='st
  const paused=XRV.pause||!!M;
  // place the head
  const foot=city&&C.foot,inCar=(state==='drive'||(city&&!C.foot))&&pc,bike=city&&C.cur&&C.cur.bike;
- if(XRV.cpFor!==pc&&pc)vrCockpit(pc);if(XRV.cp)XRV.cp.visible=XRV.view==='in'&&inCar&&!bike&&state!=='crash';
+ if(XRV.cpFor!==pc&&pc)vrCockpit(pc);const seat=XRV.view==='in'&&!!inCar&&state!=='crash'&&state!=='cityover';if(XRV.cp)vrSeat(seat);vrRider(seat&&!!bike);
  if(state==='garage'||state==='studio'){const st=state==='studio';R.position.set(st?2.1:4.6,st?1.3:1.7,st?3.7:5.4);R.rotation.set(0,Math.atan2(R.position.x,R.position.z)-(st?.24:.38),0)}
  else if(state==='menu'){R.position.set(P.x+2.6,1.45,5.4);R.rotation.set(0,.46,0);XRV.frz=null}
  else if(state==='crash'||state==='cityover'){if(!XRV.frz)XRV.frz=R.position.clone();if(XRV.view==='in'&&state==='crash')R.position.set(P.x,2.6,7)}
  else if(foot){XRV.frz=null;const fx=-Math.sin(XRV.yaw),fz=-Math.cos(XRV.yaw);if(XRV.view==='in'){R.position.set(C.x,C.y+1.62,C.z)}else{const d=vrBack(fx,fz,3.6);R.position.set(C.x-fx*d,C.y+1.7+d*.17,C.z-fz*d)}R.rotation.set(0,XRV.yaw,0);
   if(C.me&&C.me.g)C.me.g.visible=XRV.view!=='in'}
  else if(inCar){XRV.frz=null;const h=city?C.h:P.yaw;
-  if(XRV.view==='in'&&!bike){pc.updateMatrixWorld(true);R.position.copy(pc.localToWorld(vrV.set(-(u.W||1.9)*.18,u.eye||1.2,-.15)));R.rotation.set(0,h,0);pc.visible=true}
+  if(seat){pc.visible=true;if(bike)R.position.copy(vrRiderEye());else{pc.updateMatrixWorld(true);R.position.copy(pc.localToWorld(vrV.copy(XRV.cp.userData.eye)))}R.rotation.set(0,h,0)}
   else if(city){XRV.ch+=wrapA(h-XRV.ch)*Math.min(1,dt*2.2);const fx=-Math.sin(XRV.ch),fz=-Math.cos(XRV.ch),d=vrBack(fx,fz,7.2);R.position.set(C.x-fx*d,C.y+1.6+d*.15,C.z-fz*d);R.rotation.set(0,XRV.ch,0);pc.visible=true}
   else{XRV.rx+=(P.x*.85-XRV.rx)*Math.min(1,dt*3);R.position.set(XRV.rx,2.3+P.y*.5,5.6);R.rotation.set(0,0,0);pc.visible=true}
   XRV.yaw=h}
@@ -5185,11 +5283,11 @@ function vrStep(dt){XRV.rig.visible=true;{const gs=state==='garage'||state==='st
  // comfort: no shake, short sight with haze, panels
  if(scene.fog){scene.fog.near=Math.min(scene.fog.near,60);scene.fog.far=Math.min(scene.fog.far,185)}
  XRV.hud.m.visible=XRV.view==='out'&&inCar&&!M&&state!=='crash';if(XRV.hud.m.visible){XRV.ht=(XRV.ht||0)-dt;if(XRV.ht<=0){XRV.ht=.15;vrHud()}}
- if(XRV.cp&&XRV.cp.visible)vrGauge(dt);
+ if(XRV.cp&&XRV.cp.visible){vrGauge(dt);vrCabin(dt)}
  if(XRV.bar.G.visible&&C.ui==='atm'){XRV.bar.gz.scale.x=1.1*(C.atmW||10)/100;XRV.bar.mk.position.x=(atmPos()-.5)*1.1}
  {const sh=!M&&(state==='city'||state==='drive');XRV.st2=(XRV.st2||0)-dt;if(sh&&XRV.st2<=0){XRV.st2=.2;XRV.ch2v=vrStrip()}XRV.ch2.m.visible=sh&&!!XRV.ch2v;
-  if(inCar&&XRV.view==='in'){XRV.ch2.m.position.set(-.5,-.28,-.85);XRV.ch2.m.rotation.set(-.3,.45,0)}else if(inCar){XRV.ch2.m.position.set(-.37,-.43,-.92);XRV.ch2.m.rotation.set(-.4,.35,0)}else{XRV.ch2.m.position.set(0,-.36,-.95);XRV.ch2.m.rotation.set(-.45,0,0)}
-  const ms=C.mis,aw=XRV.arw;aw.visible=!M&&state==='city'&&!!ms&&ms.tx!=null;if(aw.visible){aw.position.set(0,inCar&&XRV.view==='in'?-.12:-.2,-1.05);aw.rotation.y=Math.atan2(ms.tx-C.x,ms.tz-C.z)-R.rotation.y}}
+  XRV.ch2.m.rotation.order='YXZ';XRV.ch2.m.scale.setScalar(seat&&!bike?.55:1);if(seat&&!bike){const q=XRV.cp.userData.tb;XRV.ch2.m.position.set(0,.075,.004).applyEuler(q.rotation).add(q.position);XRV.ch2.m.rotation.copy(q.rotation)}else if(seat){XRV.ch2.m.position.set(-.62,-.46,-.8);XRV.ch2.m.rotation.set(-.5,.42,0)}else if(inCar){XRV.ch2.m.position.set(-.37,-.43,-.92);XRV.ch2.m.rotation.set(-.4,.35,0)}else{XRV.ch2.m.position.set(0,-.36,-.95);XRV.ch2.m.rotation.set(-.45,0,0)}
+  const ms=C.mis,aw=XRV.arw;aw.visible=!M&&state==='city'&&!!ms&&ms.tx!=null;if(aw.visible){aw.position.set(0,seat?(bike?-.16:-.06):-.2,-1.05);aw.rotation.y=Math.atan2(ms.tx-C.x,ms.tz-C.z)-R.rotation.y}}
  XRV.mt-=dt;if(XRV.mt<=0){XRV.mt=.5;vrMats(true)}
  if(XRV.tstT>0){XRV.tstT-=dt;if(XRV.tstT<=0)XRV.tst.m.visible=false}
  if(state==='crash'&&!XRV.bz){XRV.bz=1;vrBuzz(1)}if(state!=='crash')XRV.bz=0}
