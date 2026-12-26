@@ -4809,7 +4809,7 @@ function trMesh(M){const C=[0,1.5,3,6,10,16,25,38,56,80,115,165,M.W*.7,M.W].map(
  const N=g.attributes.normal,rk=new THREE.Color(REAL?0x6e675d:0x8d8478),rk2=new THREE.Color(REAL?0x57514a:0x756c62),sn=new THREE.Color(REAL?0xdfe6ee:0xf6faff),c=new THREE.Color();
  for(let k=0;k<nx*nz;k++){const d=M.a-P[k*3+2],x=P[k*3],y=P[k*3+1],al=(trI(TR.h,d)+y)/(M.H*1.3+20),n=trNs(d*1.7,x*2+y),sv=trSm(.6,.74,al+n*.05)*trSm(.42,.7,N.getY(k)+.12),st=.5+.5*Math.sin((trI(TR.h,d)+y)*.55+n*2);c.copy(rk).lerp(rk2,st*.75+.25*n);W[k]=trSm(.7,.88,N.getY(k)+n*.05)*(1-sv);c.lerp(sn,sv);Q[k*3]=c.r;Q[k*3+1]=c.g;Q[k*3+2]=c.b}
  g.setAttribute('color',new THREE.BufferAttribute(Q,3));g.setAttribute('gw',new THREE.BufferAttribute(W,1));const m=new THREE.Mesh(g,TRKM);m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m}
-function trOff(){for(const M of TR.mt){scene.remove(M.m);M.m.geometry.dispose()}TR.mt=[];TR.sg=[];TR.on=false;document.body.classList.remove('inrace');trFrame()}
+function trOff(){for(const M of TR.mt)if(M.m){scene.remove(M.m);M.m.geometry.dispose()}TR.mt=[];TR.sg=[];TR.on=false;document.body.classList.remove('inrace');trFrame()}
 function trBuild(){trOff();const V=Math.max(45,stats().top*.93),q=TR.q,n=TR.n=Math.ceil((RACE_D+1600)/q);const k=TR.k=new Float32Array(n),th=TR.th=new Float32Array(n),px=TR.px=new Float64Array(n),pz=TR.pz=new Float64Array(n),h=TR.h=new Float32Array(n);
  // turns, one after the other, never too far to one side
  const hill=(a,b)=>[[.24,.46],[.64,.86]].some(m=>a<RACE_D*m[1]+V&&b>RACE_D*m[0]-V);
@@ -4825,7 +4825,7 @@ const TRS=[];for(let i=0;i<12;i++){const g=new THREE.Group();box(g,.12,1.5,.12,P
 // the far view goes all the way round: land to the horizon, hills and clouds; it turns as you turn
 const TRW=new THREE.Group();TRW.visible=false;scene.add(TRW);const TRL=new THREE.MeshLambertMaterial({color:GRASS.color});TRL.color=REAL?new THREE.Color():GRASS.color;TRL.defines={NOBEND:''};const TRFL=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),TRL);TRFL.rotation.x=-Math.PI/2;TRFL.frustumCulled=false;scene.add(TRFL);TRFL.visible=false;
 for(const m of[...MTM,CLOUDM,SUNM,MOONM,STARM])m.defines=Object.assign(m.defines||{},{NOBEND:''});
-const trFar=[];function trRing(){if(TRW.children.length)return;const hs=scene.children.filter(o=>o.isMesh&&MTM.includes(o.material));trFar.push(...hs);for(let i=0;i<46;i++){const o=hs[i%hs.length],m=new THREE.Mesh(o.geometry,o.material),a=i/46*6.2832,R=600+35*Math.sin(i*3.7);m.scale.copy(o.scale);m.scale.z=m.scale.x*.7;m.position.set(Math.sin(a)*R,-2,-Math.cos(a)*R);m.rotation.y=-a;TRW.add(m)}
+const trFar=[];function trRing(){if(TRW.children.length)return;const mo=o=>o.userData.vrStd||o.material,hs=scene.children.filter(o=>o.isMesh&&MTM.includes(mo(o)));if(!trFar.length)trFar.push(...hs);if(hs.length)for(let i=0;i<46;i++){const o=hs[i%hs.length],m=new THREE.Mesh(o.geometry,mo(o)),a=i/46*6.2832,R=600+35*Math.sin(i*3.7);m.scale.copy(o.scale);m.scale.z=m.scale.x*.7;m.position.set(Math.sin(a)*R,-2,-Math.cos(a)*R);m.rotation.y=-a;TRW.add(m)}
  for(let i=0;i<40;i++){const c=new THREE.Sprite(CLOUDM),a=i*2.4,R=260+(i*97%340);c.scale.set(100+i*37%80,40+i*13%20,1);c.position.set(Math.sin(a)*R,100+i*29%70,-Math.cos(a)*R);TRW.add(c)}}
 // a ramp needs open sky and a road without a sharp turn for the whole flight: never in a tunnel, never just before one
 function rampOk(z0){const v=P.v*1.35,vy=clamp(v*.21,5,15),a=dist-z0-60,b=dist-z0+v*(vy+Math.sqrt(vy*vy+52))/20+90;if(nextZone<b&&nextZone+500>a)return false;if(ZONES.some(z=>z.k==='tunnel'&&z.d0<b&&z.d0+z.len>a))return false;
@@ -5064,7 +5064,7 @@ function step(dt){
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='garage'||state==='studio'){if(state==='studio'&&stH){stH.g.rotation.y+=dt*.6;animHuman(stH,0,dt,{aim:S.gun>0});disc.rotation.y=stH.g.rotation.y}else if(gCar){gCar.rotation.y+=dt*.5;animFace(gCar,dt,{});disc.rotation.y=gCar.rotation.y}engineSound(false);if(XRV.on)vrStep(dt);BEND.u.uBo.value=0;R3.render(gScene,XRV.on?cam:gcam)}
- else{try{(state==='city'||state==='cityover'?cityStep:step)(XRV.on&&XRV.pause?0:dt)}catch(e){console.error(e);engineSound(false)}R3.render(scene,cam)}
+ else{try{(state==='city'||state==='cityover'?cityStep:step)(XRV.on&&XRV.pause?0:dt)}catch(e){console.error(e);engineSound(false);if(XRV.on)try{vrStep(0)}catch(e2){XRV.panel.m.visible=state==='menu'}}R3.render(scene,cam)}
  if(!XRV.on||XRV.sim)requestAnimationFrame(loop)}
 // sound off when the game is hidden (another app, home screen, locked phone); back on when you return
 function quiet(){if(!AC)return;engineSound(false);try{AC.suspend()}catch(e){}}
@@ -5140,7 +5140,7 @@ function vrToast(m){if(!XRV.on)return;const p=XRV.tst,x=p.x;x.clearRect(0,0,p.W,
 /* lighter materials while in VR: same colours (shared objects), much cheaper to draw for two eyes */
 function vrLam(m){if(!m||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return m;let l=XRV.mats.get(m);
  if(!l){l=new (THREE.LamOrig||THREE.MeshLambertMaterial)({map:m.map,emissiveMap:m.emissiveMap,transparent:m.transparent,opacity:m.opacity,side:m.side,vertexColors:m.vertexColors,alphaTest:m.alphaTest,fog:m.fog,depthWrite:m.depthWrite});
-  l.color=m.color;l.emissive=m.emissive;l.emissiveIntensity=m.emissiveIntensity;l.userData.std=m;XRV.mats.set(m,l)}
+  l.color=m.color;l.emissive=m.emissive;l.emissiveIntensity=m.emissiveIntensity;l.userData.std=m;for(const k of['NOBEND','BGRND'])if(m.defines&&m.defines[k]!==undefined)l.defines=Object.assign(l.defines||{},{[k]:''});if(m===TRKM)l.onBeforeCompile=m.onBeforeCompile;XRV.mats.set(m,l)}
  l.opacity=m.opacity;l.visible=m.visible;l.emissiveIntensity=m.emissiveIntensity;return l}
 function vrMats(on){scene.traverse(o=>{if(!o.isMesh||o.material&&o.material.isMeshBasicMaterial)return;
  if(on){if(Array.isArray(o.material)){if(o.material.some(q=>q&&(q.isMeshStandardMaterial||q.isMeshPhysicalMaterial))){o.userData.vrStd=o.material;o.material=o.material.map(vrLam)}}
