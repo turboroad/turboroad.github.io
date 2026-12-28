@@ -381,7 +381,7 @@ html[lang=en] .ab-he,html:not([lang=en]) .ab-en{display:none}
 <canvas id="mmap" width="300" height="300" hidden></canvas>
 <div id="toast" hidden></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2421,12 +2421,12 @@ function netMake(p){const a=p.a,C=CITY;netFree(p);const fl=a[11]|0,ch=CHARS[a[3]
 function netGot(m){const k=m[0],id=m[1],C=CITY;if(k===9){NET.id=id;PV.safe=5;NET.try=0;if(C.foot&&!C.mis&&id>1&&Math.hypot(C.x+62,C.z-LINE(3)-9.6)<1){const x=C.x-1.7*(id%2?-(id-1)/2:id/2);if(!pushOut(x,C.z,.4))C.x=x}if(NET.room)toast(CT('🔗 אתם בחדר של החברים!','🔗 You are in your friends’ room!'),1);return netBtn()}
  let p=NET.ps.get(id);if(k===8){if(p){NET.ps.delete(id);netDrop(p);if(NET.inv&&NET.inv.id===id)NET.inv=null;netBtn()}return}
  if(k===0){const a=m.slice(2);if(a.length<15)return;if(!p){p={id,x:0,y:0,z:0,ry:0,px:0,pz:0,vx:0,vz:0,m:3,n:0,pt:0,ex:0,ez:0};NET.ps.set(id,p);p.a=a;p.dirty=1;if(C.t>4&&state==='city')toast('👋 '+netName(a[1]|0,a[2]|0)+CT(' נכנס לעיר',' joined the city'),1);netBtn()}else{p.a=a;p.dirty=1}return}
- if(!p)return;if(k===1){const t=performance.now()/1000,x=m[2]/10,y=m[3]/10,z=m[4]/10,dt=clamp(t-(p.n||t-1),.08,1.2),jump=Math.hypot(x-p.px,z-p.pz)>45||m[6]!==p.m||(m[7]|0)!==p.fl;p.fl=m[7]|0;p.wh=clamp((m[8]|0)/100,0,1);pvRead(p,m[9]);p.vx=jump?0:(x-p.px)/dt;p.vz=jump?0:(z-p.pz)/dt;p.px=x;p.py=y;p.pz=z;p.th=m[5]/100;p.m=m[6]|0;p.n=t;if(jump||!p.pt){p.x=x;p.y=y;p.z=z;p.ry=p.th;p.pt=1}}
+ if(!p)return;if(k===1){const t=performance.now()/1000,x=m[2]/10,y=m[3]/10,z=m[4]/10,dt=clamp(t-(p.n||t-1),.08,1.2),far=Math.hypot(x-p.px,z-p.pz)>45,jump=far||m[6]!==p.m||(m[7]|0)!==p.fl;if(![x,y,z,m[5],m[6]].every(Number.isFinite)||Math.abs(x)>5e3||Math.abs(z)>5e3||Math.abs(y)>2e3)return;if(far&&p.pt)p.jt=t;p.fl=m[7]|0;p.wh=clamp((m[8]|0)/100,0,1);pvRead(p,m[9]);p.vx=jump?0:(x-p.px)/dt;p.vz=jump?0:(z-p.pz)/dt;p.px=x;p.py=y;p.pz=z;p.th=m[5]/100;p.m=m[6]|0;p.n=t;if(jump||!p.pt){p.x=x;p.y=y;p.z=z;p.ry=p.th;p.pt=1}}
  else if(k===2){const e=NEM[m[2]|0];if(!e)return;p.emt=3.5;if(p.em){CITY.g.remove(p.em);p.em.material.map.dispose();p.em.material.dispose()}p.em=netTag(e,1);if(Math.hypot(p.x-C.x,p.z-C.z)>60)toast(p.name+' '+e,1)}
- else if(k===3){if(C.mis||NET.inv)return netSend([4,id,0,0]);NET.inv={id,tr:clamp(m[2]|0,0,2),t:15};ding(880);setTimeout(()=>ding(1175),140);netBtn()}
+ else if(k===3){if((p.ivN||0)>=3)return;if(C.mis||NET.inv)return netSend([4,id,0,0]);p.ivN=(p.ivN||0)+1;NET.inv={id,tr:clamp(m[2]|0,0,2),t:15};ding(880);setTimeout(()=>ding(1175),140);netBtn()}
  else if(k===4){if(!NET.ask||NET.ask.id!==id)return;const tr=NET.ask.tr;NET.ask=null;if(m[2]===1)netRace(p,tr);else toast(p.name+CT(' לא יכול להתחרות עכשיו',' can’t race right now'))}
  else if(k===6)pvGot(p,m);
- else if(k===5){const M=C.mis;if(!M||M.type!=='nr'||M.op!==id||m[2]!==NET.id)return;if(m[3]===99)M.of=1;else M.oi=m[3]|0}}
+ else if(k===5){const M=C.mis;if(!M||M.type!=='nr'||M.op!==id||m[2]!==NET.id)return;if(m[3]===99){if(M.oi>=M.K.P.length-2)M.of=1}else if((m[3]|0)>M.oi&&(m[3]|0)<=M.oi+2)M.oi=m[3]|0}}
 function netRace(p,tr){const C=CITY;if(C.mis||!C.on||C.ui||C.shopIn||C.inJail||C.boat||C.roof)return false;const M={type:'nr',job:1,n:'🏁 '+p.name,t:240,op:p.id,oi:1,step:0,r:0,lo:NET.id<p.id?5.4:1.8};if(C.foot&&!C.park){leaveStolen();C.cur=null;buildPlayer();dmg=0;dmgUI();C.park={x:C.x,z:C.z,h:C.h,y:0}}
  if(!raceGrid(M,trkMk(LGT[tr])))return false;C.mis=M;toast(CT('🏁 מירוץ נגד ','🏁 Race against ')+p.name+'!',1);return true}
 function nrStep(M,dt){const C=CITY,p=NET.ps.get(M.op);if(raceHold(M,dt))return CT('מתכוננים…','Get ready…');
@@ -2439,7 +2439,7 @@ function netStep(dt,live){const C=CITY;if(!NETURL)return;if(!NET.ws){if(S.netOff
  NET.ht-=dt;if(NET.ht<=0){NET.ht=.7;const h=JSON.stringify(netHello());if(h!==NET.hello){NET.hello=h;NET.ws.send(h);NET.last=''}}
  // often while moving and somebody is here, seldom when standing or alone
  NET.at+=dt;const near=NET.ps.size>0;if(NET.at>(near?.16:12)){const s=JSON.stringify(netState());if(s!==NET.last||NET.at>20||(NET.rest||0)<2&&NET.at>.5){NET.rest=s===NET.last?(NET.rest||0)+1:0;NET.last=s;NET.at=0;NET.ws.send(s)}}
- const now=performance.now()/1000;for(const p of NET.ps.values()){if(p.dirty&&!(NET.mk>now)){p.dirty=0;NET.mk=now+.12;netMake(p)}if(!p.h)continue;
+ const now=performance.now()/1000;for(const p of NET.ps.values()){if(p.dirty&&!(NET.mk>now)&&!(p.mkT>now)){p.dirty=0;NET.mk=now+.12;p.mkT=now+1.5;netMake(p)}if(!p.h)continue;
   const age=Math.min(.45,Math.max(0,now-p.n)),car=p.m===1||p.m===2,tx=p.px+p.vx*age,tz=p.pz+p.vz*age,k=1-Math.exp(-dt*(car?9:11)),ox=p.x,oz=p.z;p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k;p.y+=((p.py||0)-p.y)*k;p.ry+=wrapA(p.th-p.ry)*k;p.sp=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,.001)
   const d=Math.hypot(p.x-C.x,p.z-C.z),rm=C.shopIn?C.shopIn.flat:null,vis=!!p.pt&&p.m!==3&&(p.m===5?rm!=null&&rm===p.fl:!C.shopIn)&&d<230,H=p.h,foot=p.m===0||p.m===4||p.m===5;let top=2.35;
   H.g.visible=vis&&(foot||p.bike&&p.m===1);p.car.visible=vis&&p.m===1;p.tag.visible=vis&&d<110;if(p.pet)p.pet.g.visible=vis&&p.m!==4&&d<90;
@@ -2453,7 +2453,7 @@ function netMap(x,M,N){const C=CITY;x.textAlign='center';x.textBaseline='middle'
 const NETB=document.createElement('button');NETB.className='tbtn';NETB.id='netB';NETB.hidden=true;$('bagB').after(NETB);const NETI=document.createElement('button');NETI.id='netI';NETI.hidden=true;document.body.appendChild(NETI);
 {const s=document.createElement('style');s.textContent='#netI{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:6;background:#16a34a;color:#fff;border:0;border-radius:16px;padding:14px 20px;font:700 18px Rubik,Arial,sans-serif;max-width:88vw;box-shadow:0 6px 24px #0007}#netI[hidden]{display:none}.nemo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}.nemo button{font-size:24px;min-width:48px;height:48px;border:0;border-radius:12px;background:#ffffff1c;padding:0}';document.head.appendChild(s)}
 function netBtn(){const on=!!NETURL&&CITY.on&&state==='city',I=NET.inv,p=I&&NET.ps.get(I.id);NETB.hidden=!on;NETB.textContent='👥'+(NET.id?' '+(NET.ps.size+1):'');NETI.hidden=!(on&&p);if(p)NETI.textContent='🏁 '+p.name+CT(' מזמין אתכם למירוץ! לחצו כאן (או Y)',' invites you to a race! Tap here (or Y)')}
-function netYes(){const I=NET.inv,p=I&&NET.ps.get(I.id);if(!p)return;NET.inv=null;const ok=netRace(p,I.tr);netSend([4,p.id,ok?1:0,I.tr]);if(!ok)toast(CT('סיימו קודם את מה שאתם עושים','Finish what you are doing first'));netBtn()}
+function netYes(){const I=NET.inv,p=I&&NET.ps.get(I.id);if(!p)return;NET.inv=null;p.ivN=0;const ok=netRace(p,I.tr);netSend([4,p.id,ok?1:0,I.tr]);if(!ok)toast(CT('סיימו קודם את מה שאתם עושים','Finish what you are doing first'));netBtn()}
 function netMenu(){const C=CITY;if(C.ui)return;if(!S.nick)netHello();const it=[],code=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(RND()*a.length)];return s};
  if(!S.netOff){for(const p of NET.ps.values())if(p.name)it.push({n:'🧑 '+p.name,d:Math.round(Math.hypot(p.x-C.x,p.z-C.z))+CT(' מטר מכם',' m from you')+(p.hp!=null?' · ❤️ '+p.hp:'')+(p.cop?CT(' · 👮 שוטר בתפקיד',' · 👮 police on duty'):p.wt>0?CT(' · 🚨 מבוקש ',' · 🚨 wanted ')+cpStars(p):''),b:CT('🏁 מירוץ','🏁 Race'),f:()=>{if(C.mis)return toast(CT('סיימו קודם את המשימה','Finish your mission first'));if(NET.ask)return;NET.ask={id:p.id,tr:Math.floor(RND()*3),t:18};netSend([3,p.id,NET.ask.tr]);toast(CT('📨 הזמנה נשלחה ל','📨 Invitation sent to ')+p.name,1)}});
   it.push({n:CT('🔗 לשחק עם חבר','🔗 Play with a friend'),d:NET.room?CT('אתם בחדר ','You are in room ')+NET.room:CT('נפתח חדר שלכם ותקבלו קישור לשלוח לחבר','Opens your own room and gives you a link for your friend'),b:CT('קישור','Link'),f:()=>{if(!NET.room){NET.room=code();netClose();NET.try=0;NET.rt=0}const u=location.origin+location.pathname+'?room='+NET.room;if(navigator.share&&TOUCH)navigator.share({title:'Turbo Road',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast(CT('✅ הקישור הועתק! שלחו אותו לחבר','✅ Link copied! Send it to your friend'),1)).catch(()=>prompt(CT('העתיקו את הקישור','Copy the link'),u));else prompt(CT('העתיקו את הקישור','Copy the link'),u)}});
@@ -2633,7 +2633,7 @@ function whStep(dt,live){const C=CITY,B=$('whB'),on=live&&!C.ui&&!C.foot&&!C.boa
 {const b=$('whB'),up=()=>{CITY.whH=0};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){};CITY.whH=1});for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,up);addEventListener('blur',up)}
 /* ---- v58: players in the same city can fight. The one who is hit decides about the damage, so a bad message cannot do much ----
    message 6: [6,1,who,damage,weapon] a hit · [6,2,killer,weapon] I went down · [6,3,x,y,z,weapon] a shot to draw */
-const PV={q:new Map(),t:0,fx:0,safe:0,car:0,by:null,got:0,dead:false,paid:new Map()};
+const PV={hit:new Map(),q:new Map(),t:0,fx:0,safe:0,car:0,by:null,got:0,dead:false,paid:new Map()};
 const pvDmg=(wi,d)=>{const w=WPN[wi]||WPN[0];return w.rg<3?14:Math.max(3,Math.min(60,w.r*46))*(d/w.d)};
 function pvSafe(){const C=CITY,M=C.mis;return PV.safe>0||!!C.shopIn||!!C.inJail||!!(M&&(M.type==='nr'||M.type==='gh'||M.type==='lg'))}
 function pvPack(){const C=CITY,g=C.foot?S.gun||0:0;return Math.max(0,Math.min(100,Math.ceil(C.hp==null?100:C.hp)))+(pvSafe()?128:0)+(C.foot&&C.aimT>0?256:0)+g*512+(state==='cityover'?8192:0)+Math.min(3,Math.max(0,C.wanted|0))*16384+(cpDuty()?65536:0)}
@@ -2644,11 +2644,13 @@ function pvT(melee){const L=CITY.peds.filter(p=>p.kind!=='my').map(p=>p.es?new P
 function pvHit(p,n,wi){PV.safe=0;for(let i=0;i<7;i++)emit(p.x,p.y+1.3,p.z,{l:.35,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.17,s1:.04,c:p.safe?'#7fd4ff':pick(['#ffffff','#ff5a4f'])});
  if(p.safe){if(!(p.sfT>CITY.t)){p.sfT=CITY.t+4;toast('🛡 '+p.name+CT(' מוגן כרגע',' is protected right now'))}return}p.barT=5;const q=PV.q.get(p.id)||{n:0,wi};q.n+=n;q.wi=wi;PV.q.set(p.id,q);if(!(PV.tick>CITY.t)){PV.tick=CITY.t+.09;ding(1500)}}
 function pvFx(x,y,z,wi){if(!NET.id||!NET.ps.size||PV.fx>0)return;const C=CITY;let near=false;for(const p of NET.ps.values())if(p.pt&&Math.hypot(p.x-C.x,p.z-C.z)<130)near=true;if(!near)return;PV.fx=.25;netSend([6,3,Math.round(x*10),Math.round(y*10),Math.round(z*10),wi])}
+function pvDmgOk(p,n,wi){const C=CITY,w=WPN[wi],now=performance.now()/1000,d=Math.hypot(p.x-C.x,p.z-C.z,(p.y||0)-C.y);if(!w||p.m===3||p.m===5||now-(p.jt==null?-9:p.jt)<1)return 0;const ram=wi===0&&p.m===1;if(d>(ram?28:w.rg*1.2+25))return 0;
+ n=Math.min(n,ram?100:Math.max(28,Math.min(60,w.r*46)*1.15));p.bud=Math.min(100,(p.bud==null?100:p.bud)+(now-(p.budT||now))*70);p.budT=now;n=Math.min(n,p.bud);p.bud-=n;return n}
 function pvGot(p,m){const C=CITY,s=m[2];if(s===4||s===5)return cpGot(p,m);
- if(s===1){if(m[3]!==NET.id||state!=='city'||pvSafe()||C.ui)return;if(Math.hypot(p.x-C.x,p.z-C.z)>140)return;const n=clamp(+m[4]||0,0,100);if(!n||(PV.got+=n)>220)return;PV.by={id:p.id,wi:m[5]|0,t:C.t};
+ if(s===1){if(m[3]!==NET.id||state!=='city'||pvSafe()||C.ui)return;if(Math.hypot(p.x-C.x,p.z-C.z)>140)return;const n=pvDmgOk(p,clamp(+m[4]||0,0,100),m[5]|0);if(!(n>0)||(PV.got+=n)>220)return;PV.by={id:p.id,wi:m[5]|0,t:C.t};
   if(C.foot)damagePlayer(n);else{PV.car+=n;while(PV.car>=11&&state==='city'){PV.car-=11;damagePlayer(1)}}
   if(!(PV.warn>C.t)){PV.warn=C.t+5;toast('⚔️ '+p.name+CT(' תוקף אתכם!',' is attacking you!'))}}
- else if(s===2){const me=m[3]===NET.id,k=NET.ps.get(m[3]);p.dead=true;p.hp=0;if(p.m===1&&Math.hypot(p.x-C.x,p.z-C.z)<200){boom(p.x,p.z);sndBoom()}
+ else if(s===2){if(Date.now()-(p.dnT||0)<3000)return;p.dnT=Date.now();const hq=PV.hit.get(p.id),me=m[3]===NET.id&&!!hq&&hq.p===p&&Date.now()-hq.t<12000,k=m[3]===NET.id?null:NET.ps.get(m[3]);if(me)PV.hit.delete(p.id);p.dead=true;p.hp=0;if(p.m===1&&Math.hypot(p.x-C.x,p.z-C.z)<200){boom(p.x,p.z);sndBoom()}
   if(me){S.pvk=(S.pvk||0)+1;const now=Date.now(),ok=!(now-(PV.paid.get(p.id)||0)<60000);if(ok)PV.paid.set(p.id,now);chord();if(ok)reward(30,'💀 '+CT('הפלתם את ','You took down ')+p.name+' +30');else popup('💀 '+CT('הפלתם את ','You took down ')+p.name,1);ach('pvp1');if(S.pvk>=10)ach('pvp10');persist();cpKill(p)}
   else if(k)toast('💀 '+k.name+CT(' הפיל את ',' took down ')+p.name)}
  else if(s===3){const d=Math.hypot(p.x-C.x,p.z-C.z),x=m[3]/10,y=m[4]/10,z=m[5]/10,wi=clamp(m[6]|0,1,WPN.length-1);if(d>150||C.shopIn||p.m===3||p.m===5)return;const h=Math.atan2(-(x-p.x),-(z-p.z));if(p.m===0){p.ry=p.th=h;p.aimT=1.2;if(p.h)p.h.kick=1}
@@ -2665,14 +2667,14 @@ function cpJob(M,dt){const C=CITY;let t=null,bd=1e9;for(const p of NET.ps.values
  if(!t){CPL.id=0;CPL.f=0;return''}if(t.id!==CPL.id){CPL.id=t.id;CPL.f=0}if(M.t!=null)M.t+=dt;M.tx=t.x;M.tz=t.z;CPL.s-=dt;CPL.w-=dt;
  const d=Math.hypot(t.x-C.x,t.z-C.z),v=Math.hypot(t.vx,t.vz),ride=t.m===1||t.m===2,lv=Math.abs(t.y-C.y)<3||t.m===2,ok=lv&&!C.ui&&(ride?d<8.5:C.foot&&d<2.8),sp=!ride?1/3:v<3?1/2.5:1/5;
  if(CPL.w>0)return CT('🔗 '+t.name+' נאזק…','🔗 '+t.name+' is being cuffed…');
- if(ok){if(!CPL.f)popup(CT('🔗 הישארו צמודים!','🔗 Stay close!'));CPL.f=Math.min(1,CPL.f+dt*sp);if(CPL.s<=0){CPL.s=1;netSend([6,4,t.id,1])}if(CPL.f>=1){CPL.f=0;CPL.w=2;netSend([6,4,t.id,2]);ding(990);setTimeout(()=>ding(1320),120)}}else CPL.f=Math.max(0,CPL.f-dt*.35);
+ if(ok){if(!CPL.f)popup(CT('🔗 הישארו צמודים!','🔗 Stay close!'));CPL.f=Math.min(1,CPL.f+dt*sp);if(CPL.s<=0){CPL.s=1;netSend([6,4,t.id,1])}if(CPL.f>=1){CPL.f=0;CPL.w=2;CPL.ask={p:t,t:Date.now()};netSend([6,4,t.id,2]);ding(990);setTimeout(()=>ding(1320),120)}}else CPL.f=Math.max(0,CPL.f-dt*.35);
  return'🚨 '+t.name+' '+cpStars(t)+' · '+Math.round(d)+CT(' מ׳ · ',' m · ')+(CPL.f>0?CT('עוצרים אותו ','arresting ')+Math.round(CPL.f*100)+'%':ride?CT('רדפו אחריו והיצמדו לרכב שלו','chase and stay close to the vehicle'):C.foot?CT('רוצו אליו והישארו צמודים 3 שניות','run up and stay close for 3 seconds'):d<18?CT('צאו מהניידת ועצרו אותו!','get out and arrest them!'):CT('רדפו אחריו!','chase them!'))}
 function cpGot(p,m){const C=CITY,s=m[2];if(m[3]!==NET.id&&s===4)return;
- if(s===4){if(!p.cop||!(C.wanted>0)||state!=='city'||C.shopIn||C.inJail||Math.hypot(p.x-C.x,p.z-C.z)>25)return;
+ if(s===4){const now=Date.now();if(now-(p.jt==null?-9e9:p.jt*1000+now-performance.now())<1000)return;if(m[4]===1&&(p.cf1==null||now-p.cf1>12000))p.cf0=now;if(m[4]===1)p.cf1=now;if(m[4]===2&&!(p.cf0&&now-p.cf0>=1200))return;if(!p.cop||!(C.wanted>0)||state!=='city'||C.shopIn||C.inJail||Math.hypot(p.x-C.x,p.z-C.z)>25)return;
   if(m[4]===1){CPL.near=2;C.calm=0;if(!(CPL.wn>C.t)){CPL.wn=C.t+4;ding(520);toast('👮 '+p.name+CT(' עוצר אתכם! ברחו מהר!',' is arresting you! Run!'))}}
   else if(m[4]===2){const now=C.t;if(now-(CPL.hold||-9)>12||!CPL.hold)return;CPL.hold=0;netSend([6,5,p.id]);NET.at=9;goJail();toast('🚔 '+CT('השוטר '+p.name+' עצר אתכם! פרצו את דלת התא (E) כדי לברוח','Officer '+p.name+' arrested you! Pick the cell door lock (E) to escape'))}
   if(m[4]===1)CPL.hold=C.t+.001}
- else{if(m[3]!==NET.id){const k=NET.ps.get(m[3]);if(k&&k.name)toast('👮 '+k.name+CT(' עצר את ',' arrested ')+p.name,1);return}
+ else{const now0=Date.now();if(now0-(p.jlT||0)<3000)return;p.jlT=now0;if(m[3]===NET.id){const a=CPL.ask;if(!a||a.p!==p||now0-a.t>8000)return;CPL.ask=null}if(m[3]!==NET.id){const k=NET.ps.get(m[3]);if(k&&k.name)toast('👮 '+k.name+CT(' עצר את ',' arrested ')+p.name,1);return}
   p.wt=0;p.rad=0;CPL.w=0;CPL.f=0;const now=Date.now(),ok=now-(CPL.paid.get(p.id)||0)>60000;for(let i=0;i<14;i++)emit(p.x,1.5,p.z,{l:.7,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.22,s1:.05,c:pick(['#c9d6e3','#ffffff','#9fd8ff'])});chord();
   if(ok){CPL.paid.set(p.id,now);reward(250,'👮 '+CT('עצרתם את ','You arrested ')+p.name+' +250');stat('pol',5);persist()}else popup('👮 '+CT('עצרתם את ','You arrested ')+p.name,1)}}
 // taking down a player is a crime, unless you are an officer and he is wanted
@@ -2686,7 +2688,7 @@ function cpDraw(p,vis,d,y,sc){const du=cpDuty(),k=p.cop?'c':p.wt>0?'w'+p.wt:'';i
  if(!p.st)return;p.st.visible=vis&&(d<110||du)&&!p.em;p.st.material.depthTest=!(du&&p.wt>0);const b=sc*(p.wt>0&&!p.cop?1+.08*Math.sin(CITY.t*7):1);p.st.scale.set(1.75*b,.55*b,1);p.st.position.set(p.x,y,p.z)}
 function cpRing(){const p=CPL.f>0&&cpDuty()?NET.ps.get(CPL.id):null;return p?{x:p.x,y:p.m===2?.3:p.y+(p.m===1?.1:0),z:p.z,cuf:CPL.f*3,big:p.m===1||p.m===2?2.6:1}:null}
 function pvStep(dt,live){cpStep(dt,live);const C=CITY;PV.t-=dt;PV.fx-=dt;PV.got=Math.max(0,PV.got-dt*130);if(live&&PV.safe>0)PV.safe-=dt;if(!NET.id){PV.q.clear();PV.dead=state==='cityover';return}
- if(PV.t<=0&&PV.q.size){PV.t=.25;for(const[id,q]of PV.q)netSend([6,1,id,Math.max(1,Math.min(100,Math.round(q.n))),q.wi]);PV.q.clear()}
+ if(PV.t<=0&&PV.q.size){PV.t=.25;for(const[id,q]of PV.q)PV.hit.set(id,{t:Date.now(),p:NET.ps.get(id)}),netSend([6,1,id,Math.max(1,Math.min(100,Math.round(q.n))),q.wi]);PV.q.clear()}
  // going down, and coming back with a few safe seconds
  const over=state==='cityover';if(over&&!PV.dead){PV.dead=true;const b=PV.by,k=b&&C.t-b.t<8?NET.ps.get(b.id):null;NET.at=9;if(k){netSend([6,2,k.id,b.wi]);$('overT').textContent='💀 '+k.name+CT(' הפיל אתכם!',' took you down!');toast('💀 '+k.name+CT(' הפיל אתכם!',' took you down!'))}}
  if(live&&PV.dead){PV.dead=false;PV.by=null;PV.safe=7;PV.car=0;setTimeout(()=>{if(state==='city')toast('🛡 '+CT('אתם מוגנים ל־7 שניות (עד שתתקפו)','You are protected for 7 seconds (until you attack)'),1)},2600)}
