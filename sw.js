@@ -1,5 +1,5 @@
 // Turbo Road service worker: makes the game installable and playable offline.
-const CACHE = 'turbo-road-v61';
+const CACHE = 'turbo-road-v62';
 const CORE = [
   './',
   './index.html',

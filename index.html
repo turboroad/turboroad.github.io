@@ -2014,7 +2014,7 @@ function openJail(){const C=CITY,J=C.jail;if(J.cd>0){toast(CT('השומר מסת
   if(ok){J.lot.off=true;J.open=1;C.inJail=false;if(C.getaway)dropParked(C.getaway);C.getaway=mkParked(5,'#e8b800',609,-40.6,Math.PI/2);C.getaway.open=1;C.alarm=60;copsCome(2);ding(990);setTimeout(()=>ding(1320),90);toast(CT('🔓 הדלת נפתחה! רכב מילוט מחכה מחוץ לשער — רוצו אליו!','🔓 The door is open! A getaway car is waiting outside the gate. Run to it!'),1)}
   else{J.cd=3;ding(330);toast(CT('פספוס! השומר שמע אתכם — נסו שוב בעוד רגע','Missed! The guard heard you. Try again in a moment'))}})}
 /* --- one lock mini-game for the jail door and locked cars --- */
-function openLock(h,p,w,sp,cb){const C=CITY;C.ui='atm';C.atmA=null;C.lk=cb;C.atmT=rnd(0,1.5);C.atmW=w;C.atmSp=sp;const g=$('atmG');g.style.left=(50-w/2)+'%';g.style.width=w+'%';
+function openLock(h,p,w,sp,cb){lkNew();const C=CITY;C.ui='atm';C.atmA=null;C.lk=cb;C.atmT=rnd(0,1.5);C.atmW=w;C.atmSp=sp;const g=$('atmG');g.style.left=(50-w/2)+'%';g.style.width=w+'%';
  $('atmH').textContent=h;$('atmP').textContent=p;$('atmGo').textContent=CT('עכשיו!','Now!');$('atmX').textContent=CT('ביטול','Cancel');$('atmK').textContent=CT('מחשב: E או רווח','Computer: E or Space');$('atmOv').hidden=false}
 /* --- which car you drive in the city: your own (S.car) or one you stole (CITY.cur) --- */
 function buildParking(G,civ,nat,L0){const cx=(L0.x0+L0.x1)/2,cz=(L0.z0+L0.z1)/2,lw=L0.x1-L0.x0,ld=L0.z1-L0.z0;CITY.prk.push({x0:L0.x0,x1:L0.x1,z0:L0.z0,z1:L0.z1});
@@ -2977,7 +2977,7 @@ function stepPeds(dt){const C=CITY,ct=C.t%24,veh=[];
    if(Math.abs(a)<vd.L/2+.25&&Math.abs(l)<vd.W/2+.25){const s=Math.sign(l)||1;pedKnock(p,fx*vv*.75-fz*s*2.5,fz*vv*.75+fx*s*2.5,Math.min(9,2+Math.abs(vv)*.25),pl?'car':'cop');break}}
   const dp=Math.hypot(p.x-C.x,p.z-C.z);
   if(p.kind==='civ'&&dp>175){placePed(p,false);continue}
-  p.vis=dp<(p.kind==='robber'||p.kind==='perp'?220:115)&&!(p.nt&&(C.night||0)>.6);p.g.visible=p.vis;if(!p.vis)continue;
+  p.vis=dp<(p.kind==='robber'||p.kind==='perp'?220:115)&&!(p.nt&&(C.night||0)>.6)&&!(p.kind==='own'&&!p.es.open);p.g.visible=p.vis;if(!p.vis)continue;
   const base=p.es?groundY(p.x,p.z):p.m==='walk'||p.m==='wait'?.12:p.m==='cross'?0:(onWalk(p.x,p.z)?.12:0);
   p.g.position.set(p.x,p.y+base+p.fall*.14,p.z);
   if(p.m==='down'){p.g.rotation.x=p.fall*Math.PI/2;animHuman(p,0,dt,{lie:1});continue}
@@ -3198,18 +3198,19 @@ function doAction(){const C=CITY,a=C.act;if(state!=='city'||C.ui||!a)return;C.fi
  if(a.t==='atm')openATM(a.a);else if(a.t==='jail')openJail();else if(a.t==='show')openBuy(a.q);else if(a.t==='gas')gasUp();else if(a.t==='mis')openMis();else if(a.t==='stn'){if(a.q.cat==='gun')openGun();else openStudio(a.q.cat)}else if(a.t==='steal')stealCar(a.p);else if(a.t==='jack')jackCar(a.c);else if(a.t==='paint'){if(C.cur){toast(CT('אפשר לצבוע רק רכב שלכם — לא רכב גנוב','You can only paint your own car, not a stolen one'));return}C.gz=true;C.paint=true;P.boost=false;openGarage()}else if(a.t==='vault')openVault();else if(a.t==='garage'){C.gz=true;P.boost=false;openGarage()}else if(a.t==='studio')openStudio();else if(a.t==='gun')openGun();else v18Act(a)}
 
 /* --- ATM: stop the moving marker on the green --- */
-function openATM(a){const C=CITY;C.ui='atm';C.atmA=a;C.atmT=rnd(0,1.5);C.atmW=a.big?12:20;C.atmSp=a.big?1.55:1.05;const g=$('atmG');g.style.left=(50-C.atmW/2)+'%';g.style.width=C.atmW+'%';
+function openATM(a){lkNew();const C=CITY;C.ui='atm';C.atmA=a;C.atmT=rnd(0,1.5);C.atmW=a.big?12:20;C.atmSp=a.big?1.55:1.05;const g=$('atmG');g.style.left=(50-C.atmW/2)+'%';g.style.width=C.atmW+'%';
  $('atmH').textContent=a.big?CT('כספומט של הבנק — יותר קשה!','Bank ATM: harder!'):CT('פריצה לכספומט','Crack the ATM');$('atmP').textContent=CT('לחצו בדיוק כשהסמן על הירוק!','Press exactly when the marker is on the green!');
  $('atmGo').textContent=CT('עכשיו!','Now!');$('atmX').textContent=CT('ביטול','Cancel');$('atmK').textContent=CT('מחשב: E או רווח','Computer: E or Space');$('atmOv').hidden=false}
 function atmPos(){const t=CITY.atmT%2;return t<1?t:2-t}
-function closeATM(){CITY.ui=null;CITY.lk=null;$('atmOv').hidden=true}
-function atmPress(){const C=CITY,a=C.atmA;if(C.ui!=='atm')return;const ok=Math.abs(atmPos()*100-50)<=C.atmW/2+.8;
+function closeATM(){if(CITY.lkP)return lkEnd();CITY.ui=null;CITY.lk=null;$('atmOv').hidden=true}
+function atmPress(){lkPress()}
+function atmDone(ok){const C=CITY,a=C.atmA;if(C.ui!=='atm')return;
  if(C.lk){const f=C.lk;closeATM();f(ok);return}
  if(!a){if(ok&&C.vStage<2){C.vStage++;ding(990);setTimeout(()=>ding(1320),90);vaultStage();return}closeATM();if(ok)vaultDone();else vaultFail();return}
  closeATM();if(ok)robDone(a);else atmFail(a)}
 /* --- the bank vault: three locks in a row, each one harder --- */
 function openVault(){const C=CITY;if(!C.vReady){toast(CT('הכספת ריקה — חזרו מאוחר יותר','The vault is empty, come back later'));return}C.ui='atm';C.atmA=null;C.vStage=0;vaultStage()}
-function vaultStage(){const C=CITY,s=C.vStage;C.atmW=[14,10,7][s];C.atmSp=[1.25,1.55,1.9][s];C.atmT=rnd(0,1.5);const g=$('atmG');g.style.left=(50-C.atmW/2)+'%';g.style.width=C.atmW+'%';
+function vaultStage(){lkNew();const C=CITY,s=C.vStage;C.atmW=[14,10,7][s];C.atmSp=[1.25,1.55,1.9][s];C.atmT=rnd(0,1.5);const g=$('atmG');g.style.left=(50-C.atmW/2)+'%';g.style.width=C.atmW+'%';
  $('atmH').textContent=CT('🔐 כספת הבנק — מנעול '+(s+1)+' מתוך 3','🔐 Bank vault: lock '+(s+1)+' of 3');$('atmP').textContent=CT('כל מנעול קשה יותר. פספוס אחד = אזעקה!','Each lock is harder. One miss = alarm!');
  $('atmGo').textContent=CT('עכשיו!','Now!');$('atmX').textContent=CT('ביטול','Cancel');$('atmK').textContent=CT('מחשב: E או רווח','Computer: E or Space');$('atmOv').hidden=false}
 function vaultDone(){const C=CITY,loot=Math.round(rnd(2000,3000)),vx=0,vz=C.vDoor?C.vDoor.position.z:0;S.coins+=loot;runCoins+=loot;C.hot+=loot;C.robbed++;ach('vault');C.vReady=false;C.vCd=180;C.alarm=60;
@@ -3390,7 +3391,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
  {const cb=$('carB');let cl=null;if(live&&!C.ui&&!C.roof){if(!C.foot&&Math.abs(C.v)<3)cl=CT('🚶 צא מהרכב','🚶 Get out');else if(C.boat){if(dockNear())cl=CT('🚶 רדו מהסירה','🚶 Get off')}else if(C.foot&&C.park&&Math.hypot(C.park.x-C.x,C.park.z-C.z)<4)cl=onBk()?CT('🏍 עלו על האופנוע','🏍 Ride the bike'):CT('🚗 כנס לרכב','🚗 Get in');else if(boatNear())cl=CT('⛵ עלו לסירה','⛵ Board the boat')}
   if(cb.hidden!==!cl)cb.hidden=!cl;if(cl&&cb.textContent!==cl)cb.textContent=cl}
  if(C.alarm>0)C.alarm-=dt;if(!C.vReady){C.vCd-=dt;if(C.vCd<=0)C.vReady=true}if(C.vDoor)C.vDoor.rotation.y+=((C.vReady?0:-1.9)-C.vDoor.rotation.y)*Math.min(1,dt*1.5);
- if(C.ui==='atm'){C.atmT+=dt*C.atmSp;$('atmM').style.left=(atmPos()*100).toFixed(1)+'%'}
+ if(C.ui==='atm')lkStep(dt);
  // bank robbers now and then
  if(live&&!C.evOn){C.evT-=dt;if(C.evT<=0){C.evT=rnd(80,120);bankEvent()}}
  if(C.evOn&&!C.robbers.some(r=>r.m==='run'||r.m==='down'))C.evOn=false;
@@ -3495,7 +3496,7 @@ function buildExtras(G,civ,nat,slab,mark){const C=CITY;
  {const t=canv(512,128,(x,w,h)=>{x.fillStyle='#14773a';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);x.fillStyle='#fff';x.font='800 52px Rubik,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction=LANG==='en'?'ltr':'rtl';x.fillText(CT('🏡 שכונת הווילות','🏡 VILLA HILLS'),w/2,h/2+3)});
   const p=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));p.position.set(VX1-8,7.2,VZ);p.rotation.y=Math.PI/2;G.add(p);
   for(const s of[-1,1])slab.push(gb(.4,8.6,.4,VX1-8,4.3,VZ+s*(VRW+.4),'#8a9096'))}
- VXS.forEach((x,k)=>{villa(G,civ,nat,x,1,k===0);villa(G,civ,nat,x,-1,false)});esBuild(G,civ,nat,slab,mark);
+ VXS.forEach((x,k)=>{villa(G,civ,nat,x,1,k*2);villa(G,civ,nat,x,-1,k*2+1)});esBuild(G,civ,nat,slab,mark);
  // a laundromat and a pizzeria where the villa road starts
  const wash=stripShop(G,civ,STRIPX,-1,'#dff3ff',CT('🧺 מכבסה','🧺 LAUNDROMAT'),'#2a8cff');
  for(let k=0;k<5;k++){const x=STRIPX-6.7+k*2.6;civ.push(gb(2.1,2.1,.06,x,1.5,VZ-15.86,'#f4f4f4'),gp(new THREE.CylinderGeometry(.6,.6,.08,18).rotateX(Math.PI/2),x,1.5,VZ-15.8,'#5a6c7d'),gp(new THREE.CylinderGeometry(.45,.45,.09,18).rotateX(Math.PI/2),x,1.5,VZ-15.79,'#9fd8ff'))}
@@ -3518,7 +3519,7 @@ function stripShop(G,civ,cx,s,col,label,line){const fz=VZ+s*(VRW+3),z0=fz+s*6,z1
  return{x:cx,z:fz+s*3}}
 function villa(G,civ,nat,cx,s,home){const P=(lx,lz)=>[cx+lx,VZ+s*(10+lz)],B=(w,h,d,lx,y,lz,c)=>{const [x,z]=P(lx,lz);civ.push(gb(w,h,d,x,y,z,c))},
   solid=(a,b,c,d)=>{const p=P(a,c),q=P(b,d),o={x0:Math.min(p[0],q[0]),x1:Math.max(p[0],q[0]),z0:Math.min(p[1],q[1]),z1:Math.max(p[1],q[1])};CITY.lots.push(o);return o};
- const wc=home?'#f4e3c8':pick(['#f2efe8','#efe4d2','#e8eef2','#f3e9e0']),tc=home?'#c0603a':pick(['#3a3f46','#5b6066','#8a5a3a']),hg='#2f7a35';
+ const own=home;home=own===0;const wc=home?'#f4e3c8':pick(['#f2efe8','#efe4d2','#e8eef2','#f3e9e0']),tc=home?'#c0603a':pick(['#3a3f46','#5b6066','#8a5a3a']),hg='#2f7a35';
  B(34,.05,34,0,.03,17,'#6fbf55');
  // hedges all round, with a gate and a driveway at the front
  B(34,1.3,.8,0,.65,33.6,hg);solid(-17,17,33.2,34);for(const sx of[-1,1]){B(.8,1.3,34,sx*16.6,.65,17,hg);solid(sx*16.2,sx*17,0,34)}
@@ -3530,7 +3531,7 @@ function villa(G,civ,nat,cx,s,home){const P=(lx,lz)=>[cx+lx,VZ+s*(10+lz)],B=(w,h
  B(11,.08,6.4,-5,.06,26.5,'#e8e2d0');B(10,.06,5.4,-5,.1,26.5,'#3fb6e8');for(const lx of[-12,-9.5])B(1,.3,2.2,lx,.3,30.5,'#ffffff');
  {const [x,z]=P(-14,3);palm(nat,x,z,rnd(.9,1.1))}{const [x,z]=P(14.5,30);palm(nat,x,z,rnd(.9,1.1))}
  B(.5,.5,.4,-8,1.2,.25,'#d92b2b');B(.1,1,.1,-8,.5,.25,'#555');
- if(home)return homeHouse(G,civ,P,B,solid,wc,tc,cx,s);return esHouse(G,civ,P,B,solid,wc,tc,cx,s);
+ if(home)return homeHouse(G,civ,P,B,solid,wc,tc,cx,s);return esHouse(G,civ,P,B,solid,wc,tc,cx,s,{own});
  B(16,7,12,-5,3.56,14,wc);B(16.6,.4,12.6,-5,7.2,14,tc);B(9,3.2,8,-8,8.9,15,wc);B(9.6,.4,8.6,-8,10.6,15,tc);solid(-13,3,8,20);
  B(12,2.2,.1,-5,2.2,7.95,'#9fd8ff');B(12,2,.1,-5,5.4,7.95,'#9fd8ff');B(2,2.6,.12,-1,1.36,7.93,'#6b4a2b');B(7,2,.1,-8,9,10.95,'#9fd8ff')}
 function homeHouse(G,civ,P,B,solid,wc,tc,cx,s){const H=4.2,t=.3,C=CITY;
@@ -4268,17 +4269,17 @@ function openMenu(h,items){const C=CITY;C.ui='mis';C.fire=false;MENU=items.map(q
  $('misL').innerHTML=items.map((q,i)=>`<div class="gi"><div class="t"><div class="n">${q.n}</div>${q.d?`<div class="s">${q.d}</div>`:''}</div><button class="b" data-k="${i}">${q.b}</button></div>`).join('');$('misOv').hidden=false}
 function fadeSleep(){const f=$('sleepFx');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,700)}
 /* --- your home: buy it, sleep in the bed (saves the game), keep stolen cars in the garage --- */
-function buyHome(){const C=CITY;if(S.home){toast(CT('🏠 הבית שלכם! המיטה בפנים 🛏, המוסך הפרטי מימין 🚗','🏠 Your home! The bed is inside 🛏, the private garage on the right 🚗'),1);return}
+function buyHome(){const C=CITY;if(hmOwn(C.hi||0)){toast(CT('🏠 הבית שלכם! המיטה בפנים 🛏, המוסך הפרטי מימין 🚗','🏠 Your home! The bed is inside 🛏, the private garage on the right 🚗'),1);return}
  openMenu(CT('🏠 וילה למכירה','🏠 Villa for sale'),[{n:CT('וילה עם בריכה, מיטה ומוסך פרטי','A villa with a pool, a bed and a private garage'),d:CT('🛏 המיטה שומרת את המשחק — בפעם הבאה תתחילו כאן · 🚗 במוסך שומרים עד 6 רכבים גנובים','🛏 The bed saves the game: next time you start here · 🚗 The garage keeps up to 6 stolen cars'),b:'🪙 '+HOMEP,
-  f:()=>{if(S.coins<HOMEP)return toast(L('חסרים ')+Math.ceil(HOMEP-S.coins)+L(' מטבעות'));S.coins-=HOMEP;runCoins-=HOMEP;S.home=1;ach('home');chord();toast(CT('🏠 קניתם בית! ברוכים הבאים הביתה','🏠 You bought a home! Welcome home'),1);persist()}}])}
-function useBed(w){const C=CITY;if(w==='flat'?false:w==='man'?!S.man:w==='apt'?!S.apt:!S.home)return toast(CT('זה לא הבית שלכם — קנו אותו בכניסה 🏠','This isn’t your home yet: buy it at the entrance 🏠'));
+  f:()=>{if(S.coins<HOMEP)return toast(L('חסרים ')+Math.ceil(HOMEP-S.coins)+L(' מטבעות'));S.coins-=HOMEP;runCoins-=HOMEP;S.home=1;hmBuy();ach('home');chord();toast(CT('🏠 קניתם בית! ברוכים הבאים הביתה','🏠 You bought a home! Welcome home'),1);persist()}}])}
+function useBed(w){const C=CITY;if(w==='flat'?false:w==='man'?!S.man:w==='apt'?!S.apt:!hmOwn(C.hi||0))return toast(CT('זה לא הבית שלכם — קנו אותו בכניסה 🏠','This isn’t your home yet: buy it at the entrance 🏠'));
  if(C.wanted>0)return toast(CT('🚨 אי אפשר לישון כשהמשטרה מחפשת אתכם!','🚨 You can’t sleep while the police are after you!'));
  const sl=(tod,msg)=>()=>{esNight(w);if(S.bank>0){const it=Math.round(S.bank*.02);S.bank+=it;if(it)setTimeout(()=>popup(CT('🏦 ריבית +','🏦 Interest +')+it,1),900)}C.tod=tod;S.tod=tod;C.hp=100;S.slp=100;S.sleepAt=w||'home';S.sleep=1;fadeSleep();cityEnv(0);persist();toast(msg,1)};
  openMenu(CT('🛏 המיטה שלכם','🛏 Your bed'),[
   {n:CT('😴 לישון עד הבוקר','😴 Sleep until morning'),d:CT('שומר את המשחק, ממלא את החיים ואת השינה 😴','Saves the game, heals you and fills your sleep 😴'),b:'☀️ 07:00',f:sl(7/24,CT('☀️ בוקר טוב! המשחק נשמר','☀️ Good morning! Game saved'))},
   {n:CT('🌙 לישון עד הלילה','🌙 Sleep until night'),d:CT('שומר את המשחק, ממלא את החיים ואת השינה 😴','Saves the game, heals you and fills your sleep 😴'),b:'🌙 21:00',f:sl(21/24,CT('🌙 ערב טוב! המשחק נשמר','🌙 Good evening! Game saved'))},
   {n:CT('💾 רק לשמור','💾 Just save'),d:CT('בפעם הבאה תתחילו כאן, בבית','Next time you start here, at home'),b:'💾',f:()=>{S.sleep=1;S.sleepAt=w||'home';persist();toast(CT('💾 המשחק נשמר!','💾 Game saved!'),1)}}])}
-function homeGarage(){const C=CITY,HG=C.act&&C.act.t==='esgar';if(!(HG?S.man:S.home))return toast(CT('זה המוסך של הווילה — קנו את הבית קודם 🏠','This is the villa’s garage: buy the home first 🏠'));S.garage=S.garage||[];
+function homeGarage(){const C=CITY,HG=C.act&&C.act.t==='esgar';if(!(HG?S.man:hmOwn(C.hi||0)))return toast(CT('זה המוסך של הווילה — קנו את הבית קודם 🏠','This is the villa’s garage: buy the home first 🏠'));S.garage=S.garage||[];
  if(!C.foot){if(!C.cur)return toast(CT('הרכב שלכם תמיד מחכה במוסך 🔧 — כאן שומרים רכבים גנובים','Your own car always waits at the garage 🔧. Keep stolen cars here'));
   if(S.garage.length>=6)return toast(CT('המוסך מלא (6 רכבים)','The garage is full (6 cars)'));
   if(C.mis&&C.mis.type==='color')return toast(CT('קודם תביאו את הרכב למשימה ⭐','Deliver this car for the mission ⭐ first'));
@@ -4297,7 +4298,7 @@ function launder(){const C=CITY;if(C.wanted>0)return toast(CT('🚨 אי אפש�
  const h=Math.floor(Math.min(C.hot,S.coins));if(h<=0){C.hot=0;return toast(CT('אין לכם כסף "חם" — כל הכסף שלכם נקי ✨','You have no "hot" money: all your money is clean ✨'),1)}
  const fee=Math.ceil(h*.2);openMenu(CT('🧺 מכבסת כסף','🧺 Money laundry'),[{n:CT('🔥 כסף חם: ','🔥 Hot money: ')+h,d:CT('כסף משוד הוא "חם": אם המשטרה תופסת אתכם היא לוקחת אותו. אחרי כביסה הוא נקי ואף אחד לא יכול לקחת אותו. עמלה: 20%','Robbed money is "hot": if the police catch you they take it. Washed money is clean and safe. Fee: 20%'),b:CT('🧺 כבסו (−','🧺 Wash (−')+fee+')',
   f:()=>{S.coins=Math.max(0,S.coins-fee);runCoins-=fee;C.hot=0;S.hot=0;ach('wash');chord();for(let i=0;i<20;i++)emit(C.x+rnd(-1,1),1.5,C.z+rnd(-1,1),{l:1,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),s0:.4,s1:.1,c:pick(['#ffffff','#9fd8ff','#7bed9f'])});toast(CT('✨ הכסף נקי! שילמתם '+fee+' עמלה','✨ Your money is clean! You paid a '+fee+' fee'),1);persist()}}])}
-function v18Act(a){const C=CITY;
+function v18Act(a){const C=CITY;hmAct(a);
  if(a.t==='lift'||a.t==='liftD'){if(!C.foot)return toast(CT('צאו מהרכב כדי לעלות במעלית','Get out of the car to take the elevator'));useLift(a.t==='lift')}
  else if(a.t==='bed')useBed('home');else if(a.t==='home')buyHome();else if(a.t==='hgar')homeGarage();else if(a.t==='wash')launder();else if(a.t==='job')openJobs();
  else v19Act(a)}
@@ -4305,7 +4306,7 @@ function v18Enter(){const C=CITY;v19Enter();v54Enter();esEnter();C.tod=S.tod!=nu
  if(S.man&&S.sleep&&S.sleepAt==='man'){esSpawn();return true}
  if(S.sleep&&S.sleepAt==='flat'&&C.flP){Object.assign(C,{x:C.flP[0],z:C.flP[1]+1.2,h:Math.PI,cy:Math.PI});cam.position.set(C.x+4,3,C.z);toast(CT('🏢 בוקר טוב! יצאתם מהבית שלכם','🏢 Good morning! You are outside your home'),1);return true}if(S.apt&&S.sleep&&S.sleepAt==='apt'&&C.apt){const A=C.apt;Object.assign(C,{x:A.sx,z:A.sz,h:A.sh,cy:A.sh});C.park={x:A.cx,z:A.cz,h:A.h,y:0};cam.position.set(C.x+4,3,C.z);toast(CT('🏢 ברוכים השבים לדירה! הרכב שלכם חונה בחוץ','🏢 Welcome back to your apartment! Your car is parked outside'),1);return true}
  if(S.home&&S.sleep&&C.home){const H=C.home;Object.assign(C,{x:H.sx,z:H.sz,h:H.sh,cy:H.sh});C.park={x:H.cx,z:H.cz,h:H.h,y:0};cam.position.set(C.x+4,3,C.z);toast(CT('🏠 ברוכים השבים הביתה! הרכב שלכם בחניה','🏠 Welcome home! Your car is in the driveway'),1);return true}return false}
-function v18Step(dt,live){const C=CITY;if(C.homeDoor)C.homeDoor.off=!!S.home;if(C.hdm)C.hdm.rotation.y+=((S.home?-1.5:0)-C.hdm.rotation.y)*Math.min(1,dt*2);S.hot=C.hot;S.tod=C.tod;
+function v18Step(dt,live){const C=CITY;hmStep(dt);S.hot=C.hot;S.tod=C.tod;
  C.hudT=(C.hudT||0)-dt;if(C.hudT<=0&&live){C.hudT=.4;const hv=Math.floor(C.hot),he=$('hotH'),sh=hv>0;if(he.hidden!==!sh)he.hidden=!sh;if(sh)he.textContent='🔥 '+hv;
   const hr=C.tod*24,hh=Math.floor(hr),mm=Math.floor((hr-hh)*6)*10,te=$('todH');te.hidden=false;te.textContent=(C.night>.5?'🌙 ':'☀️ ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+((C.wr||0)>.5?' 🌧':(C.wf||0)>.5?' 🌫':'')}}
 function mmExtra(x,MX,MZ,s){esMap(x,MX,MZ,s);x.fillStyle='#6b7079';x.fillRect(MX(VX0),MZ(VZ-VRW),(VX1-VX0)*s,2*VRW*s);x.beginPath();x.arc(MX(VX0),MZ(VZ),14*s,0,7);x.fill();
@@ -4585,7 +4586,7 @@ let GPSG=null;
 function gpsGraph(){const N=[],E=[],id=(x,z)=>{N.push([x,z]);return N.length-1},g=[];
  for(let a=0;a<=CN;a++){g[a]=[];for(let b=0;b<=CN;b++)g[a][b]=id(LINE(a),LINE(b))}
  for(let a=0;a<=CN;a++)for(let b=0;b<=CN;b++){if(a<CN)E.push([g[a][b],g[a+1][b]]);if(b<CN)E.push([g[a][b],g[a][b+1]])}
- let prev=g[0][3];for(const x of[STRIPX,...VXS,VX0]){const k=id(x,VZ);E.push([prev,k]);prev=k}for(const zz of[[ESM[0].c],[ESM[1].c,ESM[2].c]]){let q=prev;for(const z of zz){const k=id(ESX,z);E.push([q,k]);q=k}}
+ let prev=g[0][3];for(const x of[STRIPX,...VXS,VX0]){const k=id(x,VZ);E.push([prev,k]);prev=k}for(const zz of[[ESM[0].c],[ESM[1].c,ESM[2].c]]){let q=prev;for(const z of zz){const k=id(ESX,z);E.push([q,k]);q=k}}{const c=id(HDS,HDZ);E.push([g[3][CN],c],[c,id(HDX0,HDZ)],[c,id(HDX1,HDZ)])}
  const e=[];for(let i=0;i<EX.length;i++){e[i]=[];for(let j=0;j<EZ.length;j++)e[i][j]=id(EX[i],EZ[j])}
  for(let i=0;i<EX.length;i++)for(let j=0;j<EZ.length;j++){if(i<EX.length-1)E.push([e[i][j],e[i+1][j]]);if(j<EZ.length-1)E.push([e[i][j],e[i][j+1]])}
  E.push([g[CN][3],e[0][EZ.indexOf(BRZ)>=0?EZ.indexOf(BRZ):1]]);
@@ -4896,8 +4897,8 @@ const ES={h:[],m:[],peds:[],raid:[],my:[],mr:null,mrT:0,ride:null,wet:0,cars:nul
 const esAt=(M,u,v)=>[ESO+v,M.c+u],esU=(M,x,z)=>[z-M.c,x-ESO];
 const esPool=(u,v)=>u>-14&&u<10&&v>56&&v<68,esJac=(u,v)=>Math.hypot(u+22,v-62)<2.7;
 // is this spot part of the estate (no trees, no random chests)
-function esIn(x,z,m){m=m||0;return x>-528-m&&x<-400+m&&(z>-188-m&&z<-88+m||z>16-m&&z<212+m)}
-function esRoad(x,z){return Math.abs(x-ESX)<ESW&&z>ESZ0&&z<ESZ1}
+function esIn(x,z,m){m=m||0;return x>-528-m&&x<-400+m&&(z>-188-m&&z<-88+m||z>16-m&&z<212+m)||hdIn(x,z,m)}
+function esRoad(x,z){return Math.abs(x-ESX)<ESW&&z>ESZ0&&z<ESZ1||hdRoad(x,z)}
 // the height of the floor: front stairs, the raised house and terrace, the pool and the jacuzzi
 function esY(x,z){if(x>-404||x<-472||z>206||z<-182)return 0;for(const M of ESM){const u=z-M.c,v=x-ESO,a=Math.abs(u);if(a>35)continue;
   if(v<20)return 0;if(v<24)return a<6.5?ESF*(v-20)/4:0;if(v<28)return a<=14?ESF:0;if(v<48)return a<=20?ESF:0;if(v>76)return 0;if(u>30)return v>50&&v<55&&u<34?ESF*(34-u)/4:0;if(u<-30)return 0;
@@ -4916,13 +4917,13 @@ function esSafe(G,x,y,z,ry,big){const s=big?1.35:1,g=new THREE.Group(),D=(w,h,d,
  const c=[];for(let k=0;k<(big?14:8);k++)c.push(D(.3,.12,.2,-.36+(k%3)*.36,.15+Math.floor(k/3)*.13+(k>5?.45:0),-.1+(k%2)*.12,k%4===3?'#f1c40f':'#2ecc71'));const cash=new THREE.Mesh(mergeG(c),esMats().v);g.add(cash);g.position.set(x,y,z);g.rotation.y=ry;G.add(g);return{g,door:dg,cash,x,z}}
 function esSafeFront(S1,ry){return[S1.x-Math.sin(ry)*1.5,S1.z-Math.cos(ry)*1.5]}
 /* --- a normal house in villa hills: the shell of the villa, now with a door, rooms and a safe --- */
-function esHouse(G,civ,P,B,solid,wc,tc,cx,s){const C=CITY,H=4.2,t=.3,k=ES.h.length,FL=['#c8a27a','#a9805a','#d9cdb8','#b98d62'][k%4],SF=['#2f6d8c','#8e3b46','#4a7a4a','#6b4a8a','#c07a2c','#33475b','#a33a6a'][k%7],up=[],U=(w,h,d,lx,y,lz,c)=>{const [x,z]=P(lx,lz);up.push(gb(w,h,d,x,y,z,c))},mir=k%2?1:0,mx=lx=>mir?-10-lx:lx;
+function esHouse(G,civ,P,B,solid,wc,tc,cx,s,o){o=o||{};const C=CITY,H=4.2,t=.3,k=o.own!=null?o.own:ES.h.length,FL=['#c8a27a','#a9805a','#d9cdb8','#b98d62'][k%4],SF=['#2f6d8c','#8e3b46','#4a7a4a','#6b4a8a','#c07a2c','#33475b','#a33a6a'][k%7],up=[],U=(w,h,d,lx,y,lz,c)=>{const [x,z]=P(lx,lz);up.push(gb(w,h,d,x,y,z,c))},mir=k%2?1:0,mx=lx=>mir?-10-lx:lx;
  B(16,.06,12,-5,.12,14,FL);B(16,H,t,-5,H/2+.1,19.85,wc);solid(-13,3,19.7,20);B(t,H,12,-12.85,H/2+.1,14,wc);solid(-13,-12.7,8,20);B(t,H,12,2.85,H/2+.1,14,wc);solid(2.7,3,8,20);
  B(7,H,t,-9.5,H/2+.1,8.15,wc);solid(-13,-6,8,8.3);B(7,H,t,-.5,H/2+.1,8.15,wc);solid(-4,3,8,8.3);B(2,H-2.8,t,-5,H-.6,8.15,wc);
  for(const lx of[-10,0]){B(4.6,1.8,.1,lx,2.2,7.97,'#9fd8ff');B(4.4,1.7,.06,lx,2.2,8.33,'#bfe6fb');B(4.6,.1,.1,lx,3.1,8.34,'#ffffff');B(4.6,.1,.1,lx,1.3,8.34,'#ffffff');B(4.9,.16,.2,lx,3.18,7.95,'#ffffff');B(4.9,.16,.3,lx,1.22,7.92,'#ffffff');B(.1,1.8,.14,lx,2.2,7.93,'#ffffff')}
  B(2.5,.18,1.6,-5,3.2,7.4,tc);B(2.6,.1,1.2,-5,.08,7.5,'#b9b2a4');
  // the floor above is only for the eye: it throws no shadow, so the rooms stay bright
- U(16.8,.4,12.8,-5,H+.3,14,tc);U(11,3,8,-7,H+2,15,wc);U(11.7,.4,8.7,-7,H+3.7,15,tc);for(const lx of[-10,-4])U(2.6,1.6,.1,lx,H+2.1,10.95,'#9fd8ff'),U(2.8,.14,.16,lx,H+2.95,10.92,'#ffffff');{const [x,z]=P(-5,14),q=new THREE.Mesh(new THREE.BoxGeometry(15.6,.08,11.6),esMats().ceil);q.position.set(x,H+.06,z);G.add(q);const me=new THREE.Mesh(mergeG(up),esMats().v);me.receiveShadow=true;G.add(me)}
+ if(o.top)up.push(...hdTop(o,U,wc,tc,H,P));else{U(16.8,.4,12.8,-5,H+.3,14,tc);U(11,3,8,-7,H+2,15,wc);U(11.7,.4,8.7,-7,H+3.7,15,tc);for(const lx of[-10,-4])U(2.6,1.6,.1,lx,H+2.1,10.95,'#9fd8ff'),U(2.8,.14,.16,lx,H+2.95,10.92,'#ffffff');}{const [x,z]=P(-5,14),q=new THREE.Mesh(new THREE.BoxGeometry(15.6,.08,11.6),esMats().ceil);q.position.set(x,H+.06,z);G.add(q);const me=new THREE.Mesh(mergeG(up),esMats().v);me.receiveShadow=true;G.add(me)}
  // living room: sofa, television, rug, lamp, shelf · kitchen: counter, stove, fridge, table · a bed at the back
  const F=(w,h,d,lx,y,lz,c)=>B(w,h,d,mx(lx),y,lz,c),so=(a,b,c,d)=>solid(Math.min(mx(a),mx(b)),Math.max(mx(a),mx(b)),c,d);
  F(4.6,.02,3.6,-9.6,.16,13,['#e67e22','#d35454','#5a86b8','#8bb174'][k%4]);F(4.2,.02,3.2,-9.6,.17,13,'#f3e3c8');F(3.6,.5,1.1,-9.6,.44,15.1,SF);F(3.6,.8,.3,-9.6,.85,15.6,SF);for(const e of[-1.95,1.95])F(.35,.75,1.1,-9.6+e,.55,15.1,SF);so(-11.6,-7.6,14.5,15.8);F(1.6,.08,.8,-9.6,.52,13,'#6b4a2b');F(1.3,.35,.5,-9.6,.3,13,'#4a3220');so(-10.4,-8.8,12.6,13.4);
@@ -4933,10 +4934,11 @@ function esHouse(G,civ,P,B,solid,wc,tc,cx,s){const C=CITY,H=4.2,t=.3,k=ES.h.leng
  F(2.4,.45,3,-.6,.4,18,'#6b4a2b');F(2.3,.25,2.9,-.6,.75,18,'#ffffff');F(2.34,.12,1.9,-.6,.86,17.5,SF);F(1.9,.18,.55,-.6,.95,19.1,'#f4f4f4');F(2.5,1.2,.15,-.6,.8,19.6,'#4a3220');so(-1.8,.6,16.5,19.7);
  for(const[lx,lz,c]of[[-11,19.62,'#e67e22'],[-3.6,19.62,'#16a085']]){F(1.5,1.1,.06,lx,2.4,lz,'#d9a521');F(1.3,.9,.07,lx,2.4,lz-.02,c);F(.6,.4,.08,lx+.1,2.35,lz-.03,'#f4e7c4')}F(.5,.6,.5,.9,.42,9,'#b87333');F(.8,1,.8,.9,1.2,9,'#3f8f3a');
  // the safe stands in the corner behind the sofa
- const [sx,sz]=P(mx(-11.9),18.9),ry=s>0?0:Math.PI,SF1=esSafe(G,sx,.14,sz,ry,0);so(-12.7,-11.1,18.3,19.7);
+ const [sx,sz]=P(mx(-11.9),18.9),ry=s>0?0:Math.PI,SF1=o.own!=null?null:esSafe(G,sx,.14,sz,ry,0);if(SF1)so(-12.7,-11.1,18.3,19.7);else{F(.7,.8,.7,-12,.55,18.9,'#b87333');F(1.1,1.5,1.1,-12,1.6,18.9,'#3f8f3a');so(-12.5,-11.5,18.4,19.4)}
  const [dx,dz]=P(-6,8.15),dg=new THREE.Group(),dm=new THREE.Mesh(mergeG([gb(2,2.8,.12,1,1.5,0,['#7a4a28','#34495e','#7d2f2f','#2f5d4a'][k%4]),gb(1.5,.9,.16,1,2.1,0,'#8a5a34'),gb(1.5,.9,.16,1,.95,0,'#8a5a34')]),esMats().v),kn=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),esMats().gold);kn.position.set(1.75,1.4,-.12*s);dm.castShadow=true;dg.add(dm,kn);dg.position.set(dx,0,dz);G.add(dg);
+ if(o.own!=null)return hmVilla(o.own,P,s,dg,solid(-6,-4,8,8.3),mx);
  const lot=solid(-6,-4,8,8.3),dc=P(-5,8.15),fr=P(-5,6.6),a=P(-13,8),b=P(3,20),y0=P(-17,0),y1=P(17,34),q=esSafeFront(SF1,ry),N=[P(-5,-2),P(-5,5),P(-5,10.5),P(-5,14),P(mx(-7),17.2),P(mx(-10.5),17.4)];
- const E={k:'h',i:k,y:0,door:{x:dc[0],z:dc[1],fx:fr[0],fz:fr[1],w:1,lots:[lot],gs:[[dg,-1.75*s]],ax:0},safe:SF1,sq:q,open:false,hp:100,loot:false,cool:0,in:esBox(a,b),yard:esBox(y0,y1),nodes:N,gu:[],wl:[],react:0,cx:(a[0]+b[0])/2,cz:(a[1]+b[1])/2,own:null,home:P(-5,13.2),low:[]};
+ const E={k:'h',flat:o.top==='flats',i:k,y:0,door:{x:dc[0],z:dc[1],fx:fr[0],fz:fr[1],w:1,lots:[lot],gs:[[dg,-1.75*s]],ax:0},safe:SF1,sq:q,open:false,hp:100,loot:false,cool:0,in:esBox(a,b),yard:esBox(y0,y1),nodes:N,gu:[],wl:[],react:0,cx:(a[0]+b[0])/2,cz:(a[1]+b[1])/2,own:null,home:P(-5,13.2),low:[]};
  E.wl=C.lots.slice(-40).filter(o=>o.x0>=E.in.x0-.1&&o.x1<=E.in.x1+.1&&o.z0>=E.in.z0-.1&&o.z1<=E.in.z1+.1&&(o.x1-o.x0<.35||o.z1-o.z0<.35)&&o!==lot);ES.h.push(E);
  const h=pedObj(mkPed(),'own');Object.assign(h,{es:E,brave:k%2===0,m:'gone',maxHp:100});h.g.visible=false;G.add(h.g);C.peds.push(h);ES.peds.push(h);E.own=h}
 const esBox=(a,b)=>({x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),z0:Math.min(a[1],b[1]),z1:Math.max(a[1],b[1])});
@@ -5072,11 +5074,11 @@ function esBuild(G,civ,nat,slab,mark){const C=CITY;slab.push(gb(2*ESW,.1,ESZ1-ES
  for(let z=ESZ0+4;z<ESZ1-4;z+=9)if(Math.abs(z-VZ)>15)mark.push(gb(.14,.02,3,ESX,.062,z,'#f2c418'));for(const[a,b]of[[ESZ0+8,VZ-14],[VZ+14,ESZ1-8]]){for(const s of[-1,1])slab.push(gb(2.4,.06,b-a,ESX+s*(ESW+1.2),.03,(a+b)/2,'#c9ccd0'));for(let z=a+6;z<b;z+=30)esLamp(civ,ESX-ESW-1,z)}
  const N=G.children.length;ESM.forEach((M,i)=>esMansion(G,civ,nat,M,i));
  {const t=canv(512,128,(x,w,h)=>{x.fillStyle='#3a1030';x.fillRect(0,0,w,h);x.strokeStyle='#e2b13a';x.lineWidth=7;x.strokeRect(8,8,w-16,h-16);x.fillStyle='#ffe9b0';x.font='800 54px Rubik,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction=LANG==='en'?'ltr':'rtl';x.fillText(CT('🏰 רחוב האחוזות','🏰 MANSION ROW'),w/2,h/2+3)}),m=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});for(const z of[VZ-17,VZ+17]){const p=new THREE.Mesh(new THREE.PlaneGeometry(12,3),m);p.position.set(ESX,6.6,z);G.add(p);for(const s of[-1,1])slab.push(gb(.35,8,.35,ESX+s*(ESW+.3),4,z,'#8a9096')),C.lots.push({x0:ESX+s*(ESW+.3)-.2,x1:ESX+s*(ESW+.3)+.2,z0:z-.2,z1:z+.2})}}
- for(const E of ES.h.concat(ES.m))esReset(E,1)}
+ hmFirst();hdBuild(G,civ,nat,slab,mark);for(const E of ES.h.concat(ES.m))esReset(E,1)}
 function esLamp(civ,x,z){civ.push(gp(new THREE.CylinderGeometry(.09,.13,6.2,6),x,3.1,z,'#30353b'),gb(1.6,.12,.18,x+.8,6.3,z,'#30353b'));LAMPH.push(gb(.7,.18,.4,x+1.5,6.2,z,'#ffffff'));LAMPP.push([x+1.5,z]);CITY.lots.push({x0:x-.15,x1:x+.15,z0:z-.15,z1:z+.15})}
-function esCover(cv){for(const E of ES.h.concat(ES.m))cv.push(E.in)}
+function esCover(cv){for(const q of CITY.homes||[])cv.push(q.cov);for(const E of ES.h.concat(ES.m))cv.push(E.in)}
 /* --- state --- */
-function esReset(E,first){if(E.k==='me')return;E.open=false;E.loot=false;E.hp=E.k==='m'?220:100;E.cool=0;E.react=0;E.hot=false;E.warn=false;E.safe.cash.visible=true;const o=E.own;if(o){const at=RND()<.6;Object.assign(o,{x:E.home[0],z:E.home[1],y:0,vy:0,hp:100,m:at?'guard':'gone',fall:0,aim:0,pt:0,cd:0,call:0,ni:3,hx:E.home[0],hz:E.home[1]});o.g.rotation.x=0;o.g.visible=false;o.vis=false}for(const p of E.gu)esBack(p)}
+function esReset(E,first){if(E.k==='me')return;E.open=false;E.loot=false;E.hp=E.k==='m'?220:100;E.cool=0;E.react=0;E.sec=0;E.hot=false;E.warn=false;E.safe.cash.visible=true;const o=E.own;if(o){const at=RND()<.6;Object.assign(o,{x:E.home[0],z:E.home[1],y:0,vy:0,hp:100,m:at?'guard':'gone',fall:0,aim:0,pt:0,cd:0,call:0,ni:3,hx:E.home[0],hz:E.home[1]});o.g.rotation.x=0;o.g.visible=false;o.vis=false}for(const p of E.gu)esBack(p)}
 function esBack(p){Object.assign(p,{x:p.hx,z:p.hz,y:0,vy:0,hp:p.maxHp,m:'guard',fall:0,aim:0,pt:0,cd:rnd(.4,1.2),bag:0,ni:0,st:0,dn:0});p.g.rotation.set(0,p.gh,0);p.g.visible=false;p.vis=false}
 const esUp=p=>p.m!=='down'&&p.m!=='dead'&&p.m!=='gone';
 function esSeg(b,x0,z0,x1,z1){let a=0,c=1;for(const[p,d,l,h]of[[x0,x1-x0,b.x0,b.x1],[z0,z1-z0,b.z0,b.z1]]){if(Math.abs(d)<1e-6){if(p<l||p>h)return -1;continue}let t0=(l-p)/d,t1=(h-p)/d;if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);c=Math.min(c,t1);if(a>c)return -1}return a}
@@ -5123,12 +5125,12 @@ function esOpen(E){E.open=true;if(!E.cool)E.cool=E.k==='m'?480:rnd(240,340)}
 /* --- breaking in --- */
 const esCop=()=>{if(!cpDuty())return false;toast(CT('👮 שוטר בתפקיד לא פורץ לבתים!','👮 A police officer on duty does not break into houses!'));return true};
 function esPickDoor(E){if(esCop())return;const m=E.k==='m';if(ES.lk>CITY.t)return toast(CT('המנעול תקוע… חכו רגע או ירו על הדלת 🔫','The lock is jammed… wait a moment or shoot the door 🔫'));
- openLock(m?CT('🔓 פריצה לאחוזה','🔓 Break into the mansion'):CT('🔓 פריצה לבית','🔓 Break into the house'),CT('לחצו בדיוק כשהסמן על הירוק! פספוס = אזעקה','Press exactly on the green! A miss sets off the alarm'),m?12:18,m?1.5:1.15,ok=>{
+ openLock(m?CT('🔓 פריצה לאחוזה','🔓 Break into the mansion'):E.flat?CT('🔓 פריצה לדירה','🔓 Break into the flat'):CT('🔓 פריצה לבית','🔓 Break into the house'),CT('לחצו בדיוק כשהסמן על הירוק! פספוס = אזעקה','Press exactly on the green! A miss sets off the alarm'),m?20:22,m?1.05:1,ok=>{
   if(ok){esOpen(E);ding(990);setTimeout(()=>ding(1320),90);toast(CT('🔓 הדלת נפתחה בשקט… חפשו את הכספת 💰','🔓 The door opened quietly… find the safe 💰'),1)}else esAlarm(E)})}
 function esAlarm(E){ES.lk=CITY.t+8;copsCome(E.k==='m'?2:1);esWake(E);toast(CT('🚨 פספוס! האזעקה הופעלה והמשטרה בדרך!','🚨 Missed! The alarm went off and the police are coming!'));for(let i=0;i<6;i++)setTimeout(()=>ding(i%2?620:930),i*150)}
-function esCrack(E,st){if(!st&&esCop())return;if(ES.lk>CITY.t)return toast(CT('הכספת ננעלה לכמה שניות…','The safe is locked for a few seconds…'));const m=E.k==='m',n=m?3:1;st=st||0;
- openLock(m?CT('🔐 כספת האחוזה: מנעול '+(st+1)+' מתוך 3','🔐 Mansion safe: lock '+(st+1)+' of 3'):CT('🔐 הכספת של הבית','🔐 The house safe'),CT('לחצו בדיוק כשהסמן על הירוק! פספוס = אזעקה','Press exactly on the green! A miss sets off the alarm'),m?[14,11,8][st]:15,m?[1.25,1.5,1.8][st]:1.3,ok=>{
-  if(!ok)return esAlarm(E);if(st+1<n){ding(990);setTimeout(()=>ding(1320),90);esCrack(E,st+1);return}
+function esCrack(E,st){if(!st&&esCop())return;if(ES.lk>CITY.t)return toast(CT('הכספת ננעלה לכמה שניות…','The safe is locked for a few seconds…'));const m=E.k==='m',n=m?2:1;st=st||0;
+ openLock(m?CT('🔐 כספת האחוזה: מנעול '+(st+1)+' מתוך 2','🔐 Mansion safe: lock '+(st+1)+' of 2'):CT('🔐 הכספת של הבית','🔐 The house safe'),m&&!E.sec?CT('לחצו בדיוק כשהסמן על הירוק! יש לכם ניסיון שני','Press exactly on the green! You get a second try'):CT('לחצו בדיוק כשהסמן על הירוק! פספוס = אזעקה','Press exactly on the green! A miss sets off the alarm'),m?[24,20][st]:20,m?[.9,1][st]:1.05,ok=>{
+  if(!ok&&m&&!E.sec){E.sec=1;toast(CT('😬 כמעט! ניסיון אחרון לפני האזעקה','😬 Close! Last try before the alarm'));return esCrack(E,st)}if(!ok)return esAlarm(E);if(st+1<n){ding(990);setTimeout(()=>ding(1320),90);esCrack(E,st+1);return}
   const C=CITY,a=Math.round((m?rnd(3000,6000):rnd(300,800))/10)*10;E.loot=true;E.safe.cash.visible=false;if(!E.cool)E.cool=m?480:rnd(240,340);S.coins+=a;runCoins+=a;C.hot+=a;
   for(let i=0;i<26;i++)emit(E.safe.x+rnd(-.5,.5),E.y+1.2,E.safe.z+rnd(-.5,.5),{debris:1,l:rnd(1,2),vx:rnd(-2,2),vy:rnd(3,7),vz:rnd(-2,2),s0:.4,s1:.4,c:pick(['#2ecc71','#27ae60','#7bed9f','#ffd84a']),g:14});
   chord();popup(CT('💰 רוקנתם את הכספת! +','💰 You emptied the safe! +')+a,1);if(m){copsCome(2);toast(CT('🚨 אזעקה שקטה! המשטרה בדרך לאחוזה, ברחו!','🚨 Silent alarm! The police are on the way to the mansion. Run!'))}else toast(CT('הכסף "חם" 🔥 כבסו אותו במכבסה 🧺 כדי שהמשטרה לא תיקח','The money is "hot" 🔥 Wash it at the laundromat 🧺 so the police can’t take it'),1);persist()})}
@@ -5148,10 +5150,10 @@ function esCars(on){const C=CITY,M=ESM[2],k=on&&S.man?S.cars.slice().filter(i=>C
  ES.cars=k.split(',').map((s,j)=>{const i=+s,d=CARS[i],q=setupOf(i),g=makeCar(d,PAINTS[q.p]||PAINTS[0],WHEELS[q.w||0],STICK[q.k||0]||null,true),p=esAt(M,31.4,M.car[j]);g.traverse(o=>{if(o.isMesh)o.castShadow=!!o.userData.sh});g.position.set(p[0],.12,p[1]);g.rotation.y=0;C.g.add(g);const l={x0:p[0]-d.W/2,x1:p[0]+d.W/2,z0:p[1]-d.L/2,z1:p[1]+d.L/2};C.lots.push(l);return{g,l}})}
 function esZone(k){if(k==='esbuy')esBuy();else if(k==='esgrd')esGuards();else if(k==='esbed')useBed('man');else if(k==='esgar'){const M=ESM[2],p=esAt(M,19.5,20),q=esAt(M,16,11);CITY.hgM={gx:p[0],gz:p[1],cx:q[0],cz:q[1],h:Math.PI/2};homeGarage()}else return false;return true}
 /* --- what the action button does here --- */
-function esAct(){const C=CITY;if(!C.foot||C.roof||C.para||C.boat||ES.ride||C.x>-300)return null;
+function esAct(){const C=CITY;if(!C.foot||C.roof||C.para||C.boat||ES.ride)return null;
  for(const E of ES.h.concat(ES.m)){if(Math.abs(C.x-E.cx)>60||Math.abs(C.z-E.cz)>60)continue;const D=E.door,sd=Math.hypot(E.sq[0]-C.x,E.sq[1]-C.z);
   if(E.k==='me'){if(S.man&&sd<1.9)return{t:'es',lab:CT('🔐 פתחו את הכספת שלכם','🔐 Open your safe'),f:esVault}}
-  else{if(!E.open&&Math.hypot(D.fx-C.x,D.fz-C.z)<2.4)return{t:'es',lab:E.k==='m'?CT('🔓 פרצו לאחוזה','🔓 Break into the mansion'):CT('🔓 פרצו לבית','🔓 Break into the house'),f:()=>esPickDoor(E)};if(E.open&&!E.loot&&sd<1.9)return{t:'es',lab:CT('💰 פרצו לכספת','💰 Crack the safe'),f:()=>esCrack(E)}}
+  else{if(!E.open&&Math.hypot(D.fx-C.x,D.fz-C.z)<2.4)return{t:'es',lab:E.k==='m'?CT('🔓 פרצו לאחוזה','🔓 Break into the mansion'):E.flat?CT('🔓 פרצו לדירה','🔓 Break into the flat'):CT('🔓 פרצו לבית','🔓 Break into the house'),f:()=>esPickDoor(E)};if(E.open&&!E.loot&&sd<1.9)return{t:'es',lab:CT('💰 פרצו לכספת','💰 Crack the safe'),f:()=>esCrack(E)}}
   if(E.M&&(E.k!=='me'||S.man)){const M=E.M;if(Math.hypot(M.lad[0]-C.x,M.lad[1]-C.z)<2)return{t:'es',lab:CT('🛝 עלו למגלשה!','🛝 Ride the slide!'),f:()=>esRide(M,'sl')};if(Math.hypot(M.tr[0]-C.x,M.tr[1]-C.z)<2.6)return{t:'es',lab:CT('🤸 קפצו בטרמפולינה','🤸 Jump on the trampoline'),f:()=>esRide(M,'tr')};if(Math.hypot(M.piano[0]-C.x,M.piano[1]-C.z)<1.7)return{t:'es',lab:CT('🎹 נגנו בפסנתר','🎹 Play the piano'),f:esPiano}}}
  return null}
 function esPiano(){if(ES.pn>CITY.t)return;ES.pn=CITY.t+3.4;[[0,392],[160,494],[320,587],[480,784],[760,740],[920,587],[1080,494],[1400,440],[1560,523],[1720,659],[1880,880],[2160,784],[2320,587],[2480,494],[2800,392],[2800,587],[2800,784]].forEach(([t,f])=>setTimeout(()=>ding(f),t))}
@@ -5177,7 +5179,7 @@ function esTxt(){const R=ES.mr;if(!R)return'';const g=ES.my.filter(esUp).length,
 // parked and showroom cars that are far away are not drawn: the view from the hills to the city stays smooth
 function esFar(){const C=CITY,f=(g,x,z)=>{const d=Math.hypot(x-C.x,z-C.z),u=g.userData;if(d>235){if(g.visible){g.visible=false;u.far=1}}else if(u.far&&d<220){u.far=0;g.visible=true}};for(const p of C.pcars)f(p.g,p.rx,p.rz);for(const q of C.show)f(q.g,q.x,q.z)}
 /* --- every frame --- */
-function esStep(dt,live){const C=CITY;if(!ES.m.length)return;ES.ft=(ES.ft||0)-dt;if(ES.ft<=0){ES.ft=.35;esFar()}const T=ESMAT,n=C.night||0;T.win.emissiveIntensity=n*.95;T.lamp.emissiveIntensity=.35+n*.75;esRideStep(dt);
+function esStep(dt,live){const C=CITY;if(!ES.m.length)return;ES.ft=(ES.ft||0)-dt;if(ES.ft<=0){ES.ft=.35;esFar();hdStep()}const T=ESMAT,n=C.night||0;T.win.emissiveIntensity=n*.95;T.lamp.emissiveIntensity=.35+n*.75;esRideStep(dt);
  for(const E of ES.h.concat(ES.m)){const d=Math.hypot(C.x-E.cx,C.z-E.cz);if(E.M){const M=E.M;M.g.visible=d<300;M.gi.visible=d<95;if(d<70&&state==='city'){if(RND()<dt*46){const a=rnd(0,6.28);emit(M.ft[0],4,M.ft[1],{l:.9,vx:Math.cos(a)*1.5,vy:rnd(2.4,3.6),vz:Math.sin(a)*1.5,s0:.16,s1:.24,c:pick(['#ffffff','#c9f1ff']),g:9})}}}
   if(d<120||E.cool)for(const[g,a]of E.door.gs)g.rotation.y+=((E.open?a:0)-g.rotation.y)*Math.min(1,dt*3);for(const l of E.door.lots)l.off=E.open;
   E.safe.door.rotation.y+=((E.loot||(E.k==='me'&&C.ui==='mis'&&Math.hypot(E.sq[0]-C.x,E.sq[1]-C.z)<2.2)?2:0)-E.safe.door.rotation.y)*Math.min(1,dt*3);
@@ -5192,12 +5194,94 @@ function esStep(dt,live){const C=CITY;if(!ES.m.length)return;ES.ft=(ES.ft||0)-dt
  const me=esMe(),dm=Math.hypot(C.x-me.cx,C.z-me.cz);esCars(S.man&&dm<150);me.safe.cash.visible=!!S.man&&(S.msafe||0)>0;esRaidStep(dt,live);
  // water: slower walking, drops, and the jacuzzi heals
  if(C.foot&&!ES.ride&&C.x>-440&&C.x<-405)for(const M of ESM){const[u,v]=esU(M,C.x,C.z);if(Math.abs(u)>35)continue;const j=esJac(u,v);if(j||esPool(u,v)){const k=1-Math.min(.6,dt*5);C.vx*=k;C.vz*=k;if(!ES.wet){ES.wet=1;whoosh();for(let i=0;i<16;i++)emit(C.x+rnd(-.5,.5),1.1,C.z+rnd(-.5,.5),{l:.6,vx:rnd(-2,2),vy:rnd(2,5),vz:rnd(-2,2),s0:.25,s1:.1,c:'#d8f6ff',g:12});if(j)popup(CT('🛁 איזה כיף! הג׳קוזי מרפא','🛁 So nice! The jacuzzi heals you'))}if(j){C.hp=Math.min(100,C.hp+14*dt);if(RND()<dt*30)emit(C.x+rnd(-2,2),1.12,C.z+rnd(-2,2),{l:.5,vx:0,vy:rnd(.3,1),vz:0,s0:.14,s1:.24,c:'#ffffff'})}else if(C.wv&&RND()<dt*14)emit(C.x+rnd(-.5,.5),1.05,C.z+rnd(-.5,.5),{l:.5,vx:rnd(-.6,.6),vy:rnd(.6,1.6),vz:rnd(-.6,.6),s0:.18,s1:.08,c:'#ffffff',g:8})}else ES.wet=0}}
-function esEnter(){ES.ride=null;ES.mr=null;ES.wet=0;if(!(ES.mrT>0))ES.mrT=rnd(480,720);if(ES.van)ES.van.forEach(v=>v.visible=false);for(const p of ES.raid){p.m='gone';p.g.visible=false;p.vis=false}for(const E of ES.h.concat(ES.m)){E.hot=false;E.warn=false;if(E.k==='me')continue;if(!(E.cool>0))esReset(E);else for(const p of E.own?[E.own]:E.gu){p.m='gone';p.g.visible=false;p.vis=false}}for(const p of ES.my)p.dn=0;esOwn();ES.ck=null}
+function esEnter(){hmEnter();hdStep();ES.ride=null;ES.mr=null;ES.wet=0;if(!(ES.mrT>0))ES.mrT=rnd(480,720);if(ES.van)ES.van.forEach(v=>v.visible=false);for(const p of ES.raid){p.m='gone';p.g.visible=false;p.vis=false}for(const E of ES.h.concat(ES.m)){E.hot=false;E.warn=false;if(E.k==='me')continue;if(!(E.cool>0))esReset(E);else for(const p of E.own?[E.own]:E.gu){p.m='gone';p.g.visible=false;p.vis=false}}for(const p of ES.my)p.dn=0;esOwn();ES.ck=null}
 function esSpawn(){const C=CITY,M=ESM[2],p=esAt(M,0,30.5),q=esAt(M,8,9);Object.assign(C,{x:p[0],z:p[1],h:Math.PI/2,cy:Math.PI/2,y:ESF});C.park={x:q[0],z:q[1],h:Math.PI/2,y:0};cam.position.set(C.x+4,4,C.z);toast(CT('🏰 ברוכים השבים לאחוזה!','🏰 Welcome back to your mansion!'),1)}
 /* --- maps --- */
-function esMap(x,MX,MZ,s){x.fillStyle='#6b7079';x.fillRect(MX(ESX-ESW),MZ(ESZ0),2*ESW*s,(ESZ1-ESZ0)*s);for(const M of ESM){x.fillStyle='#6abb52';x.fillRect(MX(ESO),MZ(M.c-40),80*s,80*s);x.strokeStyle=M.id==='me'?'#ffd84a':'#fff';x.lineWidth=2;x.strokeRect(MX(ESO),MZ(M.c-40),80*s,80*s);x.fillStyle='#e9e0d0';x.fillRect(MX(ESO+48),MZ(M.c-30),28*s,60*s);x.fillStyle='#f3ead8';x.fillRect(MX(ESO+28),MZ(M.c-20),20*s,40*s);x.fillStyle='#3fb6e8';x.fillRect(MX(ESO+56),MZ(M.c-14),12*s,24*s)}}
-function esIcons(x,MX,MZ){for(const M of ESM)x.fillText('🏰',MX(ESO+38),MZ(M.c))}
+function esMap(x,MX,MZ,s){hdMap(x,MX,MZ,s);x.fillStyle='#6b7079';x.fillRect(MX(ESX-ESW),MZ(ESZ0),2*ESW*s,(ESZ1-ESZ0)*s);for(const M of ESM){x.fillStyle='#6abb52';x.fillRect(MX(ESO),MZ(M.c-40),80*s,80*s);x.strokeStyle=M.id==='me'?'#ffd84a':'#fff';x.lineWidth=2;x.strokeRect(MX(ESO),MZ(M.c-40),80*s,80*s);x.fillStyle='#e9e0d0';x.fillRect(MX(ESO+48),MZ(M.c-30),28*s,60*s);x.fillStyle='#f3ead8';x.fillRect(MX(ESO+28),MZ(M.c-20),20*s,40*s);x.fillStyle='#3fb6e8';x.fillRect(MX(ESO+56),MZ(M.c-14),12*s,24*s)}}
+function esIcons(x,MX,MZ){x.fillText('🏘',MX(HDS),MZ(HDZ));for(const M of ESM)x.fillText('🏰',MX(ESO+38),MZ(M.c))}
 function esMark(x,M,N){const R=ES.mr,E=ES.m[2];if(!E)return;if(R){const b=Math.floor(CITY.t*4)%2;x.font='18px sans-serif';x.textAlign='center';x.textBaseline='middle';if(b)x.fillText('🚨',clamp(M(E.cx),10,290),clamp(N(E.cz),10,290));for(const p of ES.raid)if(esUp(p)){x.fillStyle=b?'#ff2a2a':'#fff';x.beginPath();x.arc(M(p.x),N(p.z),4.5,0,7);x.fill()}}}
+/* ===== v62: the neighbourhood of the townspeople (south of the city) - houses and apartment buildings you can break into.
+   The villas on the villa road belong to the players only: every one of them is for sale. ===== */
+const HDZ=338,HDW=6,HDX0=-176,HDX1=144,HDS=-36,HDC=[-146,-106,-66,-6,34,74,114],HD={g:[]};
+const hdRoad=(x,z)=>Math.abs(z-HDZ)<HDW&&x>HDX0-9&&x<HDX1+9||Math.abs(x-HDS)<HDW&&z>CEDGE-1&&z<HDZ;
+const hdIn=(x,z,m)=>x>HDX0-14-m&&x<HDX1+14+m&&z>HDZ-46-m&&z<HDZ+46+m||Math.abs(x-HDS)<13+m&&z>CEDGE-2&&z<HDZ;
+// north side of the street, then south side: h house · b building with two flats · p playground
+const HDL=['h','b','h','h','b','p','h','h','h','b','h','p','h','b'];
+const HDP=[['#b5563c','#4a2f28'],['#e9c46a','#7a3b2e'],['#7fb7be','#2f4858'],['#f1ede4','#8a3f2c'],['#9bbf85','#5a4632'],['#d98c8c','#4b4453'],['#8fa3d1','#33384f'],['#e2a36b','#5b4636'],['#cfd8dc','#37474f'],['#c9a0c9','#4e3a55']],HDB=[['#c9785a','#efe3d0'],['#d8c9a8','#ffffff'],['#8fa9bd','#f4f7f9'],['#b7c4a1','#fbf7ea']];
+function hdPrism(w,d,h){const s=new THREE.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.lineTo(-d/2,0);const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(Math.PI/2);return g}
+function hdLot(G,x,s,type,n){const g=new THREE.Group(),civ=[],win=[];G.add(g);HD.g.push({g,x,z:HDZ+s*27});
+ const mk=sh=>{const P=(lx,lz)=>[x+lx+sh,HDZ+s*(10+lz)],B=(w,h,d,lx,y,lz,c)=>{const[a,b]=P(lx,lz);civ.push(gb(w,h,d,a,y,b,c))},W=(w,h,d,lx,y,lz)=>{const[a,b]=P(lx,lz);win.push(gb(w,h,d,a,y,b,'#ffffff'))},solid=(a,b,c,d)=>{const p=P(a,c),q=P(b,d),o={x0:Math.min(p[0],q[0]),x1:Math.max(p[0],q[0]),z0:Math.min(p[1],q[1]),z1:Math.max(p[1],q[1])};CITY.lots.push(o);return o};return{P,B,W,solid}};
+ const {P,B,W,solid}=mk(0),geo=(q,lx,y,lz,c,ry)=>{const[a,b]=P(lx,lz);civ.push(gp(q,a,y,b,c,ry||0))},tree=(lx,lz,k,c)=>{geo(new THREE.CylinderGeometry(.16*k,.24*k,2*k,8),lx,1*k,lz,'#6b4a2b');geo(new THREE.SphereGeometry(1.3*k,12,9),lx,2.9*k,lz,c||'#4a9a41');geo(new THREE.SphereGeometry(.95*k,10,8),lx+.5*k,3.8*k,lz+.2,'#5bb04c');solid(lx-.3,lx+.3,lz-.3,lz+.3)};
+ if(type==='p'){// a playground between the houses
+  B(34,.05,34,0,.03,17,'#74bf58');B(20,.04,15,0,.07,15,'#ecd9a4');
+  B(.16,2.4,.16,-6,1.2,12,'#e74c3c');B(.16,2.4,.16,-6,1.2,16,'#e74c3c');B(.16,2.4,.16,-1,1.2,12,'#e74c3c');B(.16,2.4,.16,-1,1.2,16,'#e74c3c');B(5.3,.16,.16,-3.5,2.4,14,'#e74c3c');for(const e of[12,16])for(const q of[-6,-1])solid(q-.12,q+.12,e-.12,e+.12);for(const e of[-4.8,-2.2]){for(const f of[-.28,.28])B(.04,1.7,.04,e+f,1.55,14,'#59626d');B(.75,.08,.36,e,.68,14,'#f1c40f')}
+  B(1.8,.14,1.8,5,2,12,'#3498db');for(const a of[-.8,.8])for(const b of[-.8,.8])B(.12,3.2,.12,5+a,1.6,12+b,'#f1c40f');solid(4.1,5.9,11.1,12.9);{const q=new THREE.BoxGeometry(1.1,.12,4.4);q.rotateX(s*Math.PI*.14);geo(q,5,1.05,14.8,'#e67e22')}{const[a,b]=P(5,12);civ.push(gp(new THREE.ConeGeometry(1.6,1.1,4).rotateY(Math.PI/4),a,3.75,b,'#e74c3c'))}
+  for(const q of[-12,12]){B(2.6,.12,.7,q,.55,8,'#8a5a34');B(2.6,.6,.1,q,.95,8.35,'#8a5a34');B(.12,.5,.6,q-1,.28,8,'#3a3f46');B(.12,.5,.6,q+1,.28,8,'#3a3f46');solid(q-1.3,q+1.3,7.6,8.4)}
+  for(const[a,b,k]of[[-13,4,1.3],[13,3.5,1.2],[-13,24,1.6],[0,28,1.5],[12.5,26,1.7],[-7,29,1.2]])tree(a,b,k);
+ }else if(type==='h'){// a family house: brick walls, a pitched roof, a white picket fence
+  const c=HDP[n%HDP.length];B(34,.05,34,0,.03,17,n%2?'#79c25c':'#6db552');B(3,.04,8,-5,.07,4,'#c7b299');B(8,.05,14,10,.06,7,'#8d9399');
+  for(const[a,b]of[[-16.6,-6.6],[-3.4,5.6],[14.4,16.6]]){B(b-a,.09,.08,(a+b)/2,.45,.4,'#ffffff');B(b-a,.09,.08,(a+b)/2,.85,.4,'#ffffff');for(let q=a+.2;q<b;q+=.45)B(.2,1.05,.06,q,.55,.35,'#ffffff');solid(a,b,.2,.6)}
+  for(const e of[-16.6,16.6]){B(.1,1.3,33,e,.65,17,'#c9b08a');solid(e-.15,e+.15,.4,33.6)}B(33.2,1.3,.1,0,.65,33.5,'#c9b08a');solid(-16.6,16.6,33.3,33.7);
+  B(.12,1,.12,-7.4,.5,.9,'#6b4a2b');B(.42,.36,.7,-7.4,1.15,.9,['#c0392b','#2e6fd8','#27ae60'][n%3]);tree(-13.5,4.5,1.15+n%3*.2);tree(13,27,1.4+n%2*.3,'#3f8a38');tree(-13,28,1.25);
+  for(let q=0;q<6;q++){const a=q<3?-12.2+q*1.7:-3+(q-3)*1.7;geo(new THREE.SphereGeometry(.42,8,6),a,.4,7,['#e8415a','#ffd23f','#ff8ad0','#ffffff','#a35de0'][(q+n)%5])}
+  if(n%3===0){// washing on a line
+   for(const e of[4,11]){B(.12,2.1,.12,e,1.05,26,'#8a9096');solid(e-.1,e+.1,25.9,26.1)}B(7,.03,.03,7.5,2.05,26,'#dddddd');for(let q=0;q<5;q++)B(.8,1,.04,4.9+q*1.25,1.5,26,['#e74c3c','#ffffff','#3498db','#f1c40f','#2ecc71'][q])}
+  else if(n%3===1){// a garden shed
+   B(4,2.4,3.4,9.5,1.2,25,'#a9764a');const[a,b]=P(9.5,25);civ.push(gp(hdPrism(4.4,3.9,1.2),a,2.4,b,'#5a4632'));B(1.1,1.9,.08,9.5,.98,23.26,'#6b4226');solid(7.5,11.5,23.3,26.7)}
+  else{// a kennel and a round pool for the kids
+   B(1.6,1.1,1.7,9,.55,24,'#c0603a');const[a,b]=P(9,24);civ.push(gp(hdPrism(2,2,.7),a,1.1,b,'#4a3028'));solid(8.2,9.8,23.1,24.9);geo(new THREE.CylinderGeometry(2,2,.5,22),4,.25,27.5,'#ff8a5a');geo(new THREE.CylinderGeometry(1.85,1.85,.05,22),4,.5,27.5,'#4fc3ef');solid(2.4,5.6,26,29)}
+  esHouse(g,civ,P,B,solid,c[0],c[1],x,s,{top:'gable',W})
+ }else{// an apartment building: two flats on the ground floor, more floors above
+  const c=HDB[n%HDB.length];B(34,.05,34,0,.03,17,'#6db552');B(34,.05,8,0,.06,4,'#b9bcc0');for(const q of[-8.4,8.4]){B(3,.02,8,q,.1,4,'#d8d2c4');geo(new THREE.CylinderGeometry(.7,.55,.8,14),q+3,.4,6.6,'#8d6e5a');geo(new THREE.SphereGeometry(.75,10,8),q+3,1.25,6.6,'#4a9a41')}
+  const F=3+n%3;for(const[sh,mi]of[[-3,0],[13,1]]){const m=mk(sh);esHouse(g,civ,m.P,m.B,m.solid,c[0],c[1],x,s,{top:'flats',F,W:m.W,last:mi,tr:c[1],ac:HDP[(n*3+mi)%HDP.length][0]})}
+  // bins and a bicycle stand behind it, trees
+  for(let q=0;q<3;q++)B(1.1,1.2,1,-13+q*1.5,.6,24,['#2f7d4f','#2e6fd8','#e0a020'][q]);solid(-13.6,-9.4,23.4,24.6);tree(12,27,1.6);tree(-2,29,1.4);tree(5,25,1.2,'#3f8a38')}
+ for(const[L,m,sh]of[[civ,esMats().v,1],[win,esMats().win,0]])if(L.length){const q=new THREE.Mesh(mergeG(L),m);q.castShadow=!!sh;q.receiveShadow=true;g.add(q)}}
+/* roofs and upper floors, for the eye only: they throw no shadow, so the rooms stay bright */
+function hdTop(o,U,wc,tc,H,P){const up=(q,lx,y,lz,c)=>{const[a,b]=P(lx,lz);return gp(q,a,y,b,c)};
+ if(o.top==='gable'){U(16.4,.3,12.4,-5,H+.22,14,'#ffffff');const L=[up(hdPrism(17.4,14.2,4.3),-5,H+.36,14,tc),up(hdPrism(16.1,12.4,3.8),-5,H+.36,14,wc)];for(const e of[-13.35,3.35])L.push(up(hdPrism(.7,12.3,3.7),e,H+.37,14,wc));U(1.3,2.6,1.3,-1,H+3.8,16.5,'#8a4a36');U(1.5,.2,1.5,-1,H+5.1,16.5,'#5a3528');
+  // a dormer window looks at the street
+  U(2.8,1.9,2.4,-5,H+1.3,9.4,wc);L.push(up(hdPrism(3.2,3,.01+1),-5,H+2.25,9.4,tc));o.W(1.5,1.1,.08,-5,H+1.35,8.17);U(1.7,.12,.16,-5,H+.74,8.14,'#ffffff');return L}
+ const F=o.F,h=3.1,Y=F*h;U(16,Y,12,-5,H+Y/2+.1,14,wc);for(let f=0;f<F;f++){const y=H+f*h;U(16.2,.22,12.3,-5,y+(f?.12:.24),14,o.tr);for(const e of[-10.6,-5,.6]){o.W(1.9,1.5,.08,e,y+1.75,7.97);U(2.1,.12,.2,e,y+.94,7.92,'#ffffff');U(2.1,.12,.16,e,y+2.55,7.94,'#ffffff');o.W(1.9,1.5,.08,e,y+1.75,20.03)}
+   // balconies
+   const e=f%2?.6:-10.6;U(3.4,.16,1.5,e,y+.28,7.3,o.tr);U(3.4,.8,.08,e,y+.75,6.6,o.ac);for(const q of[-1.66,1.66])U(.08,.8,1.4,e+q,y+.75,7.3,o.ac);U(.5,.5,.4,e+1,y+.6,7.1,'#4a9a41');
+   const ex=o.last?3.03:-13.03;for(const z of[11,17])o.W(.08,1.5,1.9,ex,y+1.75,z)}
+ U(16.2,.7,.3,-5,H+Y+.4,8.1,o.tr);U(16.2,.7,.3,-5,H+Y+.4,19.9,o.tr);U(.3,.7,12,o.last?2.95:-12.95,H+Y+.4,14,o.tr);U(3,1.8,3,o.last?-1:-9,H+Y+1,15,'#9aa0a6');U(.1,2.4,.1,-6,H+Y+1.3,12,'#59626d');U(1.4,.06,.06,-6,H+Y+2.3,12,'#59626d');return[]}
+function hdBuild(G,civ,nat,slab,mark){const R0=RND;RND=seedR(6262);const L=HDX1-HDX0,mx=(HDX0+HDX1)/2,z0=CEDGE-1;
+ slab.push(gb(L,.1,2*HDW,mx,.002,HDZ,'#474b51'),gb(2*HDW,.1,HDZ-z0,HDS,.001,(HDZ+z0)/2,'#474b51'));for(const x of[HDX0,HDX1])slab.push(gp(new THREE.CylinderGeometry(9,9,.1,24),x,.001,HDZ,'#474b51'));
+ for(let x=HDX0+10;x<HDX1-6;x+=9)if(Math.abs(x-HDS)>9)mark.push(gb(3,.02,.14,x,.062,HDZ,'#f2c418'));for(let z=z0+6;z<HDZ-9;z+=9)mark.push(gb(.14,.02,3,HDS,.062,z,'#f2c418'));
+ slab.push(gb(L-18,.06,3,mx,.03,HDZ+HDW+1.5,'#c9ccd0'));for(const[a,b]of[[HDX0+9,HDS-HDW],[HDS+HDW,HDX1-9]])slab.push(gb(b-a,.06,3,(a+b)/2,.03,HDZ-HDW-1.5,'#c9ccd0'));for(const e of[-1,1])slab.push(gb(2.2,.06,HDZ-HDW-z0-2,HDS+e*(HDW+1.1),.028,(HDZ-HDW+z0+2)/2,'#c9ccd0'));
+ for(let x=HDX0+16;x<HDX1-8;x+=34)for(const e of[-1,1])if(e>0||Math.abs(x-HDS)>10)lampPost(civ,x,HDZ+e*(HDW+.8),-e);for(const z of[284,312])esLamp(civ,HDS-HDW-1,z);
+ {const t=canv(512,128,(x,w,h)=>{x.fillStyle='#1f4f8a';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);x.fillStyle='#fff';x.font='800 52px Rubik,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction=LANG==='en'?'ltr':'rtl';x.fillText(CT('🏘 שכונת התושבים','🏘 OLD TOWN'),w/2,h/2+3)}),m=new THREE.MeshBasicMaterial({map:t});for(const e of[0,Math.PI]){const p=new THREE.Mesh(new THREE.PlaneGeometry(12,3),m);p.position.set(HDS,6.8,274+(e?-.05:.05));p.rotation.y=e;G.add(p)}for(const e of[-1,1]){slab.push(gb(.35,8.2,.35,HDS+e*(HDW+.3),4.1,274,'#8a9096'));CITY.lots.push({x0:HDS+e*(HDW+.3)-.2,x1:HDS+e*(HDW+.3)+.2,z0:273.8,z1:274.2})}}
+ HDL.forEach((t,i)=>hdLot(G,HDC[i%7],i<7?-1:1,t,i));RND=R0}
+const hdStep=()=>{const C=CITY;for(const q of HD.g){const d=Math.hypot(C.x-q.x,C.z-q.z);q.g.visible=d<(q.g.visible?250:235)}};
+function hdMap(x,MX,MZ,s){x.fillStyle='#6b7079';x.fillRect(MX(HDX0-9),MZ(HDZ-HDW),(HDX1-HDX0+18)*s,2*HDW*s);x.fillRect(MX(HDS-HDW),MZ(CEDGE-1),2*HDW*s,(HDZ-CEDGE)*s);
+ HDL.forEach((t,i)=>{const e=i<7?-1:1,cx=HDC[i%7],r=(lx,w,lz,d,c)=>{x.fillStyle=c;const a=HDZ+e*(10+lz),b=HDZ+e*(10+lz+d);x.fillRect(MX(cx+lx),MZ(Math.min(a,b)),w*s,d*s)};r(-17,34,0,34,t==='p'?'#74bf58':'#5fb04a');if(t==='p')r(-10,20,8,15,'#ecd9a4');else if(t==='b')r(-16,32,8,12,'#c9785a');else r(-13,16,8,12,HDP[i%HDP.length][0])})}
+/* --- the villas of the players: eight homes for sale, you can own more than one --- */
+const HM={z:[]};
+const hmOwn=i=>!!S.home&&(S.hs||[0]).includes(i);
+function hmZone(hi,k,e,n,c,p){const G=CITY.g,i=G.children.length;mkZone({k,e,n,c},...p);const z=CITY.zones[CITY.zones.length-1];z.nm=1;z.hi=hi;z.o=G.children.slice(i);HM.z.push(z)}
+function hmReg(hi,o){const C=CITY;(C.homes=C.homes||[])[hi]=o.home;(C.hds=C.hds||[])[hi]={g:o.g,l:o.l,a:o.a}}
+// the first villa is built by the older code: take over its door and places
+function hmFirst(){const C=CITY;hmReg(0,{home:C.home,g:C.hdm,l:C.homeDoor,a:-1.5});for(const z of C.zones)if(z.hi==null&&(z.k==='home'||z.k==='bed'||z.k==='hgar'))z.hi=0}
+function hmVilla(hi,P,s,g,lot,mx){const sp=P(-5,4.6),car=P(10,4.2),ft=P(4,4),h=s>0?0:Math.PI;hmReg(hi,{g,l:lot,a:-1.75*s,home:{sx:sp[0],sz:sp[1],sh:h,cx:car[0],cz:car[1],h,gx:ft[0],gz:ft[1],cov:esBox(P(-13,8),P(3,20))}});
+ hmZone(hi,'home','🏠',['וילה למכירה','Villa for sale'],'#ffb020',P(-5,2.6));hmZone(hi,'bed','🛏',['מיטה · שמירה','Bed · save'],'#9b8cff',P(mx(-3.2),17.8));hmZone(hi,'hgar','🚗',['מוסך פרטי','Private garage'],'#2a8cff',P(10,5))}
+// what an owner sees: the bed and the garage light up only in villas that are yours
+function hmUI(){for(const z of HM.z)if(z.k!=='home'){const o=hmOwn(z.hi);z.o.forEach(q=>q.visible=o);z.y=o?0:-99}
+ // the sale sign goes away once the villa is yours
+ for(const z of CITY.zones)if(z.k==='home'){z.o=z.o||CITY.g.children.filter(q=>q.position.x===z.x&&q.position.z===z.z);const o=hmOwn(z.hi);z.o.forEach(q=>q.visible=!o);z.y=o?-99:0}}
+function hmEnter(){const C=CITY;if(S.home&&!(S.hs&&S.hs.length))S.hs=[0];if(C.homes)C.home=C.homes[S.homeI||0]||C.homes[0];hmUI()}
+function hmAct(a){const C=CITY,z=a.z;if(!z||z.hi==null||!C.homes)return;C.home=C.homes[z.hi];C.hi=z.hi;if(z.k==='bed'&&hmOwn(z.hi))S.homeI=z.hi}
+function hmBuy(){(S.hs=S.hs||[]).push(CITY.hi||0);hmUI()}
+function hmStep(dt){const L=CITY.hds;if(L)L.forEach((q,i)=>{const o=hmOwn(i);q.l.off=o;q.g.rotation.y+=((o?q.a:0)-q.g.rotation.y)*Math.min(1,dt*2)})}
+/* --- the lock: judged by what you SAW. The picture and the press reach the game a little late (most of all in a headset), so the last moment counts too --- */
+const lkLag=()=>CITY.vrOn?.17:TOUCH?.11:.07,lkSp=()=>CITY.atmSp*(CITY.vrOn?.82:1),lkAt=t=>{t=((t%2)+2)%2;return t<1?t:2-t};
+function lkPress(){const C=CITY;if(C.ui!=='atm'||C.lkP)return;const w=C.atmW/2+1.5,back=lkLag()*lkSp();let bt=C.atmT,bd=1e9;for(let i=0;i<=24;i++){const t=C.atmT-back*i/24,d=Math.abs(lkAt(t)*100-50);if(d<bd-1e-9){bd=d;bt=t}if(d<=w)break}
+ const ok=bd<=w;C.atmT=ok?bt:C.atmT;C.lkP={ok,t:.45};const m=$('atmM');m.style.left=(lkAt(C.atmT)*100).toFixed(1)+'%';m.style.background=ok?'#7dffb0':'#ff4d4d';$('atmP').textContent=lkTxt();ding(ok?1180:300)}
+const lkTxt=()=>CITY.lkP?CITY.lkP.ok?CT('✅ פגיעה!','✅ Hit!'):CT('❌ פספוס','❌ Missed'):'';
+function lkStep(dt){const C=CITY;if(C.lkP){C.lkP.t-=dt;if(C.lkP.t<=0)lkEnd();return}C.atmT+=dt*lkSp();$('atmM').style.left=(lkAt(C.atmT)*100).toFixed(1)+'%'}
+function lkEnd(){const p=CITY.lkP;if(!p)return;lkNew();atmDone(p.ok)}
+function lkNew(){CITY.lkP=null;$('atmM').style.background=''}
 if(REAL)realWorld();
 /* ---------- loop ---------- */
 const look=new THREE.Vector3(),tgt=new THREE.Vector3();
@@ -5426,7 +5510,7 @@ function checkBonus(){const today=dayOf(Date.now()),b=S.bonus||{d:'',s:0};if(b.d
  $('bonusOv').hidden=false;
  $('bonusB').onclick=()=>{S.bonus={d:today,s};S.coins+=amt;persist();$('bonusOv').hidden=true;chord();toast((LANG==='en'?'Daily bonus +':'בונוס יומי +')+amt,1);const gc=$('coinsV');if(gc)gc.textContent=Math.floor(S.coins)}}
 checkBonus();
-if(location.hostname==="localhost")window.__dbg={pedHurtT:pedHurt,ES,ESM,ESF,esAt,esAct,esZone,esBuy,esOwn,esRaidOn,esReset,esShot,esRide,esMe,esUp,esSee,esIn,groundY,homeGarage,useBed,isBk,onBk,bkOwn,makeBikeX,openGarage,openBuy,set view(v){view=v;ui()},TR,BEND,trBuild,RT,trGround,trMt,trTh,trH,trK,rampOk,zoneAt(k,d,len){ZONES.push({k,d0:d,len})},set nextZone(v){nextZone=v},get nextZone(){return nextZone},CPL,cpDuty,copsCome,PV,pvT,nextGun,pvDmg,WPN,fire:()=>CITY.foot?playerFire():carFire(),PETS,PETORD,petTake,whStep,ACH,flGo,flDeco,FDOOR,FIT,ghMenu,ghStart,ghParse,ghLink,ghEnc,ghDec,get GHIN(){return GHIN},NET,netMenu,netYes,netHello,netEmo,stepOnly:dt=>cityStep(dt),petMenu,petSet,bizMenu,raidStart,lgMenu,lgStart,LGR,LGT,trkMk,trkAt,BIZ,bizHas,WEEKS,weekI,pushOut,stepCars,carTouch,startJob,chBuild,chestDo,chestAct,carLogical,LINE,get S2(){return S},ACH,buildShopIn,shopDo,shopAct,shopLeave,shopMenu,bagBuy,bagOpen,bagEat,bagCnt,hairMenu,SPL,SPROD,FOOD,prodGeo,prodMesh,SIN,SHOPS,closeMis,get MENU(){return MENU},RHALL,mkHuman,makeBig,makeBike,animHuman,rMirror,rMats,RPX,gScene,gcam,disc,makeCar,CARS,PAINTS,WHEELS,STICK,sun,hemi,sky,R3,scene,cam,P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
+if(location.hostname==="localhost")window.__dbg={HD,HDC,HDZ,HDL,hmOwn,hmUI,HM,openLock,esCrack,esPickDoor,lkAt,pushOut,gpsRoute,pedHurtT:pedHurt,ES,ESM,ESF,esAt,esAct,esZone,esBuy,esOwn,esRaidOn,esReset,esShot,esRide,esMe,esUp,esSee,esIn,groundY,homeGarage,useBed,isBk,onBk,bkOwn,makeBikeX,openGarage,openBuy,set view(v){view=v;ui()},TR,BEND,trBuild,RT,trGround,trMt,trTh,trH,trK,rampOk,zoneAt(k,d,len){ZONES.push({k,d0:d,len})},set nextZone(v){nextZone=v},get nextZone(){return nextZone},CPL,cpDuty,copsCome,PV,pvT,nextGun,pvDmg,WPN,fire:()=>CITY.foot?playerFire():carFire(),PETS,PETORD,petTake,whStep,ACH,flGo,flDeco,FDOOR,FIT,ghMenu,ghStart,ghParse,ghLink,ghEnc,ghDec,get GHIN(){return GHIN},NET,netMenu,netYes,netHello,netEmo,stepOnly:dt=>cityStep(dt),petMenu,petSet,bizMenu,raidStart,lgMenu,lgStart,LGR,LGT,trkMk,trkAt,BIZ,bizHas,WEEKS,weekI,pushOut,stepCars,carTouch,startJob,chBuild,chestDo,chestAct,carLogical,LINE,get S2(){return S},ACH,buildShopIn,shopDo,shopAct,shopLeave,shopMenu,bagBuy,bagOpen,bagEat,bagCnt,hairMenu,SPL,SPROD,FOOD,prodGeo,prodMesh,SIN,SHOPS,closeMis,get MENU(){return MENU},RHALL,mkHuman,makeBig,makeBike,animHuman,rMirror,rMats,RPX,gScene,gcam,disc,makeCar,CARS,PAINTS,WHEELS,STICK,sun,hemi,sky,R3,scene,cam,P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
 /* --- VR mode (WebXR) v2: the whole game in a headset. A menu you point at with a laser, the highway, races and the city.
    Driving: right trigger gas, left trigger brake, a stick steers, A boost, B camera (inside / behind), X action or horn, Y menu, right grip in/out of a car.
    On foot: left stick walks where you look, right stick turns, right trigger shoots, left grip reloads.
@@ -5608,7 +5692,7 @@ function vrMenuNow(){const C=CITY,rows=[];let t='',s='';if(XRV.help)return vrHel
   rows.push([{t:CT('🔁 עוד פעם','🔁 Again'),f:()=>startRun(state==='cityover'?'city':mode)}],[{t:CT('🏠 מסך הבית','🏠 Main menu'),f:()=>{if(C.on)exitCity();toMenu()}}],[{t:CT('🚪 יציאה מ-VR','🚪 Leave VR'),f:vrLeave}]);return{t,s,rows}}
  if(state==='city'&&C.ui==='map'){if(!XRV.mapT||performance.now()-XRV.mapT>500){XRV.mapT=performance.now();drawBig()}
   return{t:'🗺️ '+CT('מפת העיר','City map'),s:CT('⭐ המשימה · 🟦 הרכב שלכם · 🔴 משטרה','⭐ mission · 🟦 your car · 🔴 police'),img:$('bigC'),k:XRV.mapT,rows:[],foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:closeBig}]}}
- if(state==='city'&&C.ui==='atm'){const M=vrOv($('atmOv'));M.atm=1;M.s=CT('לחצו על ההדק בדיוק כשהסמן הלבן על הירוק','Pull the trigger when the white marker is on green');return M}
+ if(state==='city'&&C.ui==='atm'){const M=vrOv($('atmOv'));M.atm=1;M.s=lkTxt()||CT('לחצו על ההדק בדיוק כשהסמן הלבן על הירוק','Pull the trigger when the white marker is on green');return M}
  if(state==='city'&&C.ui){const ov=[...document.querySelectorAll('.ov')].find(o=>!o.hidden&&o.id!=='bigOv'&&o.id!=='atmOv');
   if(ov)return vrOv(ov);return{t:'…',rows:[],foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:()=>{closeMis();closeGun();closeBuy();C.ui=null}}]}}
  if(state==='city'&&!$('bagP').hidden)return{t:vrTxt($('bagH')),s:CT('בחרו מה להחזיק ביד, ואז "לאכול" בתפריט (Y)','Pick what to hold, then "Eat" in the menu (Y)'),rows:vrRows($('bagL')),foot:[{t:CT('✖ סגירה','✖ Close'),w:1,f:()=>$('bagP').hidden=true}]};
@@ -5669,7 +5753,7 @@ async function vrBegin(s){audio();if(s){R3.xr.enabled=true;if(R3.xr.setFramebuff
  XRV.on=true;XRV.sim=!s;document.body.classList.toggle('vrsim',!s);vrNB();XRV.rig.add(cam);cam.position.set(0,0,0);cam.rotation.set(0,0,0);view='out';XRV.pause=false;XRV.help=true;XRV.pk='';vrPerf(true);if(state==='garage'||state==='studio')closeGarage();
  if(CITY.on){exitCity()}toMenu();ui();if(s)R3.setAnimationLoop(loop);0}
 function vrLeave(){const s=R3.xr.getSession&&R3.xr.getSession();if(s)s.end();else vrEnd()}
-function vrEnd(){if(!XRV.on)return;const wasSim=XRV.sim;XRV.on=XRV.sim=false;XRV.pause=false;document.body.classList.remove('vrsim');if(!wasSim){R3.setAnimationLoop(null);R3.xr.enabled=false}
+function vrEnd(){if(!XRV.on)return;CITY.vrOn=0;const wasSim=XRV.sim;XRV.on=XRV.sim=false;XRV.pause=false;document.body.classList.remove('vrsim');if(!wasSim){R3.setAnimationLoop(null);R3.xr.enabled=false}
  XRV.rig.remove(cam);if(XRV.rig.parent!==scene)scene.add(XRV.rig);[XRV.panel,XRV.hud,XRV.tst,XRV.ch2].forEach(p=>p.m.visible=false);XRV.arw.visible=false;vrSeat(false);vrRider(false);vrCpFree();XRV.cpFor=null;vrPerf(false);
  T.active=false;T.wheel=0;T.gas=T.brk=0;T.jx=T.jy=0;cam.fov=baseFov;cam.updateProjectionMatrix();if(!wasSim){last=performance.now();requestAnimationFrame(loop)}resize();
  if(state==='drive'){quitRun()}else if(state==='crash')toMenu();else if(CITY.on){exitCity();toMenu()}else ui()}
@@ -5684,7 +5768,7 @@ function vrPad(){const r={g:0,b:0,lx:0,ly:0,rx:0,ry:0,A:0,B:0,X:0,Y:0,gR:0,gL:0,
   if(src.handedness==='left'){r.b=v(0);r.gL=v(1);r.lx=sx;r.ly=sy;r.X=v(4);r.Y=v(5);r.sL=v(3)}else{r.g=v(0);r.gR=v(1);r.rx=sx;r.ry=sy;r.A=v(4);r.B=v(5);r.sR=v(3)}}return r}
 function vrBuzz(k){const s=R3.xr.getSession&&R3.xr.getSession();if(!s)return;for(const src of s.inputSources){const h=src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0];if(h&&h.pulse)try{h.pulse(k,120)}catch(e){}}}
 const vrE=(k,on)=>{const w=XRV.pv[k];XRV.pv[k]=on;return on&&!w};
-function vrStep(dt){XRV.rig.visible=true;{const gs=state==='garage'||state==='studio',par=gs?gScene:scene;if(XRV.rig.parent!==par)par.add(XRV.rig)}const C=CITY,R=XRV.rig,u=pc&&pc.userData,city=state==='city'||state==='cityover',p=XRV.sim?{g:K.gas?1:0,b:K.brk?1:0,lx:0,ly:0,rx:0,ry:0,A:0,B:0,X:0,Y:0,gR:0,gL:0,sL:0,sR:0}:vrPad();
+function vrStep(dt){CITY.vrOn=1;XRV.rig.visible=true;{const gs=state==='garage'||state==='studio',par=gs?gScene:scene;if(XRV.rig.parent!==par)par.add(XRV.rig)}const C=CITY,R=XRV.rig,u=pc&&pc.userData,city=state==='city'||state==='cityover',p=XRV.sim?{g:K.gas?1:0,b:K.brk?1:0,lx:0,ly:0,rx:0,ry:0,A:0,B:0,X:0,Y:0,gR:0,gL:0,sL:0,sR:0}:vrPad();
  if(XRV.sim){cam.position.set(0,0,0);cam.rotation.set(XRV.simP,XRV.simY,0,'YXZ');cam.fov=95;cam.updateProjectionMatrix();cam.updateMatrixWorld(true)}
  // menu panel and lasers
  const M=vrMenu(),pan=XRV.panel;pan.m.visible=!!M;
@@ -5693,9 +5777,9 @@ function vrStep(dt){XRV.rig.visible=true;{const gs=state==='garage'||state==='st
   else{XRV.rig.updateMatrixWorld(true);XRV.ctr.forEach((q,i)=>{vrM4.identity().extractRotation(q.c.matrixWorld);const o=new THREE.Vector3().setFromMatrixPosition(q.c.matrixWorld),d=new THREE.Vector3(0,0,-1).applyMatrix4(vrM4);const r=vrPick(o,d);
    q.ln.visible=true;q.ln.scale.y=r.h?r.h.distance:3;q.ln.position.z=-(r.h?r.h.distance:3)/2;q.dot.visible=!!r.h;if(r.h){q.dot.position.copy(XRV.rig.worldToLocal(r.h.point.clone()))}if(r.i>=0)hov=r.i;
   })}
-  if(!XRV.sim){const pull=p.g>.6||p.b>.6;if(vrE('mt',pull))shot=true}
+  if(!XRV.sim){const th=M.atm?.35:.6,a1=vrE('mt',p.g>th),a2=vrE('mt2',p.b>th);if(a1||a2)shot=true}
   if(hov!==XRV.hov){XRV.hov=hov;if(hov>=0)vrBuzz(.15)}if(shot&&hov>=0&&XRV.items[hov]){const f=XRV.items[hov].f;XRV.pk='';XRV.mT=0;ding(1200);f();vrBuzz(.4)}else if(shot&&M.atm){atmPress();XRV.mT=0;vrBuzz(.5)}}
- else{XRV.ctr.forEach(q=>{q.ln.visible=false;q.dot.visible=false});XRV.pv.mt=p.g>.6||p.b>.6}
+ else{XRV.ctr.forEach(q=>{q.ln.visible=false;q.dot.visible=false});XRV.pv.mt=p.g>.3;XRV.pv.mt2=p.b>.3}
  const paused=XRV.pause||!!M;
  // place the head
  const foot=city&&C.foot,inCar=(state==='drive'||(city&&!C.foot))&&pc,bike=city?onBk():isBk(S.car);
@@ -5726,7 +5810,7 @@ function vrStep(dt){XRV.rig.visible=true;{const gs=state==='garage'||state==='st
  if(scene.fog){scene.fog.near=Math.min(scene.fog.near,60);scene.fog.far=Math.min(scene.fog.far,185)}
  XRV.hud.m.visible=XRV.view==='out'&&inCar&&!M&&state!=='crash';if(XRV.hud.m.visible){XRV.ht=(XRV.ht||0)-dt;if(XRV.ht<=0){XRV.ht=.15;vrHud()}}
  if(XRV.cp&&XRV.cp.visible){vrGauge(dt);vrCabin(dt)}
- if(XRV.bar.G.visible&&C.ui==='atm'){XRV.bar.gz.scale.x=1.1*(C.atmW||10)/100;XRV.bar.mk.position.x=(atmPos()-.5)*1.1}
+ if(XRV.bar.G.visible&&C.ui==='atm'){XRV.bar.gz.scale.x=1.1*(C.atmW||10)/100;XRV.bar.mk.position.x=(atmPos()-.5)*1.1;XRV.bar.mk.material.color.setHex(C.lkP?C.lkP.ok?0x7dffb0:0xff4d4d:0xffffff)}
  {const sh=!M&&(state==='city'||state==='drive');XRV.st2=(XRV.st2||0)-dt;if(sh&&XRV.st2<=0){XRV.st2=.2;XRV.ch2v=vrStrip()}XRV.ch2.m.visible=sh&&!!XRV.ch2v;
   XRV.ch2.m.rotation.order='YXZ';XRV.ch2.m.scale.setScalar(seat&&!bike?.55:1);if(seat&&!bike){const q=XRV.cp.userData.tb;XRV.ch2.m.position.set(0,.075,.004).applyEuler(q.rotation).add(q.position);XRV.ch2.m.rotation.copy(q.rotation)}else if(seat){XRV.ch2.m.position.set(-.62,-.46,-.8);XRV.ch2.m.rotation.set(-.5,.42,0)}else if(inCar){XRV.ch2.m.position.set(-.37,-.43,-.92);XRV.ch2.m.rotation.set(-.4,.35,0)}else{XRV.ch2.m.position.set(0,-.36,-.95);XRV.ch2.m.rotation.set(-.45,0,0)}
   const ms=C.mis,aw=XRV.arw;aw.visible=!M&&state==='city'&&!!ms&&ms.tx!=null;if(aw.visible){aw.position.set(0,seat?(bike?-.16:-.06):-.2,-1.05);aw.rotation.y=Math.atan2(ms.tx-C.x,ms.tz-C.z)-R.rotation.y}}
