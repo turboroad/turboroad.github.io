@@ -568,7 +568,7 @@ void main(){
  R3.render=(s,c)=>{if(R3.getRenderTarget()||R3.xr.isPresenting||(window.__xrv&&__xrv.sim)){raw(s,c);return}
   R3.getDrawingBufferSize(sz);{const k=Math.min(1,1.5/R3.getPixelRatio());sz.set(Math.max(2,Math.round(sz.x*k)),Math.max(2,Math.round(sz.y*k)))}if(rt.width!==sz.x||rt.height!==sz.y)rt.setSize(sz.x,sz.y);
   U.res.value.copy(sz);U.cn.value=c.near||.1;U.cf.value=c.far||1000;U.pr.value=R3.getPixelRatio();sv+=(speed()-sv)*.08;U.spd.value=sv;U.t.value=performance.now()/1000;
-  R3.setRenderTarget(rt);raw(s,c);R3.setRenderTarget(null);raw(pS,pC);ad()};
+  R3.setRenderTarget(rt);if(RPX.pre){const p=RPX.pre;RPX.pre=null;p(s,c)}raw(s,c);R3.setRenderTarget(null);raw(pS,pC);ad()};
  window.__comic=U;
 })();
 /* ---------- REAL graphics: light and picture pipeline ----------
@@ -584,7 +584,7 @@ if(REAL)(function(){
  {const C=THREE.ShaderChunk;C.lights_physical_fragment+='\n#ifdef MATTE\n material.specularColor*=.3;\n#endif\n';C.lights_fragment_end+='\n#ifdef MATTE\n reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.3;\n#endif\n'};
  R3.outputEncoding=THREE.sRGBEncoding;R3.toneMappingExposure=RPX.exp;
  const gl2=R3.capabilities.isWebGL2,par={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:THREE.HalfFloatType,stencilBuffer:false};
- const rt=gl2?new THREE.WebGLMultisampleRenderTarget(2,2,par):new THREE.WebGLRenderTarget(2,2,par);if(gl2)rt.samples=4;
+ const small=gl2&&!!R3.getContext().getExtension('EXT_color_buffer_float'),rt=gl2?new THREE.WebGLMultisampleRenderTarget(2,2,small?Object.assign({},par,{format:THREE.RGBFormat}):par):new THREE.WebGLRenderTarget(2,2,par);if(gl2)rt.samples=4;if(small){rt.texture.internalFormat='R11F_G11F_B10F';/* the library asks for a fourth channel this compact format does not have */const g=R3.getContext(),f=g.texImage2D;g.texImage2D=function(...a){if(a[2]===35898&&a.length===9)a[6]=g.RGB;return f.apply(g,a)}}
  const lv=[0,1,2,3,4].map(()=>[new THREE.WebGLRenderTarget(2,2,Object.assign({},par,{depthBuffer:false})),new THREE.WebGLRenderTarget(2,2,Object.assign({},par,{depthBuffer:false}))]);
  const VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(u,f)=>new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:VS,fragmentShader:'precision highp float;varying vec2 vU;'+f});
  const DU={t:{value:null},px:{value:new THREE.Vector2()},th:{value:0}},BU={t:{value:null},d:{value:new THREE.Vector2()}};
@@ -606,8 +606,15 @@ if(REAL)(function(){
    gl_FragColor=vec4(c,1.);}`);
  const pS=new THREE.Scene(),pC=new THREE.OrthographicCamera(-1,1,1,-1,0,1),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),DM);q.frustumCulled=false;pS.add(q);
  const raw=R3.render.bind(R3),sz=new THREE.Vector2(),pass=(m,to)=>{q.material=m;R3.setRenderTarget(to);raw(pS,pC)};
- // keep it smooth: when frames get slow the picture is drawn a little smaller, never the other way in the middle of a drive
- let fT=performance.now(),fN=0,fA=0,slow=0;const ad=()=>{const n=performance.now(),d=n-fT;fT=n;if(d>200||document.hidden)return;fA+=d;fN++;if(fN<80)return;const m=fA/fN;fA=fN=0;if(m>22&&RPX.k>.55){if(++slow>=2){RPX.k=Math.max(.55,RPX.k-.12);if(RPX.k<.8&&rt.samples>2){rt.samples=2;rt.dispose()}if(RPX.k<.7)sunMap(2048);slow=0}}else slow=0};
+ /* aim for 60 pictures a second: when it is slower the picture gets a little lighter, step by step (softer edges first, then slightly fewer dots).
+    When a step does not help, the picture is not what is slow, so the good picture comes back. After a long smooth stretch it carefully tries the better picture again */
+ const LV=[[1,4],[.9,2],[.8,2],[.7,2],[.62,2]];let li=0,fT=performance.now(),fN=0,fA=0,slow=0,was=0,good=0,rest=4,cap=0,tried=0;
+ const lvl=i=>{li=i;RPX.k=LV[i][0];if(rt.samples!==undefined&&rt.samples!==LV[i][1]){rt.samples=LV[i][1];rt.dispose()}if(RPX.k<.75)sunMap(2048);fN=-8;fA=0;slow=0;good=0};RPX.lvl=()=>li;
+ const FS=new Float32Array(40);let hold=30,bad=0;const ad=()=>{const n=performance.now(),d=n-fT;fT=n;if(d>200||document.hidden||RPX.fix)return;fN++;if(fN<=0)return;FS[fN-1]=d;fA+=d;if(fN<40)return;const avg=fA/40,med=FS.slice().sort()[20],m=Math.max(avg*.85,med);fA=fN=0;
+  if(was){const w=was;was=0;if(avg>w*.97){if(++bad>=2||li===LV.length-1){bad=0;lvl(Math.max(0,li-2));rest=hold;hold=Math.min(400,hold*2);return}}else bad=0}
+  if(rest>0){rest--;return}
+  if(m>18.6){good=0;if(tried){tried=0;cap=li+1;lvl(cap);return}if(++slow>=2&&li<LV.length-1){was=avg;lvl(li+1)}}
+  else{slow=0;if(m<17.4){good++;if(tried&&good>5)tried=0;if(good>28&&li>cap){tried=1;lvl(li-1)}}}};
  const sunMap=n=>{if(typeof sun==='undefined'||sun.shadow.mapSize.x<=n)return;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}};
  const lights=[];
  R3.render=(s,c)=>{if(R3.getRenderTarget()){raw(s,c);return}
@@ -615,7 +622,7 @@ if(REAL)(function(){
   if(R3.xr.isPresenting||(window.__xrv&&__xrv.sim)){raw(s,c);if(L)L();return}
   R3.getDrawingBufferSize(sz);const w=Math.max(2,Math.round(sz.x*RPX.k)),h=Math.max(2,Math.round(sz.y*RPX.k));
   if(rt.width!==w||rt.height!==h){rt.setSize(w,h);let a=w,b=h;for(const l of lv){a=Math.max(2,a>>1);b=Math.max(2,b>>1);l[0].setSize(a,b);l[1].setSize(a,b)}}
-  const sm=R3.toneMapping,ac=R3.autoClear;R3.toneMapping=THREE.NoToneMapping;R3.setRenderTarget(rt);raw(s,c);if(L)L();
+  const sm=R3.toneMapping,ac=R3.autoClear;R3.toneMapping=THREE.NoToneMapping;R3.setRenderTarget(rt);if(RPX.pre&&main){const p=RPX.pre;RPX.pre=null;p(s,c)}raw(s,c);if(L)L();
   R3.shadowMap.autoUpdate=false;let src=rt;lv.forEach((l,i)=>{DU.t.value=src.texture;DU.px.value.set(.5/src.width,.5/src.height);DU.th.value=i?0:RPX.th;pass(DM,l[0]);BU.t.value=l[0].texture;BU.d.value.set(1/l[0].width,0);pass(BM,l[1]);BU.t.value=l[1].texture;BU.d.value.set(0,1/l[0].height);pass(BM,l[0]);src=l[0]});
   FU.ex.value=R3.toneMappingExposure;FU.bl.value=RPX.bloom;FU.px.value.set(1/w,1/h);FU.tm.value=performance.now()%977;pass(FM,null);R3.shadowMap.autoUpdate=true;R3.toneMapping=sm;ad()};
  RPX.rt=rt;
@@ -3227,7 +3234,7 @@ function stepCars(dt){const C=CITY;
 // three circles per car: good enough to tell when two cars touch
 function carTouch(ax,az,ah,ad,bx,bz,bh,bd){let best=null;const fa=[-Math.sin(ah),-Math.cos(ah)],fb=[-Math.sin(bh),-Math.cos(bh)],ka=ad.L/2-ad.W/2,kb=bd.L/2-bd.W/2,r=ad.W/2+bd.W/2-.08;
  for(const s1 of[-1,0,1])for(const s2 of[-1,0,1]){const dx=ax+fa[0]*ka*s1-bx-fb[0]*kb*s2,dz=az+fa[1]*ka*s1-bz-fb[1]*kb*s2,d=Math.hypot(dx,dz);if(d<r&&(!best||r-d>best[2]))best=[dx/(d||1),dz/(d||1),r-d]}return best}
-function pushOut(x,z,r){let ox=0,oz=0,hit=false;for(const Q of CITY.lots){if(Q.off||x<Q.x0-r||x>Q.x1+r||z<Q.z0-r||z>Q.z1+r)continue;
+function pushOut(x,z,r){let ox=0,oz=0,hit=false;for(const Q of lotsAt(x,z)){if(Q.off||x<Q.x0-r||x>Q.x1+r||z<Q.z0-r||z>Q.z1+r)continue;
  const cx=clamp(x,Q.x0,Q.x1),cz=clamp(z,Q.z0,Q.z1),dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d>=r)continue;hit=true;
  if(d>1e-4){ox+=dx/d*(r-d);oz+=dz/d*(r-d)}else{const e=[x-Q.x0,Q.x1-x,z-Q.z0,Q.z1-z],m=Math.min(...e),i=e.indexOf(m);if(i===0)ox-=m+r;else if(i===1)ox+=m+r;else if(i===2)oz-=m+r;else oz+=m+r}}
  return hit?[ox,oz]:null}
@@ -3366,8 +3373,8 @@ function playerFire(){const C=CITY,wi=S.gun||0,w=WPN[wi],melee=w.rg<3;if(!melee)
   if(e.pointerType==='mouse'){if(e.button===2)look={x:e.clientX,y:e.clientY};else if(e.button===0){C.aimS=[e.clientX,e.clientY];C.fire=true}try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   tp.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()})});
  cv.addEventListener('pointermove',e=>{const C=CITY;
-  if(e.pointerType==='mouse'){if(look&&(e.buttons&2)){C.cy-=(e.clientX-look.x)*.0055;C.cp=clamp(C.cp+(e.clientY-look.y)*.004,-.35,.75);look={x:e.clientX,y:e.clientY}}if(C.fire)C.aimS=[e.clientX,e.clientY];return}
-  const t=tp.get(e.pointerId);if(!t||!footOK())return;C.cy-=(e.clientX-t.x)*.008;C.cp=clamp(C.cp+(e.clientY-t.y)*.005,-.35,.75);t.x=e.clientX;t.y=e.clientY});
+  if(e.pointerType==='mouse'){if(look&&(e.buttons&2)){C.lx=(C.lx||0)+(e.clientX-look.x)*.0055;C.ly=(C.ly||0)+(e.clientY-look.y)*.004;look={x:e.clientX,y:e.clientY}}if(C.fire)C.aimS=[e.clientX,e.clientY];return}
+  const t=tp.get(e.pointerId);if(!t||!footOK())return;C.lx=(C.lx||0)+(e.clientX-t.x)*.008;C.ly=(C.ly||0)+(e.clientY-t.y)*.005;t.x=e.clientX;t.y=e.clientY});
  cv.addEventListener('pointerup',e=>{const C=CITY;if(e.pointerType==='mouse'){if(e.button===2)look=null;if(e.button===0)C.fire=false;return}
   const t=tp.get(e.pointerId);tp.delete(e.pointerId);if(t&&footOK()&&Math.hypot(e.clientX-t.sx,e.clientY-t.sy)<14&&performance.now()-t.t<350){C.aimS=[e.clientX,e.clientY];if(C.fireCd<=0)playerFire()}});
  cv.addEventListener('pointercancel',e=>{tp.delete(e.pointerId);look=null;CITY.fire=false})}
@@ -3652,7 +3659,7 @@ function cityStep(dt){const C=CITY,st=cityStats(),live=state==='city',ctl=live&&
   const dm=Math.abs(v)*dt;C.dist+=dm;{const f0=C.fuel;C.fuel=Math.max(0,C.fuel-dm*.011);if(!C.cur)S.fuel=C.fuel;if(f0>15&&C.fuel<=15)toast(CT('⛽ הדלק כמעט נגמר! סעו לתחנת הדלק (⛽ במפה)','⛽ Almost out of fuel! Drive to the gas station (⛽ on the map)'));if(f0>0&&C.fuel<=0)toast(CT('⛽ נגמר הדלק! הרכב זוחל — תדלקו או לכו ברגל','⛽ Out of fuel! The car crawls: refuel or walk'))}if(live){const c=dm/40;S.coins+=c;runCoins+=c;mprog('km',dm/1000);if(Math.abs(v)>RS.top)RS.top=Math.abs(v)}}
  else{v=0;C.v=0;P.steer=0;let mf=0,ms=0,turn=0;
   if(ctl){mf=clamp((KD.KeyW||KD.ArrowUp?1:0)-(KD.KeyS||KD.ArrowDown?1:0)-(T.jy||0),-1,1);ms=clamp((KD.KeyD?1:0)-(KD.KeyA?1:0)+(T.jx||0),-1,1);turn=(KD.ArrowRight?1:0)-(KD.ArrowLeft?1:0)}
-  C.cy-=turn*2.4*dt;
+  C.tv=(C.tv||0)+(turn-(C.tv||0))*(1-Math.exp(-dt*14));if(!turn&&Math.abs(C.tv)<.004)C.tv=0;C.cy-=C.tv*2.5*dt;if(C.lx||C.ly){const k=1-Math.exp(-dt*32),a=Math.abs(C.lx)<.0004?C.lx:C.lx*k,b=Math.abs(C.ly)<.0004?C.ly:C.ly*k;C.lx-=a;C.ly-=b;C.cy-=a;C.cp=clamp(C.cp+b,-.35,.75)}
   const cf=-Math.sin(C.cy),cz=-Math.cos(C.cy),crx=Math.cos(C.cy),crz=-Math.sin(C.cy);let mx=cf*mf+crx*ms,mz=cz*mf+crz*ms;const ml=Math.hypot(mx,mz);let ws=0;
   if(ml>.12){const run=C.run||KD.ShiftLeft||KD.ShiftRight||Math.hypot(T.jx||0,T.jy||0)>.95;ws=C.boat?((mf<-.3&&Math.abs(ms)<.3)?5:run?22:15):(mf<-.3&&Math.abs(ms)<.3)?(run?4:2.6):run?8.6:4.4;ws*=Math.min(1,ml);mx/=ml;mz/=ml}
   const kk=Math.min(1,dt*(C.boat?1.4:10));C.vx+=(mx*ws-C.vx)*kk;C.vz+=(mz*ws-C.vz)*kk;C.wv=Math.hypot(C.vx,C.vz)*(mf<-.3?-1:1);
@@ -5772,6 +5779,155 @@ function step(dt){
   const fx=$('copFx');fx.style.opacity=COP.on?clamp(1-COP.z/140,.2,.55).toFixed(2):0;fx.classList.toggle('b',Math.floor(P.t*6)%2===1)}
  engineSound(drive,gas,brk,dt);
 }
+/* ---------- a smoother game: far less work per picture, same look ----------
+   1. a place is worked out again only for things that really moved
+   2. cars a few steps away are drawn as one piece instead of about twenty
+   3. people and cars that neither you nor the sun can see are left out of the picture */
+let UPD=0;
+{const V=THREE.Object3D.prototype;
+ V.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale;let a=this._pq;if(!a||this._pm!==this.matrix){a=this._pq=a||new Float64Array(10);this._pm=this.matrix}else if(a[0]===p.x&&a[2]===p.z&&a[1]===p.y&&a[3]===q._x&&a[4]===q._y&&a[5]===q._z&&a[6]===q._w&&a[7]===s.x&&a[8]===s.y&&a[9]===s.z)return;
+  a[0]=p.x;a[1]=p.y;a[2]=p.z;a[3]=q._x;a[4]=q._y;a[5]=q._z;a[6]=q._w;a[7]=s.x;a[8]=s.y;a[9]=s.z;this.matrix.compose(p,q,s);this.matrixWorldNeedsUpdate=true};
+ V.updateMatrixWorld=function(force){if(this.matrixAutoUpdate)this.updateMatrix();else force=true;if(this.matrixWorldNeedsUpdate||force){this.parent===null?this.matrixWorld.copy(this.matrix):this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true;UPD++}
+  const c=this.children;for(let i=0,l=c.length;i<l;i++)c[i].updateMatrixWorld(force)};
+ const add=V.add;V.add=function(...a){for(const o of a)if(o)o.matrixWorldNeedsUpdate=true;for(let q=this;q;q=q.parent)q.__q=0;return add.apply(this,a)};
+ const ap=V.applyMatrix4;V.applyMatrix4=function(m){this._pm=null;ap.call(this,m);this._pm=null}}
+// lamps that do not reach a surface are skipped, and the soft edge of a shadow is only worked out where there is an edge
+{const C=THREE.ShaderChunk,g2=R3.capabilities.isWebGL2;C.lights_fragment_begin=C.lights_fragment_begin.split('RE_Direct( directLight, geometry, material, reflectedLight );').join('if(directLight.color.r+directLight.color.g+directLight.color.b>0.){RE_Direct( directLight, geometry, material, reflectedLight );}');
+ if(g2){C.shadowmap_pars_fragment=C.shadowmap_pars_fragment.replace('unpackRGBAToDepth( texture2D( depths, uv ) )','unpackRGBAToDepth( textureLod( depths, uv, 0. ) )');
+  const a='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',i=C.shadowmap_pars_fragment.indexOf(a),k=C.shadowmap_pars_fragment.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);
+  if(i>0&&k>i){const body=C.shadowmap_pars_fragment.slice(i+a.length,k);C.shadowmap_pars_fragment=C.shadowmap_pars_fragment.slice(0,i+a.length)+`
+   vec2 qt=1.6/shadowMapSize;float qs=texture2DCompare(shadowMap,shadowCoord.xy+vec2(-qt.x,-qt.y),shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy+vec2(qt.x,-qt.y),shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy+vec2(-qt.x,qt.y),shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy+qt,shadowCoord.z)+texture2DCompare(shadowMap,shadowCoord.xy,shadowCoord.z);
+   if(qs<.5)shadow=0.;else if(qs>4.5)shadow=1.;else{`+body+'}\n'+C.shadowmap_pars_fragment.slice(k)}}}
+// the sky is painted last, only where nothing covers it
+sky.renderOrder=50;
+// the shadow square is a little smaller and sits in front of you instead of around you; it moves in whole dots, so edges do not crawl
+if(REAL){const q=sun.shadow,m=q.mapSize.x*.75;q.mapSize.set(m,m);Object.assign(q.camera,{left:-42,right:42,top:42,bottom:-42});q.camera.updateProjectionMatrix()}
+const SNT=new THREE.Vector3(),SNA=new THREE.Vector3(),SNB=new THREE.Vector3(),SNF=new THREE.Vector3();
+function sunAim(c){if(!REAL||!RV||RV.lengthSq()<.5||(mode==='city'&&CITY.shopIn))return;const t=sun.target.position;c.getWorldDirection(SNF);SNF.y=0;if(SNF.lengthSq()>.01){SNF.normalize();t.addScaledVector(SNF,mode==='city'?17:13)}
+ const s=84/sun.shadow.mapSize.x;SNA.set(RV.z,0,-RV.x).normalize();SNB.crossVectors(RV,SNA);const a=t.dot(SNA),b=t.dot(SNB);t.addScaledVector(SNA,Math.round(a/s)*s-a).addScaledVector(SNB,Math.round(b/s)*s-b);sun.target.updateMatrixWorld()}
+const FAST={ub:()=>BEND.u.uBo.value,on:true,geo:new Map(),mat:null,near:9,far:34,t0:0,f:0,cut:0,cars:0};
+(function(){
+ const PLAIN=THREE.Material.prototype.onBeforeCompile,I=new THREE.Matrix4(),Mx=new THREE.Matrix4(),N3=new THREE.Matrix3(),v=new THREE.Vector3(),fr=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere();
+ // the look of every surface is written into the points themselves: colour, roughness, metal, own light
+ const lodMat=()=>{if(FAST.mat)return FAST.mat;const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,envMapIntensity:1.1,side:THREE.DoubleSide});m.color.setRGB(1,1,1);
+  m.onBeforeCompile=s=>{s.vertexShader='attribute vec4 vp;varying vec4 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=vp;');
+   s.fragmentShader='varying vec4 vP;\n'+s.fragmentShader.replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.split('receiveShadow').join('(receiveShadow&&vP.w>.5)')).replace('#include <roughnessmap_fragment>','float roughnessFactor=vP.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vP.y;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vP.z;diffuseColor.rgb*=1.-vP.z;')};m.customProgramCacheKey=()=>'lodcar';SHARED.add(m);return FAST.mat=m};
+ const simple=m=>m&&!Array.isArray(m)&&m.visible&&m.onBeforeCompile===PLAIN&&(!m.transparent)&&!m.alphaTest&&(m.isMeshStandardMaterial||m.isMeshBasicMaterial&&SHARED.has(m));
+ // one piece out of many: everything under "root" that is plain paint, metal, rubber or dark glass
+ const bake=(L,root,key)=>{let g=FAST.geo.get(key);if(g){FAST.geo.delete(key);FAST.geo.set(key,g);return g}
+  let n=0;for(const o of L){const q=o.geometry;n+=(q.index?q.index.count:q.attributes.position.count)}
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),S=new Float32Array(n*4);let k=0,w=0;I.copy(root.matrixWorld).invert();
+  for(const o of L){const q=o.geometry,m=o.material,a=q.attributes.position,b=q.attributes.normal,c=m.vertexColors&&q.attributes.color,x=q.index,l=x?x.count:a.count,basic=m.isMeshBasicMaterial,r=basic?1:m.roughness,t=basic?0:m.metalness,e=basic?1:0,f=m.map?.55:1,rs=o.receiveShadow?1:0,gls=m.transparent?.012:0,pl=REAL&&RMAT&&m===RMAT.plate;
+   Mx.multiplyMatrices(I,o.matrixWorld);N3.getNormalMatrix(Mx);const flip=Mx.determinant()<0;
+   for(let i=0;i<l;i++){const j0=flip?i-i%3+(2-i%3):i,j=x?x.getX(j0):j0;v.fromBufferAttribute(a,j).applyMatrix4(Mx);P[k]=v.x;P[k+1]=v.y;P[k+2]=v.z;if(b)v.fromBufferAttribute(b,j).applyMatrix3(N3).normalize();else v.set(0,1,0);N[k]=v.x;N[k+1]=v.y;N[k+2]=v.z;
+    C[k]=gls+m.color.r*f*(c?c.getX(j):1);C[k+1]=gls+m.color.g*f*(c?c.getY(j):1);C[k+2]=gls+m.color.b*f*(c?c.getZ(j):1);if(pl){C[k]=.62;C[k+1]=.42;C[k+2]=.02}S[w]=r;S[w+1]=t;S[w+2]=e;S[w+3]=rs;w+=4;k+=3}}
+  g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('vp',new THREE.BufferAttribute(S,4));g.computeBoundingSphere();g.userData.keep=1;
+  FAST.geo.set(key,g);if(FAST.geo.size>140){const[k0,g0]=FAST.geo.entries().next().value;FAST.geo.delete(k0);if(g0._thin)g0._thin.dispose();g0.dispose()}return g};
+ const sig=L=>L.map(o=>o.geometry.id+':'+(o.material.color?[o.material.color.r,o.material.color.g,o.material.color.b].map(x=>Math.round(x*999)).join('.'):'')+':'+(o.material.roughness||0)+(o.receiveShadow?'r':'')).join('|');
+ // the shadow of a car needs far fewer points than the car
+ const thin=g=>{if(g._thin)return g._thin;const a=g.attributes.position.array,c=.11,M=new Map(),P=[],X=[],T=new Set(),id=i=>{const x=Math.round(a[i]/c),y=Math.round(a[i+1]/c),z=Math.round(a[i+2]/c),k=x*1e6+y*1e3+z;let q=M.get(k);if(q===undefined){q=P.length/3;M.set(k,q);P.push(x*c,y*c,z*c)}return q};
+  for(let i=0;i<a.length;i+=9){const p=id(i),q=id(i+3),r=id(i+6);if(p===q||q===r||p===r)continue;const lo=Math.min(p,q,r),hi=Math.max(p,q,r),k=(lo*2e5+(p+q+r-lo-hi))*2e5+hi;if(T.has(k))continue;T.add(k);X.push(p,q,r)}
+  const t=new THREE.BufferGeometry();t.setAttribute('position',new THREE.Float32BufferAttribute(P,3));t.setIndex(X);t.boundingSphere=g.boundingSphere;t.userData.keep=1;return g._thin=t};
+ const kid=(o,p)=>{o.parent=p;p.children.push(o);return o};
+ // a car gets two light versions: body in one piece with its own turning wheels, and all in one piece
+ const make=(g,cnt)=>{FAST.mk=(FAST.mk||0)+1;const u=g.userData,b=u.body;g.updateMatrixWorld(true);const B=[],W=[],live=[],glow=[];
+  const walk=(o,L)=>{if(!o.visible)return;if(o.isSprite){glow.push(o)}else if(o.isMesh){if(o.isSkinnedMesh||o.isInstancedMesh)live.push(o);else if(simple(o.material)&&o.geometry.attributes.position)L.push(o);else if(o.material===M_GLASS||o.material.transparent&&o.material.isMeshStandardMaterial&&!o.material.map&&o.material.onBeforeCompile===PLAIN)L.push(o);else live.push(o)}else if(o.isLight||o.isPoints||o.isLine)live.push(o);for(const c of o.children)walk(c,L)};
+  walk(b,B);const wh=g.children.filter(o=>o!==b);for(const o of wh)walk(o,W);if(!B.length||live.some(o=>o.isSkinnedMesh||o.isLight))return{cnt,no:1};
+  const m=lodMat(),rcv=B.some(o=>o.receiveShadow),mesh=(geo)=>{const o=new THREE.Mesh(geo,m);o.castShadow=true;o.receiveShadow=rcv;o._thn=thin(geo);o.raycast=()=>{};return o},R=new THREE.Group(),R2=new THREE.Group();R.parent=R2.parent=g;const kb=sig(B);
+  const la=kid(mesh(bake(B,b,kb)),R);const onB=[],onG=[];
+  const twin=(o,root,p)=>{const t=o.isSprite?new THREE.Sprite(o.material):new THREE.Mesh(o.geometry,o.material);t.matrixAutoUpdate=false;t.matrix.multiplyMatrices(I.copy(root.matrixWorld).invert(),o.matrixWorld);t.renderOrder=o.renderOrder;t.castShadow=o.castShadow;t.receiveShadow=o.receiveShadow;t.frustumCulled=o.frustumCulled;t._src=o;kid(t,p);return t};
+  const inB=o=>{for(let q=o;q;q=q.parent)if(q===b)return true;return false};const T=[];for(const o of live.concat(glow))if(inB(o))T.push(twin(o,b,R),twin(o,b,R2));
+  const gl=live.concat(glow).filter(o=>!inB(o));for(const o of gl){let top=o;while(top.parent!==g)top=top.parent;if(!onG.includes(top))onG.push(top)}
+  const wheels=wh.filter(o=>!onG.includes(o));const all=B.concat(W);const lb=kid(mesh(bake(all,g,sig(all)+'#'+cnt)),R2);{const q=lb.geometry;if(q.attributes.position.count>18000){lb._full=q;lb._few=less(q,.03)}}
+  return{cnt,la,lb,A:[R,...wheels,...onG],B:[R2,...onG],R,R2,T}};
+ const human=o=>{for(const c of o.children)if(c.isSkinnedMesh)return true;return false};
+ const kind=o=>{const u=o.userData;if(o.isMesh||o.isLight||o.isSprite)return 0;if(u.spin&&u.body&&u.L&&!u.bike)return 1;return human(o)?2:0};
+ // very large pieces of the city are cut into squares, so only the squares in sight are drawn. The points are shared, nothing is copied
+ const cut=o=>{const g=o.geometry,a=g.attributes.position,x=g.index,n=x?x.count:a.count;if(!g.boundingSphere)g.computeBoundingSphere();if(n<9000||g.boundingSphere.radius<95||Array.isArray(o.material)||o.isSkinnedMesh||o.isInstancedMesh||o.children.length||!o.frustumCulled||o.material.transparent||g.drawRange.count!==Infinity||g.morphAttributes.position)return null;
+  const S=150,M=new Map(),big=a.count>65535;for(let i=0;i<n;i+=3){const p=x?x.getX(i):i,q=x?x.getX(i+1):i+1,r=x?x.getX(i+2):i+2,k=Math.floor((a.getX(p)+a.getX(q)+a.getX(r))/3/S)*4096+Math.floor((a.getZ(p)+a.getZ(q)+a.getZ(r))/3/S);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(p,q,r)}
+  if(M.size<3)return null;const R=[];for(const l of M.values()){const t=new THREE.BufferGeometry();for(const k in g.attributes)t.setAttribute(k,g.attributes[k]);t.setIndex(new THREE.BufferAttribute(big?new Uint32Array(l):new Uint16Array(l),1));const b=new THREE.Box3();for(const i of l)b.expandByPoint(v.fromBufferAttribute(a,i));t.boundingBox=b;t.boundingSphere=b.getBoundingSphere(new THREE.Sphere());t.userData.keep=1;
+   const m=new THREE.Mesh(t,o.material);m.parent=o.parent;m.matrixAutoUpdate=false;m.raycast=()=>{};R.push(m)}
+  R.ver=a.version;return one(o.matrixWorld)?R:null};
+ const seen=(t,cast)=>fr.intersectsSphere(t)||cast&&SF&&SF.intersectsSphere(t);let SF=null;
+ const wsOf=(o,g)=>{if(!g.boundingSphere)g.computeBoundingSphere();const t=new THREE.Sphere().copy(g.boundingSphere).applyMatrix4(o.matrixWorld);t.radius+=.3;return t};
+ const parts=(o,out)=>{const g=o.geometry;if(o.__cg!==g){o.__cg=g;o.__ch=cut(o)}const R=o.__ch;if(!R||R.ver!==g.attributes.position.version)return false;o.updateMatrix();for(const m of R){if(!m.__ws)m.__ws=wsOf(o,m.geometry);if(!seen(m.__ws,o.castShadow))continue;if(m.material!==o.material)m.material=o.material;m.matrix=o.matrix;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.customDepthMaterial=o.customDepthMaterial;m.layers.mask=o.layers.mask;out.push(m)}return true};
+ // cars throw their shadow with the thin shape
+ {const sm=R3.shadowMap,sr=sm.render;sm.render=function(l,s,c){const L=FAST.on&&s===scene?thinL:[];for(const o of L){o._g0=o.geometry;o.geometry=o._thn}try{sr.call(sm,l,s,c)}finally{for(const o of L)o.geometry=o._g0}}}
+ const thinL=[];
+ // the same points with far fewer triangles, for people and cars that are far away
+ const less=(g,c)=>{const k='l'+c;if(g['_'+k])return g['_'+k];FAST.ls=(FAST.ls||0)+1;const a=g.attributes.position,x=g.index,n=x?x.count:a.count,M=new Map(),T=new Set(),X=[],id=i=>{const q=((Math.round(a.getX(i)/c)+16384)*32768+Math.round(a.getY(i)/c)+16384)*32768+Math.round(a.getZ(i)/c)+16384;const r=M.get(q);if(r===undefined){M.set(q,i);return i}return r};
+  for(let i=0;i<n;i+=3){const p=id(x?x.getX(i):i),q=id(x?x.getX(i+1):i+1),r=id(x?x.getX(i+2):i+2);if(p===q||q===r||p===r)continue;const lo=Math.min(p,q,r),hi=Math.max(p,q,r),w=(lo*2e5+(p+q+r-lo-hi))*2e5+hi;if(T.has(w))continue;T.add(w);X.push(p,q,r)}
+  const t=new THREE.BufferGeometry();for(const w in g.attributes)t.setAttribute(w,g.attributes[w]);t.setIndex(a.count>65535?new THREE.Uint32BufferAttribute(X,1):new THREE.Uint16BufferAttribute(X,1));if(!g.boundingSphere)g.computeBoundingSphere();t.boundingSphere=g.boundingSphere;t.userData.keep=1;g.addEventListener('dispose',()=>{t.dispose();delete g['_'+k]});g['_'+k]=t;return t};
+ const man=(o,d)=>{for(const m of o.children){if(!m.isSkinnedMesh||Array.isArray(m.material)||m.geometry.morphAttributes.position)continue;const g=m.geometry;if(!g.attributes.position)continue;const n=(g.index?g.index.count:g.attributes.position.count)/3;if(n<1200)continue;if(!g['_l0.055']&&late())continue;
+   manL.push(m,g);m._thn=less(g,.055);if(d>30)m.geometry=less(g,.055);else if(d>14)m.geometry=less(g,.026);if(m.castShadow)thinL.push(m)}};
+ const manL=[];
+ const late=()=>{if(FAST.free)return false;const t=performance.now();if(!FAST.t0){FAST.t0=t;return false}return t-FAST.t0>2.5};
+ const undo=[];
+ const swapCar=(g,d,dt)=>{const u=g.userData,cnt=g.children.length*1000+u.body.children.length;let l=g._lod;if(!l||l.cnt!==cnt){if(late())return;l=g._lod=make(g,cnt)}if(l.no)return;
+  const w=u.spin[0],turn=w&&w.rotation.x!==l.w;if(w)l.w=w.rotation.x;const b=u.body,far=d>FAST.far||(d>FAST.near*2&&!turn);if(!far){l.R.position.copy(b.position);l.R.quaternion.copy(b.quaternion);l.R.scale.copy(b.scale)}
+  for(const t of l.T){const s=t._src;t.visible=s.visible&&!(t.isSprite&&s.material.opacity<.02);t.castShadow=s.castShadow}
+  g.matrixWorldNeedsUpdate=true;g._lodOn=1;if(g._lodF!==far){g._lodF=far;g.matrixWorldNeedsUpdate=true}undo.push(g,g.children);g.children=far?l.B:l.A;{const o=far?l.lb:l.la;if(far&&o._few)o.geometry=d>40?o._few:o._full;thinL.push(o)}FAST.cars++};
+ const back=g=>{if(g._lodOn){g._lodOn=0;g.matrixWorldNeedsUpdate=true}};
+ // things that stand still are only looked at now and then; when something in them moves they are followed every picture again
+ const QB=new THREE.Box3(),lit=o=>{let y=false;o.traverse(q=>{if(q.isLight||q.isSkinnedMesh||q.isPoints||q.frustumCulled===false||q.isInstancedMesh)y=true});return y};
+ const still=(c,force)=>{if(c.matrixAutoUpdate)c.updateMatrix();else force=true;if(!force&&!c.matrixWorldNeedsUpdate&&c.__q>24&&(FAST.f+c.id)%6)return;const u=UPD;c.updateMatrixWorld(force);if(UPD!==u){c.__q=0;c.__sp=null}else c.__q=(c.__q||0)+1};
+ const walkG=function(force){if(this.matrixAutoUpdate)this.updateMatrix();if(this.matrixWorldNeedsUpdate||force){this.parent?this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix):this.matrixWorld.copy(this.matrix);this.matrixWorldNeedsUpdate=false;force=true}for(const c of this.children){c.__fk===2?c.updateMatrixWorld(force):still(c,force)}};
+ const sphereOf=o=>{if(o.__sp===undefined||o.__sp===null){if(lit(o)){o.__sp=0;return 0}QB.makeEmpty();o.traverse(q=>{if(q.geometry&&(q.isMesh||q.isSprite)){const g=q.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sph.copy(g.boundingSphere).applyMatrix4(q.matrixWorld);v.setScalar(sph.radius);QB.expandByPoint(v.add(sph.center));v.setScalar(-sph.radius);QB.expandByPoint(v.add(sph.center))}});if(QB.isEmpty()){o.__sp=0;return 0}const t=QB.getBoundingSphere(new THREE.Sphere());t.radius+=.5;o.__sp=t}return o.__sp};
+ /* hundreds of small still pieces (window frames, signs, kerbs) that share one paint are drawn together, square by square.
+    The moment one of them moves, hides or changes, its square goes back to drawing them one by one */
+ const BT=FAST.BT=new Map(),bUse=[];
+ const okB=o=>{const g=o.geometry,m=o.material;return !o.children.length&&!Array.isArray(m)&&!m.transparent&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.isSprite&&g.attributes.position&&g.attributes.position.count<5000&&g.drawRange.count===Infinity&&!g.morphAttributes.position&&o.frustumCulled&&!o.customDepthMaterial&&o.onBeforeRender===V0.onBeforeRender&&(m.onBeforeCompile===PLAIN||one(o.matrix))&&m.visible};
+ const V0=THREE.Object3D.prototype,one=m=>{const e=m.elements;return e[0]===1&&e[5]===1&&e[10]===1&&!e[1]&&!e[2]&&!e[4]&&!e[6]&&!e[8]&&!e[9]&&!e[12]&&!e[13]&&!e[14]};
+ const sh0=o=>o.castShadow||!!o.userData.tsh;
+ const groupB=(G,K)=>{BT.clear();for(const o of K){if(o.__b||!o.isMesh||!o.visible||!(o.__q>25)||o.__nb>3||!okB(o))continue;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);if(sph.radius>80)continue;const k=[o.material.uuid,sh0(o),o.receiveShadow,o.renderOrder,Object.keys(g.attributes).sort().join(),Math.floor(sph.center.x/190),Math.floor(sph.center.z/190)].join('|');let b=BT.get(k);if(!b)BT.set(k,b={L:[],n:0,f:0,mesh:null,P:G});b.L.push(o)}
+  for(const[k,b]of BT)if(b.L.length<3)BT.delete(k);else for(const o of b.L){o.__b=b;o.__bg=o.geometry;o.__bm=o.material}};
+ const buildB=b=>{const L=b.L,ks=Object.keys(L[0].geometry.attributes);let n=0,m=0;for(const o of L){const g=o.geometry;n+=g.attributes.position.count;m+=g.index?g.index.count:g.attributes.position.count}
+  const g=new THREE.BufferGeometry(),I=n>65535?new Uint32Array(m):new Uint16Array(m);for(const k of ks){const z=L[0].geometry.attributes[k].itemSize,A=new Float32Array(n*z);let w=0;for(const o of L){const a=o.geometry.attributes[k];if(k==='normal')N3.getNormalMatrix(o.matrix);for(let i=0;i<a.count;i++){if(k==='position'||k==='normal'){v.fromBufferAttribute(a,i);k==='position'?v.applyMatrix4(o.matrix):v.applyMatrix3(N3).normalize();A[w++]=v.x;A[w++]=v.y;A[w++]=v.z}else{A[w++]=a.getX(i);if(z>1)A[w++]=a.getY(i);if(z>2)A[w++]=a.getZ(i);if(z>3)A[w++]=a.getW(i)}}}g.setAttribute(k,new THREE.BufferAttribute(A,z))}
+  let w=0,b0=0;for(const o of L){const q=o.geometry,x=q.index,c=q.attributes.position.count,l=x?x.count:c,flip=o.matrix.determinant()<0;for(let i=0;i<l;i++){const j=flip?i-i%3+(2-i%3):i;I[w++]=b0+(x?x.getX(j):j)}b0+=c}
+  g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();g.userData.keep=1;const o=L[0],q=new THREE.Mesh(g,o.material);q.parent=b.P;q.castShadow=sh0(o);q.receiveShadow=o.receiveShadow;q.renderOrder=o.renderOrder;q.raycast=()=>{};q.matrixWorldNeedsUpdate=true;return q};
+ const inBatch=o=>{const b=o.__b;if(!b)return false;if(o.geometry!==o.__bg||o.material!==o.__bm||o.__q<1){for(const q of b.L){q.__b=null;q.__nb=(q.__nb||0)+1}b.L.length=0;if(b.mesh)b.mesh.geometry.dispose();b.mesh=null;return false}
+  o.updateMatrix();if(o.matrixWorldNeedsUpdate){o.__q=0;return inBatch(o)}if(b.f!==FAST.f){b.f=FAST.f;b.n=0;bUse.push(b)}b.n++;return true};
+ // which of the children of "G" take part in this picture
+ const pass=(G,c,xr)=>{const K=G.children,e=c.matrixWorld.elements,out=G._fb||(G._fb=[]);out.length=0;const sf=typeof sun!=='undefined'&&R3.shadowMap.enabled&&sun.castShadow&&sun.shadow.map?sun.shadow.getFrustum():null;SF=sf;const deep=[];
+  for(let i=0;i<K.length;i++){const o=K[i];if(o.visible!==o.__v){o.__v=o.visible;o.__q=0}if(!o.visible)continue;if(o.__fk===undefined||(o.__fk===0&&o.children.length!==o.__fc)){o.__fk=kind(o);o.__fc=o.children.length}const k=o.__fk;
+   if(k&&o.visible){const p=o.position,d=Math.hypot(p.x-e[12],p.y-e[13],p.z-e[14]);if(!xr){sph.center.set(p.x,p.y+1,p.z);if(k===1&&BEND.u.uBo.value>.5)sph.radius=1e4;else sph.radius=k===1?o.userData.L*.6+1.5:2.6;let see=fr.intersectsSphere(sph);if(!see&&sf){sph.radius+=2;see=sf.intersectsSphere(sph)}if(!see){FAST.cut++;continue}}
+    if(k===1&&o!==pc){if(d>(o.userData.spin[0]&&o.userData.rs&&o.userData.intr?FAST.near*2.2:FAST.near))swapCar(o,d);else back(o)}else if(k===1)back(o);else if(k===2)man(o,d)}
+   if(k===0&&o.visible&&!xr&&o.children.length>1&&o.__q>30&&(FAST.f+o.id)%16&&BEND.u.uBo.value<.5){const t=sphereOf(o);if(t){let see=fr.intersectsSphere(t);if(!see&&sf){sph.copy(t);sph.radius+=2;see=sf.intersectsSphere(sph)}if(!see){FAST.cut++;continue}}}
+   if(k===0&&o.__b&&inBatch(o))continue;
+   if(k===0&&o.isMesh&&o.visible&&!xr&&o.geometry.attributes.position&&parts(o,out))continue;
+   if(k===0&&o.isMesh&&!xr&&o.__q>26&&!o.children.length&&o.frustumCulled&&!o.isInstancedMesh&&(FAST.f+o.id)%16&&BEND.u.uBo.value<.5&&G!==scene){o.updateMatrix();if(!o.matrixWorldNeedsUpdate){if(!o.__ws||o.__wg!==o.geometry||o.__wq){o.__wg=o.geometry;o.__wq=0;o.__ws=wsOf(o,o.geometry)}if(!seen(o.__ws,o.castShadow)){FAST.cut++;continue}}else o.__q=0}else if(!(o.__q>26))o.__wq=1;
+   if(k===0&&o.__sp===0&&!xr&&G!==scene&&!o.isMesh&&o.children.length>8&&one(o.matrixWorld))deep.push(o);
+   if(k===0&&o.castShadow&&o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)){const g=o.geometry,p=g.attributes.position;if(p&&(g.index?g.index.count:p.count)>15000){if(!o._thn||o._shg!==g){if(!late()){o._thn=less(g,.1);o._shg=g}}if(o._shg===g)thinL.push(o)}}
+   out.push(o)}
+  for(const b of bUse){if(b.n===b.L.length&&(b.mesh||!late()&&(b.mesh=buildB(b))))out.push(b.mesh);else for(const o of b.L)if(o.visible)out.push(o)}bUse.length=0;
+  if(G===CITY.g&&(G._bt=(G._bt||0)+1)%150===60)groupB(G,K);
+  undo.push(G,K);G.children=out;for(const o of deep){if(o.updateMatrixWorld!==walkG)o.updateMatrixWorld=walkG;pass(o,c,xr)}};
+ /* everything is made ready while the place loads, not in the middle of a drive: the light car shapes, and every surface for the graphics card */
+ R3.debug.checkShaderErrors=!!window.__shaderlog;
+ const ready=(G,c)=>{const e=c.matrixWorld.elements,L=[];for(const o of G.children){const k=o.__fk=kind(o);o.__fc=o.children.length;if(!k||o===pc)continue;const p=o.position,d=Math.hypot(p.x-e[12],p.z-e[14]);if(d<260)L.push([d,o,k])}L.sort((a,b)=>a[0]-b[0]);const t=performance.now();FAST.free=1;
+  try{for(const[,o,k]of L){if(performance.now()-t>450)break;if(k===1){const n=o.children.length*1000+o.userData.body.children.length;if(!o._lod||o._lod.cnt!==n)o._lod=make(o,n)}else for(const m of o.children)if(m.isSkinnedMesh&&!Array.isArray(m.material)&&!m.geometry.morphAttributes.position){less(m.geometry,.055);less(m.geometry,.026)}}}finally{FAST.free=0}};
+ /* the graphics card prepares surfaces side by side in the background: ask for all of them at once, and really use each one only when it is ready */
+ let SL=[],bq=null;const gl=R3.getContext(),PX=gl.getExtension('KHR_parallel_shader_compile'),BG=new Map(),WAIT={};
+ {const ss=gl.shaderSource,lk=gl.linkProgram;let a='',b='';gl.shaderSource=function(h,t){a=b;b=t;return ss.call(gl,h,t)};
+  gl.linkProgram=function(p){if(!FAST.kick)return lk.call(gl,p);const k=a+b,e=BG.get(k);if(e&&e.ok)return lk.call(gl,p);if(!e){lk.call(gl,p);BG.set(k,{p,ok:0})}else gl.deleteProgram(p);WAIT.k=k;throw WAIT}}
+ // true = ready, false = still being prepared
+ const prep1=it=>{FAST.kick=1;bq.traverse=f=>f(it);try{R3.compile(bq,cam);return true}catch(e){if(e===WAIT){it.k=WAIT.k;return false}return true}finally{FAST.kick=0}};
+ const surfaces=(s,c)=>{if(!PX)return;const t=performance.now();
+  if(!bq||bq.for!==place){SL=[];const M=new Map(),S=new Set(),LT=[];for(let i=0;i<undo.length;i+=2)if(!M.has(undo[i]))M.set(undo[i],undo[i+1]);
+   const w=o=>{const m=o.material;if(m)for(const x of Array.isArray(m)?m:[m]){const k=x.uuid+(o.isSkinnedMesh?'s':'')+(o.isInstancedMesh?'i':'')+(o.receiveShadow?'r':'');if(!S.has(k)){S.add(k);SL.push({material:x,isSkinnedMesh:o.isSkinnedMesh,isInstancedMesh:o.isInstancedMesh,instanceColor:o.instanceColor,receiveShadow:o.receiveShadow,geometry:o.geometry,skeleton:o.skeleton,morphTargetInfluences:o.morphTargetInfluences})}}for(const k of M.get(o)||o.children)w(k)};w(s);
+   s.traverseVisible(o=>{if(o.isLight)LT.push(o)});bq=Object.create(s);bq.for=place;bq.traverseVisible=f=>LT.forEach(f);FAST.sf=SL.length;SL=SL.filter(x=>!prep1(x));FAST.bg=BG.size;FAST.kt=performance.now()-t;return}
+  // at most one newly ready program in a picture
+  for(const[k,e]of BG)if(!e.ok&&gl.getProgramParameter(e.p,PX.COMPLETION_STATUS_KHR)){e.ok=1;for(let i=SL.length-1;i>=0;i--)if(SL[i].k===k)if(prep1(SL[i])||SL[i].k===k)SL.splice(i,1);gl.deleteProgram(e.p);break}
+  if(!SL.length)FAST.done=FAST.f};
+ let place='';
+ const draw=R3.render;R3.render=(s,c)=>{if(!FAST.on||s!==scene||R3.getRenderTarget()){draw(s,c);return}
+  FAST.t0=FAST.cut=FAST.cars=0;FAST.f++;if(c.parent===null)c.updateMatrixWorld();fr.setFromProjectionMatrix(pm.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));const xr=XRV.on;undo.length=0;thinL.length=manL.length=0;SNT.copy(sun.target.position);sunAim(c);
+  {const G=CITY.g,w=mode==='city'&&G&&G.visible?'city':state==='menu'?'':'road';if(w&&w!==place){place=w;if(!FAST['p'+w]){FAST['p'+w]=1;if(w==='city')ready(G,c);RPX.pre=surfaces;FAST.pp=1}}else if(FAST.pp){if(SL.length||FAST.pp===1){FAST.pp=2;RPX.pre=surfaces}else FAST.pp=0}}
+  try{const G=CITY.g;if(G&&G.visible&&G.parent===scene){G.userData.sk=1;if(G.updateMatrixWorld!==walkG)G.updateMatrixWorld=walkG;pass(G,c,xr)}if(scene.updateMatrixWorld!==walkG)scene.updateMatrixWorld=walkG;pass(scene,c,xr);draw(s,c)}finally{for(let i=undo.length-2;i>=0;i-=2){const g=undo[i];g.children=undo[i+1];if(g._lodOn)g.matrixWorldNeedsUpdate=true}for(let i=0;i<manL.length;i+=2)manL[i].geometry=manL[i+1];undo.length=thinL.length=manL.length=0;sun.target.position.copy(SNT)}};
+})();
+/* walls and fences: only the ones around you are looked at, the list is renewed four times a second */
+const LNEAR={x:1e9,z:1e9,n:-1,t:0,L:[]};
+function lotsAt(x,z){const A=CITY.lots,C=CITY,N=LNEAR;if(A.length<200)return A;const now=performance.now();if(N.a!==A||N.n!==A.length||now-N.t>250||Math.abs(C.x-N.x)>12||Math.abs(C.z-N.z)>12){N.a=A;N.n=A.length;N.t=now;N.x=C.x;N.z=C.z;N.L=A.filter(Q=>Q.x1>N.x-82&&Q.x0<N.x+82&&Q.z1>N.z-82&&Q.z0<N.z+82)}return Math.abs(x-N.x)<76&&Math.abs(z-N.z)<76?N.L:A}
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='garage'||state==='studio'){if(state==='studio'&&stH){stH.g.rotation.y+=dt*.6;animHuman(stH,0,dt,{aim:S.gun>0});disc.rotation.y=stH.g.rotation.y}else if(gCar){gCar.rotation.y+=dt*.5;animFace(gCar,dt,{});disc.rotation.y=gCar.rotation.y}engineSound(false);if(XRV.on)vrStep(dt);BEND.u.uBo.value=0;R3.render(gScene,XRV.on?cam:gcam)}
@@ -5823,7 +5979,7 @@ function checkBonus(){const today=dayOf(Date.now()),b=S.bonus||{d:'',s:0};if(b.d
  $('bonusOv').hidden=false;
  $('bonusB').onclick=()=>{S.bonus={d:today,s};S.coins+=amt;persist();$('bonusOv').hidden=true;chord();toast((LANG==='en'?'Daily bonus +':'בונוס יומי +')+amt,1);const gc=$('coinsV');if(gc)gc.textContent=Math.floor(S.coins)}}
 checkBonus();
-if(location.hostname==="localhost")window.__dbg={get pcar(){return pc},cityHit,hitX:hit,dmgUI,buildCityCar,takeOutX:takeOut,gasUpX:gasUp,DMB,dmKit:()=>DMK,get hcd(){return hitCd},set hcd(v){hitCd=v},HD,HDC,HDZ,HDL,hmOwn,hmUI,HM,openLock,esCrack,esPickDoor,lkAt,pushOut,gpsRoute,pedHurtT:pedHurt,ES,ESM,ESF,esAt,esAct,esZone,esBuy,esOwn,esRaidOn,esReset,esShot,esRide,esMe,esUp,esSee,esIn,groundY,homeGarage,useBed,isBk,onBk,bkOwn,makeBikeX,openGarage,openBuy,set view(v){view=v;ui()},TR,BEND,trBuild,RT,trGround,trMt,trTh,trH,trK,rampOk,zoneAt(k,d,len){ZONES.push({k,d0:d,len})},set nextZone(v){nextZone=v},get nextZone(){return nextZone},CPL,cpDuty,copsCome,PV,pvT,nextGun,pvDmg,WPN,fire:()=>CITY.foot?playerFire():carFire(),PETS,PETORD,petTake,whStep,ACH,flGo,flDeco,FDOOR,FIT,ghMenu,ghStart,ghParse,ghLink,ghEnc,ghDec,get GHIN(){return GHIN},NET,netMenu,netYes,netHello,netEmo,stepOnly:dt=>cityStep(dt),petMenu,petSet,bizMenu,raidStart,lgMenu,lgStart,LGR,LGT,trkMk,trkAt,BIZ,bizHas,WEEKS,weekI,pushOut,stepCars,carTouch,startJob,chBuild,chestDo,chestAct,carLogical,LINE,get S2(){return S},ACH,buildShopIn,shopDo,shopAct,shopLeave,shopMenu,bagBuy,bagOpen,bagEat,bagCnt,hairMenu,SPL,SPROD,FOOD,prodGeo,prodMesh,SIN,SHOPS,closeMis,get MENU(){return MENU},RHALL,mkHuman,makeBig,makeBike,animHuman,rMirror,rMats,RPX,gScene,gcam,disc,makeCar,CARS,PAINTS,WHEELS,STICK,sun,hemi,sky,R3,scene,cam,P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
+if(location.hostname==="localhost")window.__dbg={FAST,get pcar(){return pc},cityHit,hitX:hit,dmgUI,buildCityCar,takeOutX:takeOut,gasUpX:gasUp,DMB,dmKit:()=>DMK,get hcd(){return hitCd},set hcd(v){hitCd=v},HD,HDC,HDZ,HDL,hmOwn,hmUI,HM,openLock,esCrack,esPickDoor,lkAt,pushOut,gpsRoute,pedHurtT:pedHurt,ES,ESM,ESF,esAt,esAct,esZone,esBuy,esOwn,esRaidOn,esReset,esShot,esRide,esMe,esUp,esSee,esIn,groundY,homeGarage,useBed,isBk,onBk,bkOwn,makeBikeX,openGarage,openBuy,set view(v){view=v;ui()},TR,BEND,trBuild,RT,trGround,trMt,trTh,trH,trK,rampOk,zoneAt(k,d,len){ZONES.push({k,d0:d,len})},set nextZone(v){nextZone=v},get nextZone(){return nextZone},CPL,cpDuty,copsCome,PV,pvT,nextGun,pvDmg,WPN,fire:()=>CITY.foot?playerFire():carFire(),PETS,PETORD,petTake,whStep,ACH,flGo,flDeco,FDOOR,FIT,ghMenu,ghStart,ghParse,ghLink,ghEnc,ghDec,get GHIN(){return GHIN},NET,netMenu,netYes,netHello,netEmo,stepOnly:dt=>cityStep(dt),petMenu,petSet,bizMenu,raidStart,lgMenu,lgStart,LGR,LGT,trkMk,trkAt,BIZ,bizHas,WEEKS,weekI,pushOut,stepCars,carTouch,startJob,chBuild,chestDo,chestAct,carLogical,LINE,get S2(){return S},ACH,buildShopIn,shopDo,shopAct,shopLeave,shopMenu,bagBuy,bagOpen,bagEat,bagCnt,hairMenu,SPL,SPROD,FOOD,prodGeo,prodMesh,SIN,SHOPS,closeMis,get MENU(){return MENU},RHALL,mkHuman,makeBig,makeBike,animHuman,rMirror,rMats,RPX,gScene,gcam,disc,makeCar,CARS,PAINTS,WHEELS,STICK,sun,hemi,sky,R3,scene,cam,P,S,COP,traffic,rcoins,get dist(){return dist},set dist(v){dist=v},get st(){return state},get env(){return{night,wr,wf,biome,wKind}},set w(k){tr=k==="rain"?1:0;tf=k==="fog"?1:0;wKind=k},honk,nitro,crash,OBS,rivals,startRun,roadworks,truckEv,rampEv,get mode(){return mode},ZONES,get tin(){return tin},get onDirt(){return onDirt},get cutLim(){return cutLim},openGarage,closeGarage,get RACE_D(){return RACE_D},get E(){return E},get AC(){return AC},get raceCD(){return raceCD},set raceCD(v){raceCD=v},get evNext(){return evNext},CITY,enterCity,exitCity,get dmgv(){return dmg},K,T,get cam(){return cam},toggleCar,doAction,atmPress,atmPos,playerFire,bankEvent,openStudio,closeStudio,openGun,closeGun,damagePlayer,nextGun,WPN,CHARS,ctick(n,dt=1/60){for(let i=0;i<n;i++)cityStep(dt);R3.render(scene,cam)},set evNext(v){evNext=v},get dmg(){return dmg},get hitCd(){return hitCd},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);R3.render(scene,cam)},vaultDone,copsCome,render(){R3.render(scene,cam)}};
 /* --- VR mode (WebXR) v2: the whole game in a headset. A menu you point at with a laser, the highway, races and the city.
    Driving: right trigger gas, left trigger brake, a stick steers, A boost, B camera (inside / behind), X action or horn, Y menu, right grip in/out of a car.
    On foot: left stick walks where you look, right stick turns, right trigger shoots, left grip reloads.
